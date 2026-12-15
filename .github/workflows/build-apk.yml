@@ -35,7 +35,7 @@ jobs:
                    app/src/main/assets
           cp index.html app/src/main/assets/index.html
 
-          cat > AndroidManifest.xml <<'X'
+          cat > app/src/main/AndroidManifest.xml <<'X'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <application android:label="挖穿地球" android:icon="@drawable/ic_launcher"
