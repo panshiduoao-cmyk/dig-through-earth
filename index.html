@@ -77,10 +77,20 @@ header{height:80px}header i{max-width:54px}
 
 #bag{gap:3px;background:#251521;border:4px solid #251521;border-radius:8px}
 #bag .slot{aspect-ratio:1.15;min-width:0;border:0;border-radius:4px;box-shadow:inset 0 2px #ffffff19;position:relative}
-#bag .piece{background:var(--base);color:white;z-index:1}
-.piece::before,.piece::after{content:"";background:inherit;position:absolute}
-.piece.right::before{left:99%;width:6px;height:100%;top:0}
-.piece.down::after{top:99%;height:6px;width:100%;left:0}
+#bag,#storageGrid{gap:4px}
+#bag button.slot.piece,#storageGrid .storeCell.filled{background:none;border:0;box-shadow:none;isolation:isolate;overflow:visible;border-radius:0}
+.filled:before{content:"";position:absolute;inset:var(--edges);border:solid var(--q);border-width:var(--rim);background:var(--corners) color-mix(in srgb,var(--q) 29%,#10101d);z-index:-1;pointer-events:none}
+#bag .slot.safe.piece:after{content:"";position:absolute;bottom:3px;right:3px;background:#ffce47;width:5px;height:5px;box-shadow:0 0 0 1px #593518}
+#bag .filled.safe:not(.over):not(.bad){outline:none}
+#storageGrid .filled.over:before{background:#297361}
+#storageGrid .filled.bad:before{background:#903847}
+#portrait,.shopIcon,.slot.ghost,.slot[data-quality]{background:radial-gradient(ellipse,color-mix(in srgb,var(--q,currentColor) 42%,#141222),color-mix(in srgb,var(--q,currentColor) 16%,#141222))!important}
+.slot[data-quality]{border-color:var(--q)!important}
+.tile:has(.drop){background:color-mix(in srgb,var(--q) 28%,#141222)!important;box-shadow:inset 0 0 0 2px var(--q)!important}
+#cave svg,.slot svg,.shopIcon svg,.storeCell svg,#portrait svg{shape-rendering:crispEdges}
+
+
+
 #bag .over{box-shadow:inset 0 0 0 3px #70ffbf;outline:none}
 #bag .bad{box-shadow:inset 0 0 0 3px #ff6857}
 #bag .source{opacity:.6}
@@ -387,9 +397,9 @@ html,body,body.camping{width:100%;height:100%;min-height:0;overflow:hidden;overs
 #bundles article button{width:100%}
 #bundles button:disabled{opacity:.65}
 #bag .slot.safe{border:2px solid #ffce47;background-color:#71481f}
-#bag .slot.safe:not(.over):not(.bad){outline:1px solid #ffda5b;outline-offset:-2px}
+#bag .slot.safe.vacant:not(.over):not(.bad){outline:1px solid #ffda5b;outline-offset:-2px}
 #bag .slot.safe.vacant{color:#ffdf76}
-#bag .slot.safe.piece{background:linear-gradient(#ffcb4533,#ffcb450e),var(--base)}
+
 
 .camping #portraitUI #camp{display:grid;grid-template:22px 315px 144px 38px / 100%;gap:3px;padding:3px 0 0}
 #campTitle{grid-row:1}
@@ -521,11 +531,11 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <path fill="#773036" d="M134 43H216V47H134Z"/>
 <circle cx="147" cy="55" r="24" fill="url(#light)"/>
 <path fill="#ffd564" d="M144 50H151V61H144Z"/><path fill="#fffaac" d="M146 52H149V59H146Z"/>
-<path fill="#23182c" d="M157 76V62H163V52H168V47H181V51H187V64H192V76Z"/>
-<path fill="#367e83" d="M159 76V65H166V53H170V49H180V53H185V67H190V76Z"/>
-<path fill="#efad56" d="M165 55H185V59H165Z"/><path fill="#301c2d" d="M166 59H184V67H166Z"/>
-<path fill="#ffdf71" d="M170 60H173V64H170ZM178 60H181V64H178Z"/>
-<path fill="#fff1cb" d="M166 65H171V67H179V65H184V70H181V73H178V76H173V73H169V70H166Z"/>
+<g id="traderArt"></g>
+
+
+
+
 <path fill="#412033" d="M140 74H209V90H140Z"/><path fill="#b2643c" d="M141 75H208V79H141ZM143 81H206V87H143Z"/>
 <path fill="#ffbf66" d="M141 75H208V76H141ZM149 84H151V86H149ZM197 84H199V86H197Z"/>
 <path fill="#f64d66" d="M147 69H155V74H147ZM149 65H153V69H149Z"/><path fill="#74f6e8" d="M192 68H200V74H192ZM194 64H198V68H194Z"/>
@@ -537,36 +547,36 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <circle cx="38" cy="68" r="24" fill="url(#light)"/>
 <path fill="#ff712b" d="M30 74V69H34V64H36V68H39V62H42V67H45V74Z"/>
 <path fill="#ffe479" d="M33 74V70H36V67H38V71H42V74Z"/>
-<path fill="#241829" d="M51 82V63H55V50H59V46H73V50H77V61H81V67H85V82Z"/>
-<path fill="#d88552" d="M53 76V64H60V73H73V64H80V76ZM58 53H75V63H58Z"/>
-<path fill="#723732" d="M57 54V50H61V48H72V51H75V55ZM58 61H63V63H69V61H75V67H71V70H62V67H58Z"/>
-<path fill="#ffac48" d="M60 51H73V53H60ZM61 65H64V68H61ZM69 65H72V68H69Z"/>
-<path fill="#302131" d="M60 57H65V60H60ZM69 57H74V60H69Z"/>
-<path fill="#ffec92" d="M62 57H64V59H62ZM71 57H73V59H71Z"/>
-<path fill="#547491" d="M59 66H62V71H72V66H75V81H59Z"/>
-<path fill="#ffd67c" d="M60 70H62V72H60ZM72 70H74V72H72Z"/>
+<g id="smithArt"></g>
+
+
+
+
+
+
+
 <g id="mallet"><path fill="#412334" d="M79 68V48H83V68Z"/><path fill="#211c2d" d="M74 45H89V54H74Z"/><path fill="#8799a3" d="M75 46H88V51H75Z"/><path fill="#cfe5eb" d="M75 46H88V48H75Z"/></g>
 <path fill="#ffb161" d="M77 64H84V70H77Z"/>
 <path fill="#241c2d" d="M45 73H78V78H72V81H67V84H73V88H49V84H55V80H50Z"/>
 <path fill="#91a4b3" d="M46 74H77V76H49ZM53 77H70V79H53ZM58 79H65V84H58Z"/>
 <path fill="#ffb040" d="M62 72H74V74H62Z"/>
 </g>
-<g transform="translate(105 39)">
-<path fill="#211729" d="M3 46V24H7V18H5V7H9V3H26V7H30V22H27V26H33V46Z"/>
-<path fill="#eaac73" d="M9 11H27V22H23V25H13V22H9Z"/>
-<path fill="#59c6a3" d="M7 10V6H11V4H24V7H28V10H32V13H6V10ZM8 27H27V41H8Z"/>
-<path fill="#392039" d="M12 15H15V19H12ZM22 15H25V19H22ZM16 21H21V23H16Z"/>
-<path fill="#ffdc82" d="M17 6H21V11H17ZM12 26H15V38H12ZM22 26H25V38H22Z"/>
-<path fill="#352035" d="M-2 32H23V49H-2Z"/><path fill="#cf803d" d="M0 34H21V38H0ZM0 40H21V47H0Z"/><path fill="#ffde83" d="M8 36H13V42H8Z"/>
-</g>
-<g transform="translate(204 35)">
-<path fill="#20172a" d="M1 49V31H6V20H2V12H7V6H12V2H27V6H32V12H36V20H31V30H35V49Z"/>
-<path fill="#685684" d="M5 46V33H12V28H25V32H31V46ZM6 17V14H10V9H14V6H25V9H29V14H33V17Z"/>
-<path fill="#efb862" d="M5 14H33V17H5ZM9 33H13V36H17V40H13V37H9ZM22 34H30V37H22Z"/>
-<path fill="#e6a274" d="M10 19H28V27H24V30H14V27H10Z"/>
-<path fill="#302238" d="M13 21H17V25H13ZM22 21H26V25H22Z"/>
-<path fill="#fff2ae" d="M16 8H22V15H16ZM5 38H17V40H22V48H10V46H5Z"/>
-<path stroke="#9f543a" stroke-width="2" fill="none" d="M8 41L11 44L15 42L19 46"/>
+<g id="keeperArt"></g><g id="captainArt">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </g></svg><button id="leader"><span>领队</span></button><button id="keeper"><span>库管</span></button><button id="smith"><span>铁匠</span></button><button id="merchant"><span>旅行商人</span></button></div>
 <div id="altar" hidden>
 <div class="altarTitle"><b>✦ 地心神像 · 永久赐福</b><b id="tribute"></b></div>
@@ -1034,6 +1044,20 @@ const svg=(s,n=32)=>'<svg viewBox="0 0 '+n+' '+n+'">'+s+'</svg>'
 const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#'+c+'"/>'
 const colors={g:'72c563',r:'fa475b',k:'281b2a',w:'fff4cd',s:'a8c5ce',d:'58718b',b:'a35229',o:'ed9637',y:'ffda54',t:'4eeded',u:'3086bc',p:'c37af9',v:'713da5'}
 function pixel(rows,x=0,y=0){return rows.split('/').map((row,j)=>[...row].map((a,i)=>colors[a]?rect(i+x,j+y,1,1,colors[a]):'').join('')).join('')}
+function campSprite(id,x,y,rows,light,shade){
+ const ink={...colors,f:'ffcd93',a:'df855d',m:'883f39',h:light,l:shade,n:'49314a'}
+ document.getElementById(id).setAttribute('transform','translate('+x+' '+y+') scale(2)')
+ document.getElementById(id).innerHTML=rows.split('/').map((row,j)=>[...row].map((p,i)=>ink[p]?rect(i,j,1,1,ink[p]):'').join('')).join('')
+}
+campSprite('smithArt',47,35,
+'.......kkk/.....kkhhhk/....khwhhhkkk/...khhhhohhlhk/..khhoollllohlk/..klyyyyyyyyolk/..kkttskkttskkk/..kmddmffmddmmk/..kmffkffkffamk/.kafafkffkfaafak/.kammfffffammmak/..kmmoommooommk/..kmmmfwwfmmmlk/.kafmohmmhommafk/kffakmmhhmmkaffak/kfakdykmmkydkaffk/kaakdsddddddkaakk/kmmkddssssddkmmk/kffkdnddddnkkffk/.kkkbbbyybbbkkk/...kddnyynddk/...knnnkknnnk/..kmmmk..kmmmk/..kkkkk..kkkkk','fa723b','a43832')
+campSprite('keeperArt',98,34,
+'......kkkkkk/....kkhhhhhhlk/...khwhhhhhhhk/..khhhhhywhhhlk/..khhhhhyohhhlkk/..kllllllhhhhhhhk/..kmmkkkkkkkkkkk/..kmmafffffffmk/..kmffkkffkkfmk/.kfmfftkfftkafk/.kamfaffffffafk/..kmmfffmmffmk/..klmmmaaaammk/.khhlkyyyyyklhk/khwhkohhhhlokhhk/khhlkylllllyklhk/klkkddddddddkllk/kkkkkkkkkkkkkfak/kyooyoooyookkkk/kobbooyybbokddk/kbbbbooybbbkdnk/kobbboobbbokmnk/kkkkkkkkkkkkmmk/...........kkkk','57dfb2','247578')
+campSprite('traderArt',156,30,
+'..........kkk/.......kkkyyok/......khhhkkk/.....khwhhlk/....khhhhhhlk/...khhhlllhhlk/..khhlllyllhhlk/.khhlyywtwyylhlk/.klyyooytyooyylk/.kokkkkkkkkkkkok/.klknnyknnyknklk/.khknnwknnwknkhk/.khsknnnnnnkslhk/..kwwsnnnnsswsk/..khswwsswwsslk/.khhlsswwssllhlk/khwhllksskllhhhlk/khhhlyykkyylhhhlk/klhlyoott ooylhllk/klllybbttbbylllk'.replace('tt o','tto'),'56c8cc','275271')
+campSprite('captainArt',202,30,
+'.................kk/...............kkrk/.......kkkkkkkrrok/.....kkhhhhhlkrkk/....khwhhhhhlkk/...khhhhyyhhhlk/..khhhhywwyhhhlk/..klllooyyoolllk/.kyyyyyyyyyyyyyyk/kkllllllllllllllkk/.kkmmaaaffffaamkk/..kmffkkfffkkfmk/..kmffdkfffdkfmk/..kafaffffffffak/...kmaffmmffamk/...klkmaaaamklk/..khhrrrrrrrrhlk/.khhllrrryrllhhk/.kyyhlkrrklhlyyk/.kllyyhhhhyyhllk/.kwwwwwwwklkkfak/.kwboowowkllkkk/..kwwbowwkyyolk/..kwwwwwwkllhlk/...kkkkkkkllllk/...kmmmk..kmmmk/...kkkkk..kkkkk','a58aef','594686')
+
 const icons=[
 '..........kkkkk/.........kyyyok/.........kykkok/.........kyoook/........kbokkk/.......kbok/..kkkkkbok/..kwsssdk/.kwwsssdk/.kwsssddk/kwwssdddk/kwssdddkk/kssdddkk/kdddkkk/kkkk',
 '....kkkk/....kwwsk..kk/...kkkwwskkyok/......kwssyokk/.......kwsdk/.......kywssk/......kyokwsdk/.....kyokkwsdk/....kyok..ksdk/...kyok....ksdk/..kyok.....ksdk/.kyok.......kdk/kook.........kk/kbk/.k',
@@ -1448,14 +1472,30 @@ function swap(a,b){
 }
 
 function blaster(t){
- let k=Math.abs(Number(t.key)||501)%10,c=['92dcff','fd855c','7cdfea','e69cff','ffa33e','72e699','ffdc58','ff729a','b5b1fc','5de0c1'][k]
- let body=['..kkkkkkkkkkkkk/..kwwwwsssddssk/..kttttttttttsk/..kssdkkkddddd k/...kbokk.k/..kbokkkk/..kbok/.kbbk/.kkkk',
- '.....kkkkkk/.....kttttk/..kkkksssskkkkkkkkkkkk/..kwwwddddwwwwssdktttk/kkkttttttsssttttdkkkkk/kssddkdddddkkkkkk/kddkkkookkssdk/kkk.kook.kdddk/....kkk..kdddk/..........kkk',
- '......kkk/.....ktttk/...kkkwwwkkkkkkkkkkk/...ksssttttttdsssttk/..kwtttssddssddkkkkk/.ksttdkkttttskk/.kssdk.ksssssk/..kkk..kdddddk/........kkkkk',
- '........kkkkkk/........kttssk/kkkkkkkkkkkkkkkkkkkkkkk/kwwwssssdttttttttsssstk/ksstttttssssssssdkkkkkk/kddkkkddkkssskkkk/kkk..kddkkddsk/....kddk..kdsk/....kkk....kkk'][k<3&&k>0?0:1+k%3].replaceAll(' ','')
- let w=Math.max(...body.split('/').map(r=>r.length))
- return svg(pixel(body,Math.floor((26-w)/2),8).replaceAll('4eeded',c),26)
+ const sprites={
+ 'M1911':'..k.........k/.kkkkkkkkkkkkkk/.kwsswssssssssk/.kdddsddddddddk/..kbbkkkkkkkkk/..kobkk.k/.kbokk kk/.kbok/.kbkk/.kkk',
+ 'Glock 17':'..kkkkkkkkkkkkk/..kssdddddddddk/..kdddddddddddk/..kkkkkkkkkkkkk/...kddk..k/..kddkkkk/..ksdk/.kdddk/.kkkkk',
+ 'MP5':'........k......k/.......kkkkkkkkkk/kkkkkkkssdddddddkdk/k....kdddddsdssskkk/kkkkkkkddkkkddkk/.....kddk..kddk/.....kkk....kddk/.............kkk',
+ 'AK-47':'..........kk........k/.........kkkkkkkkkkkkkkk/kkkkkkkkkssddkooobbdssdk/kyoobbbkdddddkoobbbkkkkk/kbbkkkkkbkkkddkkk/kk....kbk..kddk/......kk....kddk/.............kddk/..............kkk',
+ 'M4A1':'........kkkkkk.....k/........k....k....kk/kkkk..kkkkkkkkkkkkkkkkkk/ksdkkkssdddddsdsdsdsddsk/kddkkkdddddddkkkkkkkkkkk/kk.....kdk.kddk/......kdk..kddk/......kk....kkk',
+ '沙漠之鹰':'...kk.........kk/..kkkkkkkkkkkkkkk/..kwwwsssswwwwwwsk/..kdssddsssssssssk/...kddkkkkkkkkkkk/..kddsk..k/..ksdkkkk/.ksddk/.kdddk/.kkkkk',
+ 'P90':'.......kkkkkk/......kk....kk/..kkkkkkkkkkkkkkkkk/.kttttttttttttttttk/kssddddddddddddddsskk/kddkkkkkddkkkddddkkkk/kdk...kddk..kdddk/kddkkkddkkkkdddk/.kkkkkkkkkkkkkk',
+ 'SCAR-L':'.........kkk.....k/.......kkkkkkkkkkkkk/kkkkkkkyyyyyyooooyokkkk/koobbyyooooboboboboddsk/kbbkkkkbooooookkkkkkkkk/kk.....kbkkddk/......kbk.kddk/......kk...kkk',
+ 'AUG':'.........kkkkkk/.........ksssdk/........kk..kk/..kkkkkkkkkkkkkkkkkkkkkk/.kggggggggggggdddddsssdk/kggduuggkgggkkkkkkkkkkkk/kggkddkkgk.kgk.kdk/kk.kddkkggggk..kdk/...kkk.kkkkk...kkk',
+ 'AWM':'.........kk....kk/........ktskkkkstk/.........kkddddkk/..........k...k/kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk/kgggggggggggggggggdddsdddddssk/kggkkkggkkkddkkkkkkkkkkkkkkkkk/kk...kgk..kddk/.....kk...kkkk'
+ }
+ const rows=sprites[t.name]||Object.values(sprites)[Number(t.key)-501]||sprites.M1911
+ const h=rows.split('/'),w=Math.max(...h.map(r=>r.length)),n=w+2
+ return svg(pixel(rows,1,Math.floor((n-h.length)/2)),n)
 }
+
+
+
+
+
+
+
+
 const storage=Array(40).fill(null)
 function freeStorage(id,index){
  let cells=footprint(id,index,storage.length)
@@ -1492,8 +1532,8 @@ function renderStorage(message){
  e.className='storeCell';e.dataset.pos=i
  e.setAttribute('aria-label',t?t.name:'仓库空格 '+(i+1))
  if(t){
- e.style.boxShadow='inset 0 0 0 2px '+t.color
- e.style.background=['#476478','#7e4935','#66518c','#367363','#865873'][storage.indexOf(t)%5]
+ frameCell(e,storage,i,t)
+
  e.style.color='#fff4cd'
  if(storage.indexOf(t)===i)e.innerHTML=picture(t)+t.name+badge(t)
  bindPreview(e,t)
@@ -1652,7 +1692,7 @@ function moveDrag(ev){
  if(d.floor>=0){
  let t=tiles[d.floor].drop
  d.ghost.innerHTML=picture(t)+t.name+badge(t)
- d.ghost.style.borderColor=t.color
+ d.ghost.style.borderColor=t.color;d.ghost.style.setProperty('--q',t.color)
  d.e.classList.add('source')
  }
  document.body.append(d.ghost)
@@ -1739,9 +1779,27 @@ function picture(t){
  const art=rawPicture(t)
  return rank>=0?art.replace('<svg ','<svg data-glow="'+rank+'" '):art
 }
-function rawPicture(t){if(t.type==="宝石")return gemArt(t);if(t.type==="宠物")return petImage(t.face);if(t.pic===8)return svg(pixel('.....kkkkkk/.....kooyyk/.....kkkkkk/.....kwssk/.....kwssk/....kwwsssk/...kwwsssssk/..kwwsssssssk/..kwrrrrrrrrk/..kwrrrwwrrrk/..krrrwwwwrrk/..krrrrwwrrrk/...krrrrrrrk/....kkkkkkk'),16);return t.pic===7?blaster(t):t.pic===6?icon(3):t.pic<3?icon(t.pic):gearIcons[t.pic-3]}
+function rawPicture(t){if(t.type==='工具'&&/动力钻|地心钻/.test(t.name)){
+ const core=t.name==='地心钻'
+ return svg(pixel('........kkkkkk/.......kwwttttk/......kwttttvtk/.....kkkkkkkkkk/....ksskyyokddk/...kwwwskookddk/..kssddwskkkkk/.kwwssddskkoo k/.kssddsk..kbok/kwwssk....kbbk/ksdk......kkkk/kk'.replace('oo k','ook'),0,2).replaceAll('4eeded',core?'ff4436':'52dfff').replaceAll('713da5',core?'ffac38':'3175bf'),16)
+ }if(t.type==="宝石")return gemArt(t);if(t.type==="宠物")return petImage(t.face);if(t.pic===8)return svg(pixel('.....kkkkkk/.....kooyyk/.....kkkkkk/.....kwssk/.....kwssk/....kwwsssk/...kwwsssssk/..kwwsssssssk/..kwrrrrrrrrk/..kwrrrwwrrrk/..krrrwwwwrrk/..krrrrwwrrrk/...krrrrrrrk/....kkkkkkk'),16);return t.pic===7?blaster(t):t.pic===6?icon(3):t.pic<3?icon(t.pic):gearIcons[t.pic-3]}
 function badge(t){
  return '<span class="grade" aria-hidden="true" style="background:'+t.color+'">'+(t.type==='宝石'?(t.tier??0)+1:t.grade)+'</span>'
+}
+function frameCell(e,list,i,t){
+ const same=j=>list[j]===list[i]
+ const sides=[same(i-5),i%5<4&&same(i+1),same(i+5),i%5>0&&same(i-1)]
+ const corners=[]
+ ;[-4,6,4,-6].forEach((offset,k)=>{
+   if(sides[k]&&sides[(k+1)%4]&&!same(i+offset)){
+     corners.push('linear-gradient(var(--q),var(--q)) '+['right top','right bottom','left bottom','left top'][k]+' / 2px 2px no-repeat')
+   }
+ })
+ e.classList.add('filled')
+ e.style.setProperty('--q',t.color)
+ e.style.setProperty('--edges',sides.map(s=>s?'-2px':'0').join(' '))
+ e.style.setProperty('--rim',sides.map(s=>s?'0':'2px').join(' '))
+ e.style.setProperty('--corners',corners.length?corners.join(',')+',':'none,')
 }
 function drawPack(){
  syncPet(performance.now())
@@ -1763,15 +1821,15 @@ function drawPack(){
  let delta=0
  if(!empty){
  let t=TOOLS[id]
- e.style.color='#fff2cd';e.style.boxShadow='inset 0 0 0 2px '+t.color
+ e.style.color='#fff2cd';e.style.setProperty('--q',t.color);if(type!==2)e.dataset.quality=t.grade
  e.setAttribute('aria-label',t.name+'，'+t.grade+'色品质');e.title=t.name+' · '+t.grade+'色品质 · '+t.cells.length+' 格'+(t.hz?' · 挖 '+t.power+' 攻 '+t.attack+' 每秒 '+t.hz+' 次':' · '+mainStat(t)+' +'+total([t],mainStat(t)))+(t.slots?' · 扩容 '+t.slots+' 格':'')
  if(t.type==='宝石')e.title=t.name+' · '+gemText(t)
  if(type===2){
  delta=i-bag.indexOf(id)
  e.classList.add('piece')
- e.style.setProperty('--base',['#476478','#7e4935','#66518c','#367363','#865873'][id%5])
- if(i%5<4&&bag[i+1]===id)e.classList.add('right')
- if(bag[i+5]===id)e.classList.add('down')
+ frameCell(e,bag,i,t)
+
+
  if(delta)e.innerHTML=''
  }else e.innerHTML+='<span class="shape" style="grid-template-columns:repeat('+t.grid[0].length+',1fr)">'+[...t.grid.join('')].map(c=>'<i class="'+(c==='0'?'hole':'')+'"></i>').join('')+'</span>'
  }
@@ -1865,7 +1923,7 @@ function showShop(pets=false){
  for(let p of goods){
  let t=p.item,e=document.createElement('div');e.className='product'
  let detail=t.skill?petText(t):t.pic===8?describe(t):t.slots?'扩容 '+t.slots+' 格':['帽子','护甲'].includes(t.type)?mainStat(t)+' +'+total([t],mainStat(t)):'攻击 '+t.attack+' · 挖掘 '+t.power
- e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+'">'+picture(t)+badge(t)+'</div><div>'+t.name+'<small>'+detail+'</small></div><button class="buy">'+p.price+' 钻</button>'
+ e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+';--q:'+t.color+'">'+picture(t)+badge(t)+'</div><div>'+t.name+'<small>'+detail+'</small></div><button class="buy">'+p.price+' 钻</button>'
  bindPreview(e.querySelector('.shopIcon'),t)
  e.querySelector('button').onclick=()=>{if(!player.hp)return;$('#feedback').textContent=purchase(p);$('#balance').textContent='钻石 '+diamonds}
  $('#goods').append(e)
@@ -1880,6 +1938,7 @@ function paint(t,i){
  let e=board.children[i],soil=t.state==='soil',item=t.state==='item',mob=t.state==='mob'
  e.style.boxShadow=mob||item?'inset 0 0 0 2px '+(mob?t.mob:t.drop).color:''
  e.classList.toggle('enemy',mob);e.title=mob?t.mob.name+' · 护甲 '+t.mob.armor+' · 伤害 '+t.mob.damage+' · '+t.mob.hz+' 次/秒':item?t.drop.name:soil?t.blockName+' · 挖掘度 '+t.hp+'/'+t.max:'';e.disabled=false;e.classList.toggle('cleared',t.state==='done')
+ if(item)e.style.setProperty('--q',t.drop.color)
  e.innerHTML=(soil?art(t,i):mob?monsterArt(t.mob)+'<em style="color:'+t.mob.color+'">'+(LEVELS[level].size>3?t.mob.name:t.mob.name+' 防'+t.mob.armor)+'</em>':item?'<div class="drop" style="color:'+t.drop.color+'">'+picture(t.drop)+badge(t.drop)+'</div>':'')+(t.state==='done'?'':'<small>'+(item?t.drop.name:mob?(LEVELS[level].size>3?Math.ceil(t.hp):'生命 '+Number(t.hp.toFixed(2))):Number(t.hp.toFixed(2)))+'</small>')+(soil||mob?'<b><i style="width:'+100*t.hp/t.max+'%;background:'+(mob?'#ff6969':'#ffdd69')+'"></i></b>':'')
  e.setAttribute('aria-label',soil?t.blockName+' 剩余挖掘度 '+t.hp:item?'领取'+t.drop.name:mob?'攻击怪物 生命 '+t.hp:'空白格，可空挥')
 }
@@ -2438,7 +2497,7 @@ function tradeView(message=''){
  for(let p of goods.slice(camp.page*2,camp.page*2+2)){
  let t=p.item,e=document.createElement('div'),label=buying?(p.fixed?'必卖':'随机'):hands.includes(p.id)?'手持':wear.includes(p.id)?'装备':'背包'
  e.className='product'
- e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+'">'+picture(t)+badge(t)+'</div><div><strong>'+t.name+'</strong> <small class="tag">'+label+'</small><small>'+tradeInfo(t)+'</small><small>'+t.cells.length+' 格 · 原价 '+t.price+' 钻</small></div>'
+ e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+';--q:'+t.color+'">'+picture(t)+badge(t)+'</div><div><strong>'+t.name+'</strong> <small class="tag">'+label+'</small><small>'+tradeInfo(t)+'</small><small>'+t.cells.length+' 格 · 原价 '+t.price+' 钻</small></div>'
  if(e.querySelector)bindPreview(e.querySelector('.shopIcon'),t)
  let btn=document.createElement('button');btn.className='buy';btn.disabled=!!p.sold
  btn.textContent=p.sold?'已售罄':(buying?'买 ':'卖 ')+p.price+' 钻'
