@@ -204,7 +204,7 @@ body.camping{background:radial-gradient(ellipse at top,#54334b,#191525 70%);min-
 #tradeMsg{font-size:12px;color:#ffd697;margin:7px 0}
 #depart{width:100%;margin:2px 0 5px}
 @keyframes flicker{0%{transform:scale(.88,.81)}100%{transform:scale(1.07,1.13)}}
-#flame{transform-origin:101px 89px;animation:flicker .46s steps(4) infinite alternate}
+#flame{transform-origin:92px 84px;animation:flicker .46s steps(4) infinite alternate}
 @media(prefers-reduced-motion:reduce){#flame{animation:none}}
 .tile.source{opacity:.42}.slot.ghost{font-size:11px}
 
@@ -421,6 +421,7 @@ html,body,body.camping{width:100%;height:100%;min-height:0;overflow:hidden;overs
 #routeList button{background:#21192d;border:1px solid #694659;border-radius:7px;height:44px;color:#ffeac3;font-size:13px;overflow:hidden}
 #routeList button.active{border-color:#ffd879;background:#523844;box-shadow:inset 3px 0 #ffd879}
 #routeList small{display:block;color:#dfbda6;font-size:11px}
+#routeList button:disabled{opacity:.65;color:#d0c5ce;cursor:not-allowed;background:#191522}
 #routeCount{color:#ffd67c;font-size:13px}
 #cave button span{border:1px solid #efbb71;background:#291b2bea;color:#ffe1a1;font-size:14px;padding:4px 12px;border-radius:6px;box-shadow:0 2px #231626}
 #cave button.active span{background:#ffce64;color:#422634;border-color:#fff0ac}
@@ -479,8 +480,25 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 .tile .drop:has([data-glow])::before{content:"";position:absolute;inset:0;border-radius:5px;background:radial-gradient(circle at 50% 36%,currentColor,transparent 64%);opacity:.24}
 .drop:has(:is([data-glow="4"],[data-glow="5"]))::after{content:"✦";position:absolute;right:16%;top:8%;font-size:17cqw;color:#fff5ba;text-shadow:0 0 5px orange}
 .drop:has([data-glow="5"])::after{content:"✦";text-shadow:0 0 6px red,-52cqw 31cqw 0 #fff1a8,-44cqw 5cqw 0 #ff8989}
-#cave #shrine{left:0;width:17%;background:radial-gradient(ellipse,#ffce6655,transparent 70%)}
-#shrine svg{position:absolute;width:100%;height:78%;top:0;filter:drop-shadow(0 0 5px #ffbf54)}
+#cave #shrine{left:0;width:17%}
+#cave button{background:transparent}
+@media(prefers-reduced-motion:no-preference){
+ #idolCore{animation:idolHover 2.6s steps(3) infinite alternate}
+ #shrineArt .rune,.lampFire{animation:runePulse 1.6s steps(4) infinite alternate}
+ #keeperArt .upper{animation:countStock 4.2s steps(2) infinite}
+ #traderArt .upper{animation:tradeIdle 3.5s steps(2) infinite}
+ #captainArt .upper{animation:scoutIdle 4.8s steps(2) infinite}
+ #smithArt .upper{animation:smithIdle 1.7s steps(2) infinite}
+ .coalSpark{animation:coalRise 1.8s steps(8) infinite}
+}
+@keyframes idolHover{to{transform:translateY(-4px);filter:brightness(1.4)}}
+@keyframes runePulse{from{opacity:.55}to{opacity:1}}
+@keyframes countStock{0%,38%,72%,100%{transform:none}48%,60%{transform:translate(1px,2px)}85%{transform:translateY(-1px)}}
+@keyframes tradeIdle{0%,100%{transform:none}32%{transform:translate(-1px,-1px)}68%{transform:translate(1px,-1px)}}
+@keyframes scoutIdle{0%,35%,76%,100%{transform:none}18%{transform:translateY(-1px)}49%,64%{transform:translate(-1px,1px)}}
+@keyframes smithIdle{0%,65%,100%{transform:none}25%,40%{transform:translate(-1px,2px)}}
+@keyframes coalRise{0%{opacity:0}25%{opacity:1}100%{transform:translate(4px,-20px);opacity:0}}
+
 #cave #smith{left:17%;width:20%}
 #cave button span{padding:4px 6px;white-space:nowrap}
 #altar{grid-area:2/1;border:2px solid #ae7946;border-radius:12px;padding:10px 12px;color:#ffe7ad;background:radial-gradient(ellipse at top,#623747,#261c32 85%);text-align:center;font-size:13px;overflow:auto}
@@ -498,39 +516,44 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 </style>
 <canvas></canvas><div id="fx" aria-hidden="true"><div id="hurt"></div></div><div id="viewport"><div id="portraitUI"><main><div class="petWalker" hidden aria-hidden="true"></div>
 <section id="camp"><p id="campTitle"></p><div id="cave">
-<svg viewBox="0 20 240 86" aria-label="铁匠、库管、旅行商人和领队" shape-rendering="crispEdges">
+<svg viewBox="0 20 240 86" aria-label="洞穴营地中的神像、铁匠、库管、旅行商人和领队" shape-rendering="crispEdges">
 <defs>
 <radialGradient id="light"><stop stop-color="#ffbf59" stop-opacity=".72"/><stop offset="1" stop-color="#e14a23" stop-opacity="0"/></radialGradient>
 <radialGradient id="ore"><stop stop-color="#77f8ff" stop-opacity=".52"/><stop offset="1" stop-color="#42c0ff" stop-opacity="0"/></radialGradient>
 </defs>
-<path fill="#272540" d="M0 0H240V106H0Z"/>
-<path fill="#38334f" d="M0 0H240V66H213V42H195V31H163V24H142V38H119V46H101V64H91V42H79V28H45V52H32V71H0Z"/>
-<path fill="#151629" d="M0 0H32V29H19V58H11V80H0ZM240 0H213V24H222V53H216V76H240ZM100 72V49H107V38H128V46H135V72Z"/>
-<path fill="#171529" d="M0 0h10v5h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M9 0h10v23h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M18 0h10v22h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M27 0h10v21h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M36 0h10v20h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M45 0h10v19h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M54 0h10v18h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M63 0h10v17h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M72 0h10v16h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M81 0h10v15h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M90 0h10v14h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M99 0h10v13h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M108 0h10v12h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M117 0h10v11h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M126 0h10v10h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M135 0h10v9h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M144 0h10v8h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M153 0h10v7h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M162 0h10v6h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M171 0h10v5h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M180 0h10v23h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M189 0h10v22h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M198 0h10v21h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M207 0h10v20h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M216 0h10v19h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M225 0h10v18h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M234 0h10v17h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M243 0h10v16h-3v6h-4v-9h-3Z"/>
-<path fill="#563645" d="M0 75H26V69H63V74H112V67H178V74H240V106H0Z"/>
-<path fill="#825046" d="M34 80H78V76H114V73H149V84H201V89H156V93H112V100H67V96H27Z"/>
-<path fill="#382437" d="M0 90H24V96H42V101H74V106H0ZM240 88H225V94H209V101H174V106H240Z"/>
-<path stroke="#70413a" stroke-width="5" d="M98 72V37H136V71M93 36H141M100 49L111 37M134 49L122 37"/>
-<path stroke="#c78851" d="M94 33H141M96 39V71M132 39V69"/>
-<path stroke="#a06b55" stroke-width="2" d="M110 68L115 56M130 68L122 56M112 61H126M110 65H129"/>
-<circle cx="23" cy="58" r="30" fill="url(#ore)"/><circle cx="222" cy="44" r="23" fill="url(#ore)"/>
-<path fill="#45a7cd" d="M11 70L6 55L11 51L19 62L22 41L27 38L30 57L38 52L30 70ZM215 59L209 39L215 41L221 48L225 33L230 29L228 55Z"/>
-<path fill="#96ffed" d="M22 42L27 38L25 61L20 67ZM7 55L11 51L14 60ZM223 47L225 33L230 29Z"/>
-<circle cx="101" cy="78" r="57" fill="url(#light)"/>
-<path fill="#321d30" d="M22 84L51 38H67L92 84Z"/>
-<path fill="#be6137" d="M27 81L52 39H68L89 81Z"/>
-<path fill="#f2b656" d="M26 81L52 39L77 81H70L52 50L33 81ZM53 39H68L89 81H81Z"/>
-<path fill="#442235" d="M36 81L52 52L67 81Z"/>
-<path stroke="#ffdc85" d="M16 84L52 37L92 84"/>
-<path fill="#452734" d="M83 88H118V92H83Z"/><path stroke="#b96b32" stroke-width="4" d="M89 91L112 86M90 86L113 91"/>
-<g id="flame"><path fill="#fa5524" d="M91 87V75H95V79H98V68H101V60H105V73H109V78H112V87Z"/><path fill="#ffdb5c" d="M95 88V81H99V75H102V69H104V80H108V88Z"/><path fill="#fff8c7" d="M99 88V83H102V79H104V88Z"/></g>
-<path fill="#ffda72" d="M92 65h2v3h-2zM108 57h2v2h-2zM96 53h2v2h-2z"/>
-<path fill="#402638" d="M143 28H206V83H200V35H149V83H143Z"/>
-<path fill="#bb4841" d="M143 26H206L216 43H134Z"/>
-<path fill="#ffe1a2" d="M147 26H156L151 43H139ZM166 26H174V43H162ZM186 26H194L202 43H190Z"/>
-<path fill="#773036" d="M134 43H216V47H134Z"/>
-<circle cx="147" cy="55" r="24" fill="url(#light)"/>
-<path fill="#ffd564" d="M144 50H151V61H144Z"/><path fill="#fffaac" d="M146 52H149V59H146Z"/>
+<g id="cavernPixels"></g>
+<g id="shrineArt"></g>
+<g id="idolCore"><path fill="#9f502e" d="M18 24h4v4h4v6h-4v4h-4v-4h-4v-6h4z"/><path fill="#ffcb49" d="M18 26h4v4h2v2h-2v4h-4v-4h-2v-2h2z"/><path fill="#fffbc1" d="M18 28h2v4h-2z"/></g>
+<g id="flame"><path fill="#ec522b" d="M84 84V74H86V68H88V72H90V64H92V60H94V70H96V74H98V68H100V78H102V84Z"/><path fill="#ffb632" d="M86 84V76H90V72H92V68H94V76H98V84Z"/><path fill="#fff2a5" d="M90 84V78H92V74H94V80H96V84Z"/></g>
+<g fill="#ffd778"><path class="coalSpark" d="M86 68h2v2h-2z"/><path class="coalSpark" style="animation-delay:-.9s" d="M94 64h2v2h-2z"/></g>
+<g id="traderArt"></g>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <g id="traderArt"></g>
 
 
@@ -541,12 +564,12 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <path fill="#f64d66" d="M147 69H155V74H147ZM149 65H153V69H149Z"/><path fill="#74f6e8" d="M192 68H200V74H192ZM194 64H198V68H194Z"/>
 
 <g id="anvilScene">
-<path fill="#251b29" d="M24 77V58H30V51H47V57H51V80H24Z"/>
-<path fill="#69434a" d="M26 75V59H32V53H45V58H49V76Z"/>
-<path fill="#26182a" d="M29 75V65H32V61H43V65H46V75Z"/>
-<circle cx="38" cy="68" r="24" fill="url(#light)"/>
-<path fill="#ff712b" d="M30 74V69H34V64H36V68H39V62H42V67H45V74Z"/>
-<path fill="#ffe479" d="M33 74V70H36V67H38V71H42V74Z"/>
+
+
+
+
+
+
 <g id="smithArt"></g>
 
 
@@ -1047,8 +1070,64 @@ function pixel(rows,x=0,y=0){return rows.split('/').map((row,j)=>[...row].map((a
 function campSprite(id,x,y,rows,light,shade){
  const ink={...colors,f:'ffcd93',a:'df855d',m:'883f39',h:light,l:shade,n:'49314a'}
  document.getElementById(id).setAttribute('transform','translate('+x+' '+y+') scale(2)')
- document.getElementById(id).innerHTML=rows.split('/').map((row,j)=>[...row].map((p,i)=>ink[p]?rect(i,j,1,1,ink[p]):'').join('')).join('')
+ const split={smithArt:15,keeperArt:16,traderArt:16,captainArt:19}[id]||0
+ const lines=rows.split('/').map((row,j)=>[...row].map((p,i)=>ink[p]?rect(i,j,1,1,ink[p]).replace('<rect ',id==='shrineArt'&&'ytw'.includes(p)?'<rect class="rune" ':'<rect '):'').join(''))
+ document.getElementById(id).innerHTML=lines.slice(Math.max(0,split-1)).join('')+'<g class="upper">'+lines.slice(0,split).join('')+'</g>'
 }
+campSprite('shrineArt',2,36,
+'........kk/....k..kyyk..k/...kykkhwwhkkyk/...koyyhhhhyyok/...khllywwyllhk/..khhhllyylllhhk/..khlknnnnnnklhk/..khlknykkynklhk/..kslknwnnwnklsk/...kslknnnnklsk/..khhslkkkklslhk/.khwslyhllhylshhk/.khsllyytt yyllslk/.kslkhkytwykhklsk/.klkshkyttykhsklk/.klkhsskyyksshklk/.kllkllhsshllkllk/.ksllkkhllhkkllsk/khslldlhllhldllshk/klllddlyllylddlllk/kkkkkkkkkkkkkkkkkk/khsssssssssssssslk/klllyyyytt yyyylllk/khhhhhhhhhhhhhhhhk/kddddddddddddddddk/kkkkkkkkkkkkkkkkkk'.replaceAll(' ',''),'b9b8d1','66617e')
+function drawCavern(){
+ let art=''
+ const box=(x,y,w,h,c)=>{art+=rect(x,y,w,h,c)}
+ const glow=(x,y,r,id='light')=>{art+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+id+')"/>'}
+ const stamp=(x,y,rows)=>{art+='<g transform="translate('+x+' '+y+') scale(2)">'+pixel(rows)+'</g>'}
+ box(0,20,240,86,'19172c')
+ // Stratified stone walls, with an opening behind the mine supports.
+ for(let j=0;j<6;j++)for(let i=-1;i<13;i++){
+   const x=i*20+(j%2)*10,y=20+j*10,n=(i*17+j*7+30)%5
+   box(x,y,20,10,['302c48','3a3350','26263f','34304a','2a2944'][n])
+   box(x+2,y,12,2,'48405b');box(x+14,y+6,6,4,'211f39')
+ }
+ box(76,38,64,42,'111126');box(86,44,44,36,'1d2138');box(98,52,22,26,'101022')
+ for(const x of [76,132,144,200]){
+   box(x,30,8,52,'301e2b');box(x+2,32,4,48,'86503d');box(x+2,34,2,30,'b6754b')
+   for(const y of [38,62])box(x,y,8,4,'4f4553')
+ }
+ box(72,28,72,10,'251b2a');box(74,30,68,6,'965638');box(74,30,68,2,'dc9154')
+ for(let i=0;i<30;i++){
+   const x=i*8,h=[14,8,6,4,10,6,8,12,4,6,2][i%11]
+   box(x,20,8,h,'121225');box(x+2,20,4,h+4,'121225');box(x+6,20,2,h-2,'292541')
+ }
+ box(0,76,240,30,'4c3240')
+ for(let i=0;i<80;i++)box(i*46%240,76+(i*14%30),4+i%5*2,2,['70423f','362738','855145'][i%3])
+ for(const x of [0,214,34]){
+   glow(x+10,56,26,'ore')
+   stamp(x,42,'....t/...ttu/...tuu.t/.t.tuu.tu/utuussuu/uttusuu/duuudud/dddddd')
+ }
+ // Canvas shelter, smithy, hanging lights and striped trading awning.
+ for(let i=0;i<10;i++){
+   box(58-i*2,38+i*4,14+i*4,4,'a44836')
+   box(58-i*2,38+i*4,4,4,'f5aa51')
+   box(68+i*2,38+i*4,4,4,'d57942')
+   if(i>2)box(64-i*2,38+i*4,i*4-8,4,'482537')
+ }
+ for(let i=0;i<7;i++){
+   const x=140+i*10
+   box(x,28,10,12,i%2?'efbc79':'b84242')
+   box(x+2,40,6,2,i%2?'b97951':'732e3c')
+   box(x,30,10,2,i%2?'ffdd96':'ef6551')
+ }
+ for(const x of [44,88,150,210]){
+   box(x,24,2,20,'291c2a');glow(x,48,18)
+   art+='<g class="lampFire">'
+   stamp(x-4,40,'..k/.kkk/koyok/kywyk/kywyk/koyok/.kkk')
+   art+='</g>'
+ }
+ glow(92,78,38);glow(20,52,30)
+ stamp(80,80,'..bboooobb/.kkbbbbbbkk/kddssddssddk/kkkkkkkkkkkk')
+ document.getElementById('cavernPixels').innerHTML=art
+}
+drawCavern()
 campSprite('smithArt',47,35,
 '.......kkk/.....kkhhhk/....khwhhhkkk/...khhhhohhlhk/..khhoollllohlk/..klyyyyyyyyolk/..kkttskkttskkk/..kmddmffmddmmk/..kmffkffkffamk/.kafafkffkfaafak/.kammfffffammmak/..kmmoommooommk/..kmmmfwwfmmmlk/.kafmohmmhommafk/kffakmmhhmmkaffak/kfakdykmmkydkaffk/kaakdsddddddkaakk/kmmkddssssddkmmk/kffkdnddddnkkffk/.kkkbbbyybbbkkk/...kddnyynddk/...knnnkknnnk/..kmmmk..kmmmk/..kkkkk..kkkkk','fa723b','a43832')
 campSprite('keeperArt',98,34,
@@ -2392,17 +2471,7 @@ $('#smithBody').onclick=e=>{
  if(op)forgeRender(forgeDo(op,smithId,op==='insert'?Number($('#gemSelect').value):null,chosenHole))
 }
 
-$('#cave').insertAdjacentHTML('beforeend',`<button id="shrine">
-<svg viewBox="0 0 64 100" aria-hidden="true" stroke="#301c32" stroke-width="2" stroke-linejoin="round">
-<circle cx="32" cy="30" r="26" fill="#ce823844" stroke="#ffd77a"/>
-<path fill="#ffe598" d="M32 0L37 10H27Z"/>
-<path fill="#83718a" d="M9 83L14 46L21 36L16 27L23 12H41L48 27L43 36L50 46L55 83Z"/>
-<path fill="#41324e" d="M21 28L32 17L43 28L39 38H25Z"/>
-<path stroke="#ffe784" d="M25 29L30 31M39 29L34 31"/>
-<path fill="#c2a695" d="M14 44L32 57L50 44L53 59L32 70L11 59Z"/>
-<path fill="#ffcb52" stroke="#fff3bf" d="M32 40L40 52L32 64L24 52Z"/>
-<path fill="#ac8790" d="M7 79H57V86H61V94H3V86H7Z"/><path stroke="#ffda73" d="M8 86H56"/>
-</svg><span>神像</span></button>`)
+$('#cave').insertAdjacentHTML('beforeend',`<button id="shrine"><span>神像</span></button>`)
 function offering(i){
  const n=faith[i],cost=(i<3?8:14)+n*6
  const reason=n>=5?'已满级':i>=3&&faith[i-3]<2?blessings[i-3][0]+'达到 2 级解锁':diamonds<cost?'还差 '+(cost-diamonds)+' 钻石':''
@@ -2433,7 +2502,7 @@ $('#offer').onclick=()=>{
  }
  showStats();drawPack();status();altarView(blessings[i][0]+'赐福升至 '+faith[i]+' 级 · '+result)
  tone(960)
- if(!reduced)$('#shrine svg').animate([{filter:'brightness(3)'},{filter:'brightness(1)'}],650)
+ if(!reduced)$('#shrineArt').animate([{filter:'brightness(3)'},{filter:'brightness(1)'}],650)
 }
 function renderStation(message){
  const npc=camp.npc
@@ -2526,6 +2595,10 @@ function sellOwned(id){
  return '已售出 '+t.name+'，获得 '+resale(t)+' 钻石'
 }
 function routes(){return LEVELS.filter(l=>l.depth===1)}
+function nextRoute(all=routes()){return all.find(r=>!cleared.has(r.key))||null}
+function canChallenge(route,all=routes()){
+ return all.includes(route)&&(cleared.has(route.key)||route===nextRoute(all))
+}
 function updateDeparture(){
  const t=camp.target
  $('#depart').textContent=t?'出发 · '+t.key+' 关'+' · '+t.count+' 层（'+t.difficulty+'）':'完成远征'
@@ -2546,6 +2619,14 @@ function renderRoutes(){
  $('#chapterInfo').innerHTML=first.name+' · <b style="color:'+color+'">'+first.difficulty+'</b><small>'+first.hint+' · '+group.length+' 关</small>'
  for(const route of group){
  const b=document.createElement('button'),active=route===camp.target
+ if(!canChallenge(route,all)){
+ const prev=all[all.indexOf(route)-1]
+ const required=cleared.has(prev.key)?nextRoute(all):prev
+ b.disabled=true
+ b.innerHTML=route.key+' 关 · 未解锁<small>先通关 '+required.key+' 关</small>'
+ list.append(b)
+ continue
+ }
  b.classList.toggle('active',active)
  b.setAttribute('aria-pressed',String(active))
  b.innerHTML=route.key+' 关 · 遇怪 '+ +(route.mob*100).toFixed(1)+'%'+(cleared.has(route.key)?' ✓':'')+'<small>'+route.count+' 层 · '+route.size+'×'+route.size+' · 挖 '+route.target+'–'+LEVELS[route.first+route.count-1].target+'</small>'
@@ -2598,8 +2679,7 @@ function enterCamp(saved=null){
  homePet();stop();clearFX()
  const cfg=LEVELS[level]
  cleared.add(cfg.key)
- const remaining=routes().filter(l=>!cleared.has(l.key))
- const target=remaining.find(l=>l.first>level)||remaining[0]||null
+ const target=nextRoute()
  camp={target,chapter:target?.stage??cfg.stage,npc:'merchant',stage:cfg.stage,stock:saved?saved.stock:offersFor(cfg.market),tab:'buy'}
  document.body.classList.toggle('camping',true)
  $('#campTitle').textContent=cfg.name+' · '+cfg.key+' 关'+' · '+cfg.difficulty+' 已通关'
@@ -2618,6 +2698,7 @@ $('#sellTab').onclick=()=>{camp.page=0;camp.tab='sell';tradeView()}
 $('#depart').onclick=()=>{
  if(!camp||drag)return
  if(!camp.target){if(cleared.size===routes().length)$('#victory').showModal();return}
+ if(!canChallenge(camp.target)){camp.target=nextRoute();updateDeparture();return}
  level=camp.target.first
  closeCamp();drawPack();start(true)
 }
