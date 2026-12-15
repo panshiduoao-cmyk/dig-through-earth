@@ -1,0 +1,2367 @@
+﻿<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>挖穿地球</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#442738;color:#fff2cd;font:bold 15px system-ui,"Microsoft YaHei",sans-serif;text-align:center;--ink:#291b29;--gold:#ffcf55}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+main{width:min(94vw,454px,max(345px,54svh));margin:auto;padding:0 0 16px}
+header,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:clamp(78px,13svh,124px);justify-content:center;position:relative}
+h1{margin:0;font-size:clamp(37px,6svh,55px);font-weight:1000;letter-spacing:2px;color:#fff5c7;-webkit-text-stroke:7px #422133;paint-order:stroke fill;text-shadow:0 4px #f6a540,0 7px #482436;transform:rotate(-3deg)}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid white;z-index:3}
+#sound,header i{position:absolute;right:1%;width:36px;height:36px;background:#372335;border:3px solid #211729;box-shadow:inset 0 3px #654355,0 3px #201425;border-radius:8px;display:grid;place-items:center}
+header i{right:auto;left:0;background:none;border:none;box-shadow:none;width:15%;height:auto;transform:rotate(-16deg)}
+svg{display:block;width:100%;shape-rendering:crispEdges;pointer-events:none}
+.frame{background:#67392f;border:4px solid var(--ink);border-radius:13px;padding:9px;box-shadow:inset 0 4px #dc9251,inset 0 -4px #49232a,inset 4px 0 #a75f38,inset -4px 0 #a75f38,0 6px #241624}
+.row{padding:4px 6px 10px;line-height:24px;text-shadow:0 2px #321b21}
+#floor{color:var(--gold);font-size:18px}
+.row span{display:flex;align-items:center;gap:5px}
+.row svg{width:24px}
+#board{display:grid;gap:5px;background:#301c26;padding:6px;border-radius:6px;touch-action:none}
+.tile{position:relative;aspect-ratio:1;min-width:0;container-type:inline-size;background:#251722;border-radius:5px;touch-action:none}
+.tile svg{position:absolute;inset:0}
+.tile small{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);font:bold clamp(12px,14cqw,18px) monospace;text-shadow:2px 2px #321c24,-1px -1px #321c24,1px -1px #321c24,-1px 1px #321c24;white-space:nowrap}
+.tile b{position:absolute;bottom:6%;left:18%;width:64%;height:6%;background:#38212b;padding:2px;border-radius:3px}
+.tile i{display:block;background:#ffdb72;height:100%}
+@media(hover:hover){.tile:not(:disabled):hover{filter:brightness(1.15)}}
+#hint{font-size:13px;color:#ffdfa5;margin:13px auto 9px;min-height:19px}
+.tools button{flex:1;border:3px solid #271724;background:#593544;box-shadow:inset 0 3px #895858,0 4px #271724;border-radius:9px;padding:5px 0 7px}
+.tools svg{width:clamp(34px,5.7svh,54px);margin:auto}
+.tools small{display:block;margin-top:2px;color:#f6cfa6;font-size:clamp(10px,2.9vw,12px)}
+.tools button.on{background:#92502e;border-color:#ffce51;box-shadow:inset 0 3px #d48942,0 4px #48212b,0 0 0 3px #291828;color:#ffdf71}
+#next{width:100%;margin-top:14px;padding:10px;border:3px solid #211622;background:#ffbf37;color:#492425;border-radius:9px;box-shadow:inset 0 4px #ffea8b,0 4px #271627;font-size:17px}
+#next:disabled{background:#392432;color:#c69982;box-shadow:inset 0 3px #593445;cursor:default}
+.float{position:fixed;pointer-events:none;animation:rise .62s forwards;font-size:21px;color:#fff592;text-shadow:2px 2px #301728;z-index:5}
+@keyframes rise{to{transform:translate(var(--dx),-62px);opacity:0}}
+@keyframes hit{50%{transform:scale(.93)}}
+@media(max-height:740px){header{height:70px}.tools svg{width:32px}#hint{margin:9px 0 5px}#next{padding:6px}main{width:min(94vw,max(300px,52svh))}}
+
+main{width:min(97vw,690px,max(440px,81svh))}
+.play{display:grid;grid-template-columns:15% minmax(0,1fr) 15%;gap:1%;align-items:center}
+.tools,.gear{display:grid;gap:10px;font-size:14px}
+.slot,.tools button{position:relative;width:100%;padding:5px 0;background:#50303c;border:3px solid #281827;box-shadow:inset 0 3px #835054,0 3px #251521;border-radius:8px;display:grid;place-items:center;gap:2px}
+.slot svg,.tools svg{width:68%;max-width:49px}
+.empty{color:#d7a687;background:#36232d;box-shadow:inset 0 3px #241722}
+.empty svg{opacity:.33;filter:grayscale(1)}
+#bag{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%;font-size:13px}
+#bag button{aspect-ratio:1.18;min-height:48px;padding:1px}
+#bag svg{width:48%}
+.pack{width:min(66%,310px);margin:auto}
+.label{display:flex;justify-content:space-between;color:#ffdfa5;font-size:13px;margin:0 0 5px}
+#info{font-size:13px;color:#ffdf91;margin-top:8px}
+#next{width:68%;margin-top:9px}
+#hint{margin:6px 0}
+
+.slot{touch-action:none;-webkit-touch-callout:none}
+.slot:not(.empty){cursor:grab}
+.slot.target{outline:2px dashed #75f4eb}
+.slot.over{outline:3px solid #fff599;filter:brightness(1.35)}
+.slot.source{opacity:.4}
+.slot.ghost{position:fixed;pointer-events:none;z-index:100;width:66px;height:74px;transform:translate(-50%,-72%) rotate(-7deg);opacity:.94;box-shadow:0 6px 10px #160b1877}
+.ghost svg{width:42px}
+
+@media(max-width:600px),(max-height:760px){
+.frame{padding:4px;border-width:3px}
+.row{font-size:11px;padding:3px 1px 5px;gap:1px;line-height:18px}
+#floor{font-size:12px}.row svg{width:16px}
+#board{padding:3px;gap:3px}
+.tools,.gear,#bag{font-size:11px;gap:6px}
+.slot,.tools button{padding:3px 0;border-width:2px}
+.tile small{font-size:11px;bottom:13%}.tile b{padding:1px}
+header{height:80px}header i{max-width:54px}
+#hint,#info{font-size:12px}
+}
+@media(min-width:601px){header i{left:15%;max-width:66px}#sound{right:15%}}
+@media(max-width:360px){#floor,.row{font-size:10px}h1{font-size:32px}}
+
+#bag{gap:3px;background:#251521;border:4px solid #251521;border-radius:8px}
+#bag .slot{aspect-ratio:1.15;min-width:0;border:0;border-radius:4px;box-shadow:inset 0 2px #ffffff19;position:relative}
+#bag .piece{background:var(--base);color:white;z-index:1}
+.piece::before,.piece::after{content:"";background:inherit;position:absolute}
+.piece.right::before{left:99%;width:6px;height:100%;top:0}
+.piece.down::after{top:99%;height:6px;width:100%;left:0}
+#bag .over{box-shadow:inset 0 0 0 3px #70ffbf;outline:none}
+#bag .bad{box-shadow:inset 0 0 0 3px #ff6857}
+#bag .source{opacity:.6}
+.shape{display:grid;gap:1px;position:absolute;right:3px;top:3px}
+.shape i{width:5px;height:5px;background:#ffe09a}
+.shape i.hole{visibility:hidden}
+details{font-size:12px;color:#ffdda1;margin:12px auto 6px}
+details{max-width:410px;line-height:1.8}summary,label{cursor:pointer}label{display:inline-block;padding:6px 12px;background:#794535;border-radius:6px}
+
+#stats{margin:0 auto 9px;display:flex;align-items:center;gap:8px;padding:6px 9px;width:min(100%,460px);border:3px solid #271625;border-radius:10px;background:#392332;font-size:clamp(11px,3vw,14px);white-space:nowrap;color:#ffe5ac}
+#health{flex:1;position:relative;background:#231423;border-radius:5px;overflow:hidden;color:white;text-shadow:1px 1px 2px #541436;line-height:24px}
+#life{position:absolute;inset:0;background:linear-gradient(#ff8170 12%,#e44350 18%,#b82544 85%);transition:width .15s}
+#value{position:relative}
+#heal{color:#9de894}
+.tile em{position:absolute;top:2%;left:0;width:100%;font-style:normal;font-size:clamp(10px,11cqw,14px);color:#ffb597;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.enemy small{font-size:clamp(10px,12cqw,15px)}
+dialog{background:#482939;border:4px solid #f5bf55;border-radius:14px;color:#fff0cc;text-align:center;padding:26px;max-width:88vw}
+dialog::backdrop{background:#190e20ce}
+#again{border-radius:7px;background:#ffc751;color:#392332;padding:10px 32px}
+
+.tile .drop svg{width:52%;top:9%;left:24%}
+.slot{overflow-wrap:anywhere;font-size:clamp(10px,2.5vw,13px)}
+#bag .over{outline:3px solid #70ffbf}
+#bag .bad{outline:3px solid #ff6857}
+
+#sound{right:auto;left:2%}header i{display:none}
+#shopBtn,.act,.buy{border:2px solid #321e27;border-radius:8px;padding:8px 12px;color:#442636;background:#ffce57;box-shadow:inset 0 3px #fff1ae,0 3px #24162a}
+#shopBtn{position:absolute;right:1%;font-size:clamp(12px,3vw,16px);padding:9px 6px}
+dialog{width:min(410px,94vw);max-width:94vw;padding:18px 12px}
+dialog h2{margin:0 0 10px;color:#ffdb74}
+#balance{color:#75e9ff}
+.product{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;text-align:left;background:#301d2c;border-radius:8px;margin:9px 0;padding:9px}
+.product small{display:block;color:#d9ae96;margin-top:4px}
+#feedback{min-height:22px;color:#ffc791;font-size:13px}
+.warn{background:#f89169;box-shadow:inset 0 3px #ffbf85}
+#prompt{line-height:1.7}
+@media(max-width:380px){h1{font-size:30px}.product{font-size:13px}.buy{padding:8px 5px}}
+
+#inspect{max-height:92svh;overflow:auto}
+#portrait{display:grid;place-items:center;background:radial-gradient(ellipse,#714061,#281929 75%);border:2px solid currentColor;border-radius:9px;margin:10px 0}
+#portrait svg{width:min(48%,18svh);filter:drop-shadow(0 5px 0 #180e1b77)}
+#traits{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+#traits div{display:flex;justify-content:space-between;align-items:center;background:#2d1b29;padding:9px 6px;border-radius:5px;font-size:13px}
+#traits b{color:#ffdb80}
+#layout{display:grid;gap:3px;justify-content:center}
+#layout i{width:14px;height:14px;background:currentColor;border-radius:2px}
+#layout .gap{background:#271824}
+#explain{font-size:13px;color:#ffc995}
+.slot{word-break:break-word}
+.tile small{max-width:96%;overflow:hidden;text-overflow:ellipsis}
+
+#region{font-size:13px;margin:0 auto 5px;color:#ffe7ac;text-shadow:1px 2px #36212c}
+#board[data-size="5"]{gap:2px;padding:2px}
+@media(max-width:560px){
+#board:not([data-size="3"]) .tile small{font-size:10px;bottom:10%}
+#board:not([data-size="3"]) .tile em{font-size:9px}
+#board:not([data-size="3"]) .tile b{height:4px;bottom:3%}
+#board:not([data-size="3"]) .enemy svg{width:85%;left:7%;top:7%}
+#info{font-size:11px}
+}
+
+#fx{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden;contain:strict}
+#fx *{pointer-events:none;position:absolute}
+#hurt{inset:0;background:radial-gradient(ellipse at center,rgba(209,0,14,.11) 10%,rgba(224,0,12,.23) 53%,rgba(162,0,18,.78) 100%);box-shadow:inset 0 0 8vmin #920016;opacity:0}
+#fx .pool{transform-origin:50% 75%}
+#fx .pool svg{width:100%;height:100%}
+#fx .leaf{clip-path:polygon(0 50%,20% 50%,20% 22%,55% 22%,55% 0,100% 0,100% 52%,80% 52%,80% 80%,40% 80%,40% 100%,0 100%);box-shadow:inset 0 -3px #42772c}
+#fx .dust{clip-path:polygon(0 25%,25% 25%,25% 0,75% 0,75% 25%,100% 25%,100% 75%,75% 75%,75% 100%,25% 100%,25% 75%,0 75%)}
+#fx .shard{clip-path:polygon(50% 0,100% 36%,65% 100%,0 65%);box-shadow:inset 3px 0 #ffffff88}
+#fx .chip{box-shadow:inset 0 -2px #250d2755,inset 2px 0 #ffffff44}
+#motion{font-size:12px;color:#e3b792;margin-top:12px;padding:6px 10px}
+body{overflow-x:hidden}
+
+.grade{position:absolute;top:2px;left:2px;z-index:2;display:grid;place-items:center;width:16px;height:16px;line-height:1;font-size:11px;font-weight:900;color:#241729;border-radius:4px 1px 5px 1px;box-shadow:0 1px 2px #261523aa;pointer-events:none}
+.shopIcon{position:relative;border:2px solid;border-radius:6px;background:#503342}
+.shopIcon .grade,.tile .grade{width:13px;height:13px;font-size:10px}
+.tools,.gear{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+.tools .slot,.gear .slot{min-height:clamp(62px,10vw,90px);min-width:0}
+.tools .slot.on{outline:2px solid #ffcf51;outline-offset:1px}
+.tools .slot.target{outline:2px dashed #75f4eb}
+.tools .slot.over{outline:3px solid #fff599}
+@media(max-width:600px){.grade{font-size:10px;width:13px;height:13px}.tools .slot,.gear .slot{padding-top:9px;font-size:10px}.shape i{height:4px;width:4px}}
+
+#camp{display:none}
+body.camping{background:radial-gradient(ellipse at top,#54334b,#191525 70%);min-height:100vh}
+.camping canvas,.camping main>header,.camping #stats,.camping #region,.camping .frame,.camping #hint,.camping #next,.camping #info{display:none}
+.camping main{display:grid;grid-template-columns:16% 68% 16%;width:min(96vw,600px);padding-top:10px}
+.camping #camp{display:block;grid-column:1/-1}
+.camping .play{display:contents}
+.camping .pack{grid-row:2;grid-column:2;width:94%;max-width:300px;align-self:start;margin:0 auto}
+.camping .gear,.camping .tools{grid-row:2;align-self:start;margin-top:23px}
+.camping .gear{grid-column:1}.camping .tools{grid-column:3}
+.camping main>details,.camping #motion{grid-column:1/-1}
+#cave{position:relative;border:3px solid #110e1c;border-radius:14px;overflow:hidden;background:#211c32}
+#cave>svg{width:100%;display:block}
+#campTitle{font-size:13px;color:#f7ca8a;margin:0 0 6px}
+#camp h2{position:absolute;left:50%;top:5%;transform:translateX(-50%);font-size:clamp(17px,5vw,28px);letter-spacing:4px;background:#462632;box-shadow:0 3px #271523,inset 0 2px #ad6746;border:2px solid #d8904d;margin:0;padding:3px 14px;border-radius:5px;white-space:nowrap}
+#merchant{position:absolute;left:54%;bottom:4%;width:35%;height:68%;display:flex;align-items:end;justify-content:center}
+#merchant span{font-size:clamp(11px,3vw,15px);background:#281932ee;border:1px solid #ffda81;color:#ffdd94;padding:3px 9px;border-radius:6px}
+#tradePanel{background:#362436;border:2px solid #865349;border-radius:12px;padding:9px;margin:8px 0}
+.counter{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px}
+#wallet{color:#66e7ef}
+#camp nav{display:flex;gap:5px;margin-top:10px}
+#camp nav button{flex:1;border-radius:6px;background:#23182a;color:#c19788;padding:7px}
+#camp nav .active{background:#ffc669;color:#412331}
+#wares{max-height:clamp(188px,32svh,335px);overflow-y:auto;overscroll-behavior:contain}
+#wares .product{margin:5px 0;grid-template-columns:46px 1fr auto;padding:8px;background:#25192b;font-size:14px}
+#wares .tag{display:inline;color:#f0b35e;font-size:11px}
+#wares small{font-size:11px}
+#wares .buy:disabled{background:#594253;color:#bc968a;box-shadow:none;cursor:default}
+#tradeMsg{font-size:12px;color:#ffd697;margin:7px 0}
+#depart{width:100%;margin:2px 0 5px}
+@keyframes flicker{0%{transform:scale(.88,.81)}100%{transform:scale(1.07,1.13)}}
+#flame{transform-origin:101px 89px;animation:flicker .46s steps(4) infinite alternate}
+@media(prefers-reduced-motion:reduce){#flame{animation:none}}
+.tile.source{opacity:.42}.slot.ghost{font-size:11px}
+
+#bag{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));aspect-ratio:1;background:#201621;border-color:#2b1722;box-shadow:0 0 0 2px #7f5044;container-type:inline-size}
+#bag button.slot{width:100%;height:100%;min-height:0;aspect-ratio:auto;margin:0;line-height:1.1;gap:0;font-size:clamp(9px,3.6cqw,13px);padding:1px;overflow-wrap:anywhere;grid-template-rows:minmax(0,1fr) auto}
+#bag button.slot.empty{display:grid;grid-template-rows:1fr;font-size:clamp(14px,7cqw,24px)}
+#bag .closed{border:1px dashed #714c53;color:#765058;background:#291927;box-shadow:none;cursor:default}
+#bag .vacant,.slot.ghost.vacant{background:#563846;border:1px solid #ac7460;color:#efbe92;cursor:grab;box-shadow:inset 0 3px #66414c}
+#bag .vacant.source{opacity:.35}
+#bag .closed.target{outline:1px dashed #65d6c7;outline-offset:-2px;background:#254044}
+#bag .closed.over{background:#347968;outline:2px solid #70ffbf}
+#bag .piece svg{height:100%;width:76%;min-height:0;max-height:12cqw}
+#bag .piece .grade{top:1px;left:1px;font-size:9px;width:12px;height:12px}
+.bagTip{font-size:12px;color:#f6c89b;margin-top:6px}
+.pack{width:min(88vw,clamp(220px,34dvh,380px))}
+.camping .pack{width:94%;max-width:360px}
+.camping main{width:min(97vw,700px)}
+#bag .vacant:active{cursor:grabbing}
+#bag .closed{touch-action:pan-y}
+
+/* Single portrait stage, scaled to the safe viewport. */
+html,body,body.camping{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+#viewport{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden;touch-action:none}
+#portraitUI{position:absolute;left:50%;top:50%;width:420px;height:840px;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center}
+#portraitUI main{width:420px;height:840px;margin:0;padding:0 6px;display:grid;grid-template-columns:100%;grid-template-rows:72px 40px 24px 320px 24px 22px 282px 48px;align-items:center}
+#portraitUI header{height:72px}
+#portraitUI h1{font-size:37px}
+#sound,#openSettings{width:34px;height:34px;position:absolute;left:43px;font-size:21px;background:#372335;border:2px solid #211729;box-shadow:inset 0 3px #654355,0 3px #201425;border-radius:8px}
+#openSettings{left:3px}
+#shopBtn{font-size:14px;padding:8px;right:3px}
+#stats{margin:0;width:100%;font-size:13px;padding:4px 8px}
+#region,#info,#hint{font-size:13px;line-height:20px;min-height:0;margin:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#region{color:#fff1c7;text-shadow:0 1px 3px #241626}
+#portraitUI .frame{padding:5px;border:3px solid #291b29}
+#portraitUI .row{line-height:20px;font-size:13px;padding:3px 2px 6px;gap:2px}
+#floor{font-size:14px}
+.row svg{width:19px}
+#board{padding:3px;gap:3px}
+#board:not([data-size="3"]) .tile small{font-size:10px;bottom:11%}
+#board:not([data-size="3"]) .tile em{font-size:9px}
+#board:not([data-size="3"]) .tile b{height:4px;bottom:3%;padding:1px}
+#board:not([data-size="3"]) .enemy svg{width:85%;left:7%;top:7%}
+#portraitUI .gear,#portraitUI .tools{gap:9px;grid-template-rows:repeat(3,82px)}
+#portraitUI .slot:not(#bag .slot){font-size:11px;min-height:0;padding:6px 0;border-width:2px;line-height:13px;gap:1px}
+.tools svg,.gear svg{width:74%;max-width:42px}
+.shape i{width:4px;height:4px}
+#portraitUI .pack{width:234px;margin:auto;align-self:center}
+.label{margin-bottom:5px;line-height:16px;font-size:13px}
+.bagTip{line-height:16px;font-size:12px;margin-top:6px}
+#bag button.slot{font-size:10px}
+#bag button.slot.empty{font-size:19px}
+#bag .piece svg{max-height:25px}
+#next{width:82%;height:41px;margin:0 auto;padding:0;font-size:17px}
+#settings details{font-size:12px;line-height:1.5;text-align:left}
+#settings summary{text-align:center;padding:8px 0;color:#ffdb74}
+#motion{margin:0 0 8px}
+#settings .act{margin-top:10px}
+#portraitUI dialog{max-height:none;overflow:visible;width:380px;max-width:none;position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) scale(var(--popScale,1));transform-origin:center}
+#portraitUI .product{font-size:14px}
+#portraitUI #portrait svg{width:105px}
+#portraitUI #traits div{font-size:12px;padding:6px}
+#portraitUI #traits{margin:8px auto}
+.camping #portraitUI main{grid-template-columns:18% 64% 18%;grid-template-rows:535px 300px;padding:0 6px}
+.camping #camp{grid-row:1;height:535px;padding-top:6px}
+#campTitle{margin:0;line-height:21px}
+#camp h2{font-size:20px}
+#merchant span{font-size:13px}
+#tradePanel{padding:7px 9px;margin:6px auto 0}
+#camp nav{margin:5px 0 0}
+#camp nav button{padding:5px}
+#tradeMsg{margin:4px 0;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wares{height:142px;max-height:none;overflow:hidden;display:grid;grid-template-rows:repeat(2,69px);gap:4px}
+#wares .product{margin:0;padding:4px 7px;line-height:16px;grid-template-columns:42px minmax(0,1fr) auto}
+#wares .product small{line-height:13px;margin-top:1px}
+#wares .buy{font-size:13px;padding:7px}
+#pager{display:flex;align-items:center;justify-content:center;gap:20px;height:31px;font-size:13px}
+#pager button{padding:4px 12px;color:#ffe0a4}
+#pager button:disabled{opacity:.35}
+#depart{padding:6px;margin:0 auto 4px;font-size:15px}
+.camping #portraitUI .gear,.camping #portraitUI .tools{margin:24px 0 0}
+.camping #portraitUI .pack{align-self:start;margin-top:5px}
+
+#fx .action{z-index:3;width:0;height:0;pointer-events:none}
+#fx .action svg{width:100%;height:100%;inset:0;overflow:visible}
+#fx .heldArt{filter:drop-shadow(1px 3px 0 #200e2280);will-change:transform}
+#fx .sparkArt{filter:drop-shadow(0 0 4px #ff9b32);transform-origin:center}
+#fx .arcArt{transform-origin:82% 84%;filter:drop-shadow(0 0 2px #fff0a8)}
+
+#affixes{font-size:13px;line-height:21px;border-radius:7px;background:#291b29;padding:4px 6px}
+#affixes b{color:#ffe6a3;margin-right:8px}
+#portraitUI #inspect #portrait svg{width:78px}
+#portraitUI #inspect #portrait{margin:5px 0}
+#portraitUI #inspect #explain{margin:6px 0}
+#portraitUI #inspect h2{font-size:20px;margin:0}
+#portraitUI #traits div{padding:4px 6px}
+.shopIcon{cursor:pointer}
+.shopIcon,.storeCell,#smithBody,.tile{-webkit-touch-callout:none}
+
+
+#shelves{display:flex;gap:6px;margin:6px 0}
+#shelves button{flex:1;background:#2b1726;border-radius:6px;padding:6px}
+#shelves .chosen{color:#442333;background:#ffcf56}
+#goods .product{margin:5px 0;padding:5px;min-height:57px}
+#goods .product small{font-size:11px;margin:1px 0}
+#goods .buy{padding:6px}
+#shop #feedback{margin:6px 0}
+@keyframes petHop{45%{transform:translateY(-5px) rotate(-7deg)}}
+.gear .helping svg{animation:petHop .28s}
+
+#portraitUI main{position:relative}
+.petWalker{position:absolute;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none;will-change:transform}
+.petWalker *{pointer-events:none}
+.petWalker .faceDir{position:absolute;width:56px;height:46px;left:-28px;top:-23px;transform:scaleX(var(--facing,1))}
+.petWalker .petBody{position:absolute;inset:0;transform-origin:50% 78%;filter:drop-shadow(0 2px 0 #27152780)}
+.petWalker .shadow{position:absolute;left:9px;bottom:1px;width:38px;height:8px;background:#180e23a6;border-radius:50%}
+.petWalker svg{width:100%;height:100%}
+.petWalker .petTail{transform-origin:10px 14px}
+.petWalker .scratch{opacity:0}
+.petWalker.walk .petBody{animation:pStep .24s steps(4) infinite}
+.petWalker.walk .petTail{animation:pTail .24s steps(3) infinite alternate}
+.petWalker.walk .paw1,.petWalker.walk .paw2{animation:pFoot .24s steps(4) infinite}
+.petWalker.walk .paw2{animation-delay:-.12s}
+.petWalker.wait .petBody{animation:pBreathe .65s ease-in-out infinite alternate}
+.petWalker.foxHit .petBody{animation:pLeap .34s ease-in-out both}
+.petWalker.foxHit .scratch{animation:pSlash .34s steps(4) both}
+.petWalker.digHit .petBody{animation:pDig .34s ease-in-out both}
+.petWalker.digHit .claw{animation:pScoop .34s steps(6) both}
+.petWalker.quiet *{animation:none!important}
+.gear .away>svg,.gear .away>.shape{visibility:hidden}
+.gear .away:after{content:'出动中';position:absolute;top:22px;left:0;right:0;font-size:11px;color:#ffd685}
+@keyframes pStep{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-3px)}}
+@keyframes pTail{from{transform:rotate(-13deg)}to{transform:rotate(14deg)}}
+@keyframes pFoot{0%,100%{transform:translate(-1.5px,0)}45%{transform:translate(1.5px,-1px)}70%{transform:translate(1px,0)}}
+@keyframes pBreathe{to{transform:translateY(-1px) scaleY(1.04)}}
+@keyframes pLeap{0%,100%{transform:none}24%{transform:translate(-4px,1px) scaleY(.85)}48%{transform:translate(15px,-7px) rotate(9deg)}62%{transform:translate(13px,1px) rotate(12deg)}}
+@keyframes pSlash{0%,39%,95%,100%{opacity:0}45%,68%{opacity:1}}
+@keyframes pDig{0%,100%{transform:none}28%{transform:translate(-2px,-4px) rotate(-15deg)}50%,65%{transform:translate(7px,4px) rotate(18deg)}}
+@keyframes pScoop{0%,100%{transform:none}32%{transform:translate(1px,-5px)}50%{transform:translate(5px,2px)}80%{transform:translate(-3px,2px)}}
+
+#smith{position:absolute;left:9%;bottom:4%;width:34%;height:58%;display:flex;align-items:end;justify-content:center}
+#smith span{background:#29192beb;border:1px solid #fbab65;color:#ffce8b;padding:3px 16px;border-radius:6px;font-size:13px}
+#mallet{transform-origin:81px 66px;animation:hammering 1.7s steps(6) infinite}
+@keyframes hammering{0%,65%,100%{transform:rotate(8deg)}25%,40%{transform:rotate(-105deg)}}
+@media(prefers-reduced-motion:reduce){#mallet{animation:none}}
+#portraitUI #forge{background:#302333;padding:14px 12px;border-color:#efaa61}
+.smithHead,#smithTabs,.forgeRow,.stoneLine{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.smithHead h2{margin:0;color:#ffd198;font-size:21px}
+#smithWallet{color:#75f0f0}
+#forge button{padding:7px 8px;font-size:13px;border-radius:6px}
+#smithTabs{margin:13px 0 10px}
+#smithTabs button{background:#201824;flex:1;color:#c99d97}
+#smithTabs .chosen{background:#f9bb65;color:#382431}
+#smithBody{min-height:252px;font-size:13px}
+#forge button:disabled{opacity:.52;cursor:default}
+#stoneShop{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#stoneShop button,.smithItem,.stoneLine,.forgeRow{border:1px solid #70444b;background:#432d3b}
+#stoneShop button{text-align:left;line-height:18px;min-height:91px}
+#stoneShop svg,.stoneLine svg{width:34px;float:left;margin-right:7px}
+#stoneShop small{display:block;clear:both;color:#e9b998;font-size:10px}
+#stoneShop b,#smithBody strong{color:#ffcc70}
+#smithNote{color:#ffcb8d;font-size:12px;min-height:30px;margin-top:10px;line-height:16px}
+#forge select{background:#241824;color:#ffe2a1;border:1px solid #945d56;border-radius:6px;padding:7px;width:100%;font:inherit}
+.smithItem{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;line-height:21px;margin:8px 0;text-align:left}
+.smithItem svg{width:58px;flex:none}
+.smithItem small{display:block;color:#eab998}
+#forge .holes{display:flex;justify-content:center;gap:9px;margin:9px 0;min-height:42px;align-items:center}
+#forge .holes button{width:43px;height:43px;background:#17121e;border:2px dashed #885a50;color:#e8bd91;padding:3px}
+#forge .holes button.filled{border:2px solid #fdc968}
+#forge .holes button.chosen{outline:2px solid #79efdb}
+.forgeRow,.stoneLine{padding:8px;border-radius:7px;margin-top:10px}
+#forge .forgeRow{min-height:54px}
+#forge .stoneLine select{width:199px}
+#forge .emptyForge{padding:58px 16px;line-height:24px}
+#smithBody p{font-size:12px;color:#ffdebb;margin:6px 0}
+#smithBody .act{min-width:80px}
+#portraitUI #inspect #portrait svg{width:66px}
+#socketList{font-size:11px;line-height:16px;color:#81ece3}
+#affixes{font-size:12px;line-height:17px}
+
+#fx .action{will-change:transform;pointer-events:none}
+.tile.cleared{cursor:crosshair}
+@media(hover:hover){.tile.cleared:hover{background:#32202c}}
+
+#portraitUI h1{font-size:30px;position:relative;left:-26px}
+#giftBtn{position:absolute;right:72px;font-size:14px;padding:8px;background:#82edba;box-shadow:inset 0 3px #caffdf,0 3px #24162a}
+#cashLine{color:#93ffc9;font-size:16px;margin:12px 0}
+#bundles article{background:#321e2c;border:1px solid #885b48;border-radius:10px;padding:13px;margin:12px 0;text-align:left}
+#bundles article b{color:#ffe394;font-size:18px}
+#bundles article p{font-size:14px;line-height:1.55;margin:6px 0 10px}
+#bundles article button{width:100%}
+#bundles button:disabled{opacity:.65}
+#bag .slot.safe{border:2px solid #ffce47;background-color:#71481f}
+#bag .slot.safe:not(.over):not(.bad){outline:1px solid #ffda5b;outline-offset:-2px}
+#bag .slot.safe.vacant{color:#ffdf76}
+#bag .slot.safe.piece{background:linear-gradient(#ffcb4533,#ffcb450e),var(--base)}
+
+.camping #portraitUI #camp{display:grid;grid-template:22px 315px 144px 38px / 100%;gap:3px;padding:3px 0 0}
+#campTitle{grid-row:1}
+#camp [hidden]{display:none!important}
+#camp #tradePanel,#camp #warehouse,#camp #forge{grid-row:2;grid-column:1;margin:0;padding:9px 12px;background:#362436;border:2px solid #865349;border-radius:12px;min-height:0;color:#ffedc8}
+#camp #cave{grid-row:3}
+#camp #depart{grid-row:4;width:82%;margin:0 auto}
+#cave>svg{height:100%}
+#cave button{display:flex;position:absolute;align-items:end;justify-content:center;bottom:3px;height:92%;width:30%}
+#cave #smith{left:7%;width:30%}#cave #keeper{left:37%;width:23%}#cave #merchant{left:60%;width:24%}#cave #leader{left:84%;width:16%}
+#cave #leader span,#cave #merchant span{padding:4px 8px}
+#routes{grid-row:2;grid-column:1;padding:8px 10px;border:2px solid #876153;border-radius:12px;background:#302335}
+#chapterTabs{display:flex;gap:4px;margin:6px 0}
+#chapterTabs button{flex:1;padding:5px 0;background:#211827;border-radius:6px;font-size:13px;color:#dec0a9}
+#chapterTabs button.active{color:#321c2a;background:#ffcb6b}
+#chapterInfo{height:49px;line-height:21px;font-size:15px}
+#chapterInfo small{display:block;color:#e1ba99;font-size:12px}
+#routeList{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#routeList button{background:#21192d;border:1px solid #694659;border-radius:7px;height:44px;color:#ffeac3;font-size:13px;overflow:hidden}
+#routeList button.active{border-color:#ffd879;background:#523844;box-shadow:inset 3px 0 #ffd879}
+#routeList small{display:block;color:#dfbda6;font-size:11px}
+#routeCount{color:#ffd67c;font-size:13px}
+#cave button span{border:1px solid #efbb71;background:#291b2bea;color:#ffe1a1;font-size:14px;padding:4px 12px;border-radius:6px;box-shadow:0 2px #231626}
+#cave button.active span{background:#ffce64;color:#422634;border-color:#fff0ac}
+#camp #wares{height:181px;grid-template-rows:repeat(2,88px)}
+#camp #tradeMsg{margin:7px auto}
+#camp #smithTabs{margin:5px 0}
+#camp #smithBody{min-height:0;height:206px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#camp #smithNote{margin:4px 0 0;line-height:14px}
+#camp #stoneShop{grid-template-columns:repeat(3,1fr);gap:4px}
+#camp #stoneShop button{padding:3px;min-height:94px;font-size:12px}
+#camp #stoneShop svg{width:25px;margin:3px}
+#camp .smithItem{margin:4px 0;padding:2px 9px;line-height:17px}
+#camp .smithItem svg{width:46px}
+#camp #forge .holes{margin:3px 0;min-height:26px}
+#camp #forge .holes button{width:34px;height:34px}
+#camp #forge .stoneLine,#camp #forge .forgeRow{margin:4px 0;padding:3px;min-height:36px}
+#storeTip{margin:5px 0;font-size:12px;color:#ffdc92;line-height:17px}
+#storageGrid{height:242px;width:316px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:57px;gap:3px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#201623;border:4px solid #201623;border-radius:8px;scrollbar-color:#cd9457 #201623;scrollbar-width:thin}
+.storeCell{position:relative;background:#533646;border:1px solid #875946;border-radius:5px;color:#af8063;touch-action:pan-y;font-size:11px;line-height:12px;overflow:hidden}
+.storeCell svg{display:block;width:32px;height:32px;margin:auto}
+.storeCell.over{background:#297361}.storeCell.bad{background:#903847}
+
+#holdRing{position:fixed;inset:auto;margin:0;padding:0;width:46px;height:46px;border:0;border-radius:50%;background:#211322bd;box-shadow:0 2px 7px #130b1ba6;pointer-events:none;z-index:10000;transform:translate(-50%,-50%)}
+#holdRing::backdrop{background:transparent;pointer-events:none}
+#holdRing svg{shape-rendering:geometricPrecision;transform:rotate(-90deg)}
+#holdRing .arc{stroke-dasharray:100;animation:fillHold var(--duration) linear both}
+@keyframes fillHold{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#portraitUI .gear{grid-template-rows:repeat(4,63px);gap:6px}
+#portraitUI .gear .slot{min-height:0;padding:2px 0;gap:0;font-size:10px}
+#portraitUI .gear svg{max-height:35px}
+</style>
+<canvas></canvas><div id="fx" aria-hidden="true"><div id="hurt"></div></div><div id="viewport"><div id="portraitUI"><main><div class="petWalker" hidden aria-hidden="true"></div>
+<section id="camp"><p id="campTitle"></p><div id="cave">
+<svg viewBox="0 20 240 86" aria-label="铁匠、库管、旅行商人和领队" shape-rendering="crispEdges">
+<defs>
+<radialGradient id="light"><stop stop-color="#ffbf59" stop-opacity=".72"/><stop offset="1" stop-color="#e14a23" stop-opacity="0"/></radialGradient>
+<radialGradient id="ore"><stop stop-color="#77f8ff" stop-opacity=".52"/><stop offset="1" stop-color="#42c0ff" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="#272540" d="M0 0H240V106H0Z"/>
+<path fill="#38334f" d="M0 0H240V66H213V42H195V31H163V24H142V38H119V46H101V64H91V42H79V28H45V52H32V71H0Z"/>
+<path fill="#151629" d="M0 0H32V29H19V58H11V80H0ZM240 0H213V24H222V53H216V76H240ZM100 72V49H107V38H128V46H135V72Z"/>
+<path fill="#171529" d="M0 0h10v5h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M9 0h10v23h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M18 0h10v22h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M27 0h10v21h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M36 0h10v20h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M45 0h10v19h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M54 0h10v18h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M63 0h10v17h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M72 0h10v16h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M81 0h10v15h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M90 0h10v14h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M99 0h10v13h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M108 0h10v12h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M117 0h10v11h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M126 0h10v10h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M135 0h10v9h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M144 0h10v8h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M153 0h10v7h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M162 0h10v6h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M171 0h10v5h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M180 0h10v23h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M189 0h10v22h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M198 0h10v21h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M207 0h10v20h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M216 0h10v19h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M225 0h10v18h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M234 0h10v17h-3v6h-4v-9h-3Z"/><path fill="#171529" d="M243 0h10v16h-3v6h-4v-9h-3Z"/>
+<path fill="#563645" d="M0 75H26V69H63V74H112V67H178V74H240V106H0Z"/>
+<path fill="#825046" d="M34 80H78V76H114V73H149V84H201V89H156V93H112V100H67V96H27Z"/>
+<path fill="#382437" d="M0 90H24V96H42V101H74V106H0ZM240 88H225V94H209V101H174V106H240Z"/>
+<path stroke="#70413a" stroke-width="5" d="M98 72V37H136V71M93 36H141M100 49L111 37M134 49L122 37"/>
+<path stroke="#c78851" d="M94 33H141M96 39V71M132 39V69"/>
+<path stroke="#a06b55" stroke-width="2" d="M110 68L115 56M130 68L122 56M112 61H126M110 65H129"/>
+<circle cx="23" cy="58" r="30" fill="url(#ore)"/><circle cx="222" cy="44" r="23" fill="url(#ore)"/>
+<path fill="#45a7cd" d="M11 70L6 55L11 51L19 62L22 41L27 38L30 57L38 52L30 70ZM215 59L209 39L215 41L221 48L225 33L230 29L228 55Z"/>
+<path fill="#96ffed" d="M22 42L27 38L25 61L20 67ZM7 55L11 51L14 60ZM223 47L225 33L230 29Z"/>
+<circle cx="101" cy="78" r="57" fill="url(#light)"/>
+<path fill="#321d30" d="M22 84L51 38H67L92 84Z"/>
+<path fill="#be6137" d="M27 81L52 39H68L89 81Z"/>
+<path fill="#f2b656" d="M26 81L52 39L77 81H70L52 50L33 81ZM53 39H68L89 81H81Z"/>
+<path fill="#442235" d="M36 81L52 52L67 81Z"/>
+<path stroke="#ffdc85" d="M16 84L52 37L92 84"/>
+<path fill="#452734" d="M83 88H118V92H83Z"/><path stroke="#b96b32" stroke-width="4" d="M89 91L112 86M90 86L113 91"/>
+<g id="flame"><path fill="#fa5524" d="M91 87V75H95V79H98V68H101V60H105V73H109V78H112V87Z"/><path fill="#ffdb5c" d="M95 88V81H99V75H102V69H104V80H108V88Z"/><path fill="#fff8c7" d="M99 88V83H102V79H104V88Z"/></g>
+<path fill="#ffda72" d="M92 65h2v3h-2zM108 57h2v2h-2zM96 53h2v2h-2z"/>
+<path fill="#402638" d="M143 28H206V83H200V35H149V83H143Z"/>
+<path fill="#bb4841" d="M143 26H206L216 43H134Z"/>
+<path fill="#ffe1a2" d="M147 26H156L151 43H139ZM166 26H174V43H162ZM186 26H194L202 43H190Z"/>
+<path fill="#773036" d="M134 43H216V47H134Z"/>
+<circle cx="147" cy="55" r="24" fill="url(#light)"/>
+<path fill="#ffd564" d="M144 50H151V61H144Z"/><path fill="#fffaac" d="M146 52H149V59H146Z"/>
+<path fill="#23182c" d="M157 76V62H163V52H168V47H181V51H187V64H192V76Z"/>
+<path fill="#367e83" d="M159 76V65H166V53H170V49H180V53H185V67H190V76Z"/>
+<path fill="#efad56" d="M165 55H185V59H165Z"/><path fill="#301c2d" d="M166 59H184V67H166Z"/>
+<path fill="#ffdf71" d="M170 60H173V64H170ZM178 60H181V64H178Z"/>
+<path fill="#fff1cb" d="M166 65H171V67H179V65H184V70H181V73H178V76H173V73H169V70H166Z"/>
+<path fill="#412033" d="M140 74H209V90H140Z"/><path fill="#b2643c" d="M141 75H208V79H141ZM143 81H206V87H143Z"/>
+<path fill="#ffbf66" d="M141 75H208V76H141ZM149 84H151V86H149ZM197 84H199V86H197Z"/>
+<path fill="#f64d66" d="M147 69H155V74H147ZM149 65H153V69H149Z"/><path fill="#74f6e8" d="M192 68H200V74H192ZM194 64H198V68H194Z"/>
+
+<g id="anvilScene">
+<path fill="#251b29" d="M24 77V58H30V51H47V57H51V80H24Z"/>
+<path fill="#69434a" d="M26 75V59H32V53H45V58H49V76Z"/>
+<path fill="#26182a" d="M29 75V65H32V61H43V65H46V75Z"/>
+<circle cx="38" cy="68" r="24" fill="url(#light)"/>
+<path fill="#ff712b" d="M30 74V69H34V64H36V68H39V62H42V67H45V74Z"/>
+<path fill="#ffe479" d="M33 74V70H36V67H38V71H42V74Z"/>
+<path fill="#241829" d="M51 82V63H55V50H59V46H73V50H77V61H81V67H85V82Z"/>
+<path fill="#d88552" d="M53 76V64H60V73H73V64H80V76ZM58 53H75V63H58Z"/>
+<path fill="#723732" d="M57 54V50H61V48H72V51H75V55ZM58 61H63V63H69V61H75V67H71V70H62V67H58Z"/>
+<path fill="#ffac48" d="M60 51H73V53H60ZM61 65H64V68H61ZM69 65H72V68H69Z"/>
+<path fill="#302131" d="M60 57H65V60H60ZM69 57H74V60H69Z"/>
+<path fill="#ffec92" d="M62 57H64V59H62ZM71 57H73V59H71Z"/>
+<path fill="#547491" d="M59 66H62V71H72V66H75V81H59Z"/>
+<path fill="#ffd67c" d="M60 70H62V72H60ZM72 70H74V72H72Z"/>
+<g id="mallet"><path fill="#412334" d="M79 68V48H83V68Z"/><path fill="#211c2d" d="M74 45H89V54H74Z"/><path fill="#8799a3" d="M75 46H88V51H75Z"/><path fill="#cfe5eb" d="M75 46H88V48H75Z"/></g>
+<path fill="#ffb161" d="M77 64H84V70H77Z"/>
+<path fill="#241c2d" d="M45 73H78V78H72V81H67V84H73V88H49V84H55V80H50Z"/>
+<path fill="#91a4b3" d="M46 74H77V76H49ZM53 77H70V79H53ZM58 79H65V84H58Z"/>
+<path fill="#ffb040" d="M62 72H74V74H62Z"/>
+</g>
+<g transform="translate(105 39)">
+<path fill="#211729" d="M3 46V24H7V18H5V7H9V3H26V7H30V22H27V26H33V46Z"/>
+<path fill="#eaac73" d="M9 11H27V22H23V25H13V22H9Z"/>
+<path fill="#59c6a3" d="M7 10V6H11V4H24V7H28V10H32V13H6V10ZM8 27H27V41H8Z"/>
+<path fill="#392039" d="M12 15H15V19H12ZM22 15H25V19H22ZM16 21H21V23H16Z"/>
+<path fill="#ffdc82" d="M17 6H21V11H17ZM12 26H15V38H12ZM22 26H25V38H22Z"/>
+<path fill="#352035" d="M-2 32H23V49H-2Z"/><path fill="#cf803d" d="M0 34H21V38H0ZM0 40H21V47H0Z"/><path fill="#ffde83" d="M8 36H13V42H8Z"/>
+</g>
+<g transform="translate(204 35)">
+<path fill="#20172a" d="M1 49V31H6V20H2V12H7V6H12V2H27V6H32V12H36V20H31V30H35V49Z"/>
+<path fill="#685684" d="M5 46V33H12V28H25V32H31V46ZM6 17V14H10V9H14V6H25V9H29V14H33V17Z"/>
+<path fill="#efb862" d="M5 14H33V17H5ZM9 33H13V36H17V40H13V37H9ZM22 34H30V37H22Z"/>
+<path fill="#e6a274" d="M10 19H28V27H24V30H14V27H10Z"/>
+<path fill="#302238" d="M13 21H17V25H13ZM22 21H26V25H22Z"/>
+<path fill="#fff2ae" d="M16 8H22V15H16ZM5 38H17V40H22V48H10V46H5Z"/>
+<path stroke="#9f543a" stroke-width="2" fill="none" d="M8 41L11 44L15 42L19 46"/>
+</g></svg><button id="leader"><span>领队</span></button><button id="keeper"><span>库管</span></button><button id="smith"><span>铁匠</span></button><button id="merchant"><span>旅行商人</span></button></div>
+<div id="tradePanel"><div class="counter"><b id="wallet"></b><span id="space"></span></div>
+<nav><button id="buyTab">购买商品</button><button id="sellTab">出售物品</button></nav>
+<p id="tradeMsg" role="status"></p><div id="wares"></div><div id="pager"><button id="prevPage">‹ 上一页</button><span id="pageNo"></span><button id="nextPage">下一页 ›</button></div>
+</div><div id="forge" hidden>
+<div class="smithHead"><b>铁匠铺</b><b id="smithWallet"></b></div>
+<div id="smithTabs"><button>买宝石</button><button>镶嵌</button><button>开孔</button><button>强化</button></div>
+<div id="smithBody"></div><div id="smithNote" role="status"></div>
+</div>
+
+<div id="routes" hidden><div class="counter"><b>领队 · 选择关卡</b><span id="routeCount"></span></div><div id="chapterTabs"></div><div id="chapterInfo"></div><div id="routeList"></div></div>
+<div id="warehouse" hidden><div class="counter"><b>营地仓库 · 5 × 8</b><span id="stored"></span></div>
+<p id="storeTip" role="status"></p><div id="storageGrid" aria-label="营地仓库"></div></div>
+<button id="depart" class="act">出发</button></section>
+<header><i></i><h1>挖穿地球</h1><button id="openSettings" aria-label="游戏设置">⚙</button><button id="sound" aria-label="音效"></button><button class="act" id="giftBtn">氪点金</button><button id="shopBtn">小卖部</button></header>
+<dialog id="inspect"><h2 id="itemName"></h2><div id="portrait"></div><div id="layout"></div><div id="traits"></div><div id="affixes"></div><div id="socketList"></div><p id="explain"></p>
+<button class="act" id="backItem">关闭</button> <button class="act" id="transfer" hidden>存入</button> <button class="act" id="useItem">使用</button> <button class="act warn" id="discard">丢弃</button></dialog>
+
+<dialog id="bundles"><h2>氪点金 · 礼包</h2>
+<div id="cashLine">💵 钞票 <b id="cash">0</b>　每秒 +1</div>
+<article><b>🔐 首充保险箱</b><p>新增 4 个金色格子，空格可拖动。死亡时，完全放入金格的物品会保留。</p><button class="act" id="buySafe"></button></article>
+<article><b>⚡ 连点器</b><p>按住即可连续使用工具和武器，滑动可切换目标。使用频率由装备决定。</p><button class="act" id="buyAuto"></button></article>
+<button class="act" id="closeBundles">返回</button></dialog>
+<dialog id="shop"><h2>小卖部</h2><div id="shelves"><button id="usual">物资</button><button id="animals">宠物</button></div><div id="balance"></div><div id="goods"></div><p id="feedback" role="status"></p><button class="act" id="leave">返回挖掘</button></dialog>
+<dialog id="skip"><p id="prompt">有物品未领取，确定放弃并进入下一层吗？</p><button class="act" id="stay">继续领取</button> <button class="act warn" id="abandon">放弃并进入</button></dialog>
+<dialog id="medicine"><h2 id="drugName"></h2><p id="effect"></p><button class="act" id="cancelDrug">取消</button> <button class="act" id="drink">使用</button></dialog>
+<div id="stats"><div id="health"><div id="life"></div><span id="value"></span></div><span id="heal"></span><span id="def"></span></div>
+<dialog id="death"><h2>体力耗尽</h2><p id="result"></p><button id="again">重试本关</button></dialog>
+<dialog id="victory"><h2>挖穿地球！</h2><p>全部 5 章已通关</p><button class="act" id="newRun">重新挑战</button></dialog><div id="region"></div><div class="play"><aside class="gear" aria-label="护甲、帽子、宠物"></aside><section class="frame"><div class="row"><strong id="floor"></strong><span id="progress"></span><span id="loot"></span></div><div id="board"></div></section><aside class="tools" aria-label="工具、武器、背包"></aside></div><div id="info"></div>
+<div id="hint" role="status"></div>
+<section class="pack"><div class="label">物品栏 · 长按查看<span id="capacity"></span></div><div id="bag"></div><div class="bagTip">拖动 ＋ 到虚线格，调整布局</div></section><button id="next" disabled></button>
+
+<dialog id="settings"><h2>游戏设置</h2><button id="motion"></button><details><summary>配置表管理 · Excel / CSV</summary>
+<label>导入配置表<input hidden multiple type="file" accept=".xlsx,.csv" id="load"></label> <button id="resetTable">恢复默认</button>
+<div id="notice"></div>铁匠表配置开孔和强化，宝石表配置价格及效果。宠物表配置能力、间隔和价格，宠物使用背包词条池。商人表每行一组，关卡表的商人配置编号对应商人表首列，可多关共用，必卖编号以 | 分隔，随机池填 编号:权重|编号:权重，同关不重复抽取。药品原价读药品表，其他物品读物品价格表并按品质倍率计价。Excel 按表头识别，可多选。获得层数填 −1 仅随机掉落，0 不发放初始物品，第一关第一层前两块依次保底白色武器、白色工具，其余固定掉落顺延。1 表示第一关第一层挖出，后续按累计层数计算。关卡表每行一关，五章各 1–8 关，每关 3–10 层，关卡编号每章从 1 开始，难度填简单、普通、困难、噩梦或地狱，难度提示显示在领队页。怪物概率按非保底地块计算，生命和伤害倍率在品质加成后相乘，1 为原值。地块表按材质和难度配置，权重 0 表示不出现。每层目标在首末层之间均匀变化，按目标上下浮动筛选地块，越接近目标权重越高。布局字符提高同材质权重，用 / 换行、| 分层，层数超过布局数量时循环。工具的挖掘范围和武器的作用范围填单格、竖2、方4。物品品质表按编号固定品质，药品品质读取药品表。词条表按权重抽取，适用类型用 | 分隔。形状以格开头，1 占格，0 留空，/ 换行。工具图标填铁铲、矿镐或重锤，武器填枪械。旧 CSV 继续配置护甲、帽子和普通道具。导入后重新开局。</details><button id="closeSettings" class="act">返回游戏</button></dialog></main></div></div>
+<script>
+// ===== 策划配置区：每行字符串对应地图的一行。hp 为各类土块的挖掘度，item 和 mob 为互斥概率，剩余概率为空。=====
+let LEVELS=[],checkpoint,camp=null,markets
+const difficulties=['简单','普通','困难','噩梦','地狱']
+const cleared=new Set()
+function parseTerrain(rows){
+ const ids=new Set()
+ return rows.slice(1).map(([id,name,kind,hp,...weights],i)=>{
+ if(!id||ids.has(String(id))||!name||!['草','土','泥','岩','晶'].includes(kind)||!Number.isInteger(+hp)||hp<5||hp>200||weights.length!==5||weights.some(w=>!Number.isFinite(+w)||w<0))throw Error('地块表第 '+(i+2)+' 行请检查编号、材质、挖掘度（5–200）和五档权重')
+ ids.add(String(id))
+ return {id:String(id),name,kind,hp:+hp,weights:weights.map(Number)}
+ })
+}
+function terrainPool(blocks,difficulty,target,spread,key,depth){
+ const rank=difficulties.indexOf(difficulty)
+ const pool=[]
+ for(const block of blocks){
+ const diff=Math.abs(block.hp-target)
+ if(diff<=spread&&block.weights[rank]>0){
+ const weight=block.weights[rank]*(1-diff/(spread+1))
+ pool.push({block,weight})
+ }
+ }
+ if(!pool.length)throw Error('关卡 '+key+' 第 '+depth+' 层无可用地块，请检查目标挖掘度、浮动范围与'+difficulty+'权重')
+ return pool
+}
+function rollTerrain(cfg,kind){
+ return weightedPick(cfg.pool,t=>t.weight*(t.block.kind===kind?cfg.bias:1)).block
+}
+function layers(rows,blocks){
+ const levels=[],chapters=new Map()
+ for(const [chapter,name,difficulty,hint,num,count,n,item,mob,maps,market,low,high,spread,bias,hpScale,damageScale] of rows.slice(1)){
+ const stage=+chapter,part=+num,size=+n,key=stage+'-'+part
+ const fail=reason=>{throw Error('关卡表 '+key+'：'+reason)}
+ if(!Number.isInteger(stage)||stage<1||stage>5||!Number.isInteger(part)||part<1||part>8)fail('章节编号填 1–5，关卡编号填 1–8')
+ if(!difficulties.includes(difficulty)||[name,hint].some(t=>!String(t??'').trim()||/[<>&]/.test(t)))fail('请检查章节名称、难度和提示')
+ if(![hpScale,damageScale].every(x=>Number.isFinite(+x)&&+x>0))fail('怪物生命和伤害倍率必须为正数')
+ const meta=JSON.stringify([name,difficulty,hint])
+ if(!chapters.has(stage))chapters.set(stage,{meta,parts:new Set()})
+ const ch=chapters.get(stage)
+ if(ch.meta!==meta)fail('同一章的章节名称、难度和提示需一致')
+ if(ch.parts.has(part))fail('关卡编号重复')
+ ch.parts.add(part)
+ if(![low,high,spread].every(x=>Number.isInteger(+x))||low<5||high>200||+low>+high||spread<0||!(bias>=1&&Number.isFinite(+bias)))fail('目标挖掘度填 5–200，末层不低于首层，浮动范围非负，同材质倍率至少为 1')
+ if(![3,4,5].includes(size)||!Number.isInteger(+count)||count<3||count>10)fail('层数填 3–10，边长填 3、4 或 5')
+ if(!(item>=0&&mob>=0&&+item+ +mob<=1))fail('请检查概率和挖掘度')
+ if(!Number.isSafeInteger(+market)||market<1)fail('商人配置编号无效')
+ const layouts=String(maps).split('|').map(x=>x.trim().split('/'))
+ if(!layouts.every(a=>a.length===size&&a.every(s=>s.length===size&&/^[草土泥岩晶]+$/.test(s))))fail('布局必须为 '+size+'×'+size)
+ for(let j=0;j<count;j++){
+ const target=Math.round(+low+(high-low)*j/(count-1))
+ const pool=terrainPool(blocks,difficulty,target,+spread,key,j+1)
+ levels.push({stage,part,key,hpScale:+hpScale,damageScale:+damageScale,market:+market,name,difficulty,hint,depth:j+1,count:+count,size,map:layouts[j%layouts.length],pool,target,bias:+bias,item:+item,mob:+mob})
+ }
+ }
+ if(chapters.size!==5)throw Error('关卡表需包含五章')
+ for(const [id,ch] of chapters)if(Math.max(...ch.parts)!==ch.parts.size)throw Error('第 '+id+' 章关卡编号应从 1 连续填写')
+ levels.sort((a,b)=>a.stage-b.stage||a.part-b.part||a.depth-b.depth)
+ levels.forEach((l,i)=>l.first=i-l.depth+1)
+ return levels
+}
+function migrateStages(rows){
+ if([16,18].includes(rows[0].length))return rows.map((row,i)=>{
+ if(!i)return DEFAULTS.关卡表[0].slice()
+ const base=DEFAULTS.关卡表.slice(1).find(t=>+row[0]===t[0]&&+row[4]===t[4])||DEFAULTS.关卡表.slice(1).find(t=>+row[0]===t[0])
+ if(!base)throw Error('请检查旧关卡表章节编号')
+ const data=rows[0].length===16?row:[...row.slice(0,8),row[13],row[14],row[16],row[17],...base.slice(11,15)]
+ return [...data.slice(0,5),...data.slice(6,16),...base.slice(15)]
+ })
+ if(![13,15].includes(rows[0].length))return rows
+ if(rows.length!==6)throw Error('旧关卡表需包含五行配置')
+ const legacy=rows[0].length===13
+ return DEFAULTS.关卡表.map((base,i)=>{
+ if(!i)return base.slice()
+ const row=rows[base[0]]
+ const meta=legacy?[row[0],['晨露草甸','赤土丘陵','岩层迷宫','紫晶矿脉','地心深井'][base[0]-1]===row[1]?base[1]:row[1],base[2],base[3]]:row.slice(0,4)
+ const spec=row.slice(legacy?2:4)
+ if(base[4]!==1)return [...meta,...base.slice(4)]
+ spec[0]=Math.max(3,Math.min(10,+spec[0]))
+ return [...meta,...base.slice(4,5),spec[0],spec[1],spec[7],spec[8],spec[10],...base.slice(10)]
+ })
+}
+const DEFAULT_CSV="编号,名称,类型,形状,图标,力度,每秒次数,扩展行数,获得层数\n101,铁铲,工具,格1/1,铁铲,3,5,0,0\n102,矿镐,工具,格11/01,矿镐,8,2,0,0\n103,重锤,工具,格11,重锤,18,1,0,0\n201,背包,背包,格1,背包,0,0,2,1\n301,护甲,护甲,格11/11,护甲,0,0,0,2\n401,帽子,帽子,格11/10,帽子,0,0,0,3";let TOOLS
+
+const $=s=>document.querySelector(s),board=$('#board'),next=$('#next')
+const DEFAULTS={"地块表":[["地块编号","地块名称","材质","挖掘度","简单权重","普通权重","困难权重","噩梦权重","地狱权重"],[1001,"苔藓草皮","草",5,76,47,38,32,23],[1002,"松散土层","土",6,84,50,40,33,23],[1003,"潮湿草根","草",8,95,56,42,34,24],[1004,"淤泥层","泥",10,100,62,44,35,24],[1005,"盐渍土","土",12,95,69,47,36,25],[1006,"碎石层","岩",15,76,80,51,38,26],[1007,"腐殖土","土",18,56,90,56,40,26],[1008,"黏泥层","泥",21,40,97,61,42,27],[1009,"灰砂岩","岩",24,29,100,67,44,28],[1010,"褐铁土","土",28,20,95,74,47,29],[1011,"沥青泥","泥",32,14,84,82,50,31],[1012,"页岩层","岩",36,11,69,89,54,32],[1013,"白盐晶","晶",40,8,56,95,57,34],[1014,"蓝泥岩","岩",45,6,42,99,62,36],[1015,"蛇纹岩","岩",50,5,32,100,67,38],[1016,"暗红晶","晶",56,4,24,95,74,41],[1017,"黄铁矿层","岩",62,3,18,86,81,44],[1018,"玄武岩","岩",68,2,14,74,87,47],[1019,"绿萤晶","晶",75,2,11,61,93,51],[1020,"致密岩","岩",82,2,9,50,98,56],[1021,"紫水晶","晶",90,1,7,40,100,61],[1022,"磁铁矿层","岩",100,1,5,30,98,69],[1023,"黑曜岩","岩",110,1,4,23,91,77],[1024,"深海晶","晶",120,1,3,18,81,85],[1025,"骨化岩","岩",130,1,3,15,70,91],[1026,"星纹晶","晶",142,1,2,12,57,98],[1027,"熔铸岩","岩",155,1,2,9,46,100],[1028,"血髓晶","晶",170,1,1,7,36,97],[1029,"陨铁岩","岩",185,1,1,6,28,88],[1030,"虚空晶核","晶",200,1,1,5,23,77]],"宝石表":[["宝石编号","宝石名称","效果","加成值","价格","颜色","适用装备"],[801,"赤焰石","攻击加成",9,48,"FF625B","武器|工具"],[802,"黄晶石","挖掘加成",15,34,"FFBD46","工具|武器"],[803,"紫星石","暴击率",6,40,"C793FF","工具|武器|护甲|帽子|背包"],[804,"碧心石","生命上限",10,46,"63E99D","护甲|帽子|背包"],[805,"冰蓝石","护甲",2,44,"56CDFF","护甲|帽子|背包"],[806,"风灵石","使用速度",8,50,"75F2EF","工具|武器|护甲|帽子|背包"]],"铁匠表":[["装备类型","强化效果","每级加成","强化上限","首级费用","每级递增费用","孔位上限","首孔费用","每孔递增费用"],["工具","挖掘加成",12,10,22,14,3,30,25],["武器","攻击加成",10,10,22,14,3,30,25],["护甲","护甲",2,10,22,14,3,30,25],["帽子","生命上限",5,10,22,14,3,30,25],["背包","生命上限",6,10,22,14,3,30,25]],"宠物表":[["宠物编号","宠物名称","能力","效果值","间隔秒数","触发血量百分比","品质","价格","掉落权重","图标"],[701,"赤尾狐","自动攻击",8,1.2,0,"蓝",98,15,"狐"],[702,"钻地鼹","自动挖掘",5,1,0,"绿",65,18,"鼹"],[703,"驮包龟","储物扩容",4,0,0,"绿",70,14,"龟"],[704,"月光兔","低血治疗",12,90,30,"紫",125,10,"兔"],[705,"寻宝鹊","自动拾取",1,0.8,0,"绿",48,20,"鹊"]],"词条表":[["词条编号","词条名称","效果","最小值","最大值","抽取权重","适用类型","单位说明"],[1,"精准","暴击率",5,15,18,"工具|武器|护甲|帽子|背包","百分点"],[2,"猛击","暴击伤害",15,40,10,"工具|武器|护甲|帽子","百分点，基础暴伤150%"],[3,"强攻","攻击加成",8,25,18,"工具|武器|帽子","百分比"],[4,"迅捷","使用速度",6,18,14,"工具|武器|帽子","百分比"],[5,"掘进","挖掘加成",10,30,16,"工具|武器|背包","百分比"],[6,"坚韧","生命上限",5,12,18,"背包|护甲|帽子","点"],[7,"厚甲","护甲",1,3,16,"背包|护甲|帽子","点"],[8,"再生","每秒回血",1,3,12,"背包|护甲|帽子","点/秒"],[9,"汲取","攻击吸血",1,2,8,"工具|武器|护甲","实际伤害百分比"],[10,"破防","忽略护甲",10,30,10,"工具|武器","百分比"],[11,"急救","立即回复",5,15,10,"药品","点"],[12,"滋养","持续回复",1,4,10,"药品","点/秒，至少持续3秒"],[13,"悠长","延长药效",2,5,10,"药品","秒，至少每秒回复1点"],[14,"浓缩","治疗加成",10,25,10,"药品","百分比"],[15,"焕新","额外治疗",3,8,10,"药品","使用时额外恢复生命上限百分比"]],"物品品质表":[["物品编号","物品名称","固定品质"],[101,"铁铲","白"],[102,"矿镐","白"],[103,"重锤","红"],[104,"园艺铲","绿"],[105,"铜镐","绿"],[106,"钢铲","蓝"],[107,"破岩锤","蓝"],[108,"晶石镐","紫"],[109,"动力钻","橙"],[110,"地心钻","红"],[201,"小背包","白"],[202,"中背包","绿"],[203,"大背包","蓝"],[204,"超大背包","紫"],[301,"护甲","蓝"],[401,"帽子","绿"],[501,"M1911","白"],[502,"Glock 17","白"],[503,"MP5","绿"],[504,"AK-47","绿"],[505,"M4A1","蓝"],[506,"沙漠之鹰","蓝"],[507,"P90","紫"],[508,"SCAR-L","紫"],[509,"AUG","橙"],[510,"AWM","红"]],"商人表":[["关卡编号","必卖编号（竖线分隔）","随机件数","随机池（编号:权重）","最低售价百分比","最高售价百分比"],[1,"201|502|601|105",2,"102:15|104:15|202:10|301:15|401:15|602:20|603:10",105,115],[2,"202|503|603|106",3,"104:15|105:15|106:10|301:15|401:15|604:20|605:10",105,115],[3,"203|505|605|108",3,"106:15|107:15|301:10|401:10|506:15|507:10|606:15|607:10",105,115],[4,"204|508|607|109",4,"107:15|108:15|109:10|301:10|401:10|509:15|608:20|609:5",105,115],[5,"204|510|610|110",4,"108:15|109:15|110:10|508:10|509:10|607:15|608:15|609:10",105,115]],"物品价格表":[["物品编号","物品名称","基础原价（钻石）"],[101,"铁铲",14],[102,"矿镐",20],[103,"重锤",90],[104,"园艺铲",19],[105,"铜镐",28],[106,"钢铲",34],[107,"破岩锤",40],[108,"晶石镐",48],[109,"动力钻",56],[110,"地心钻",72],[201,"小背包",22],[202,"中背包",32],[203,"大背包",42],[204,"超大背包",55],[301,"护甲",42],[401,"帽子",28],[501,"M1911",22],[502,"Glock 17",28],[503,"MP5",35],[504,"AK-47",40],[505,"M4A1",46],[506,"沙漠之鹰",50],[507,"P90",58],[508,"SCAR-L",62],[509,"AUG",70],[510,"AWM",85]],"关卡表":[["章节编号","章节名称","难度","难度提示","关卡编号","层数","边长","物品概率","怪物概率","分层布局（斜杠换行，竖线分层，循环使用）","商人配置编号","首层目标挖掘度","末层目标挖掘度","挖掘度浮动范围","布局同材质权重倍率","怪物生命倍率","怪物伤害倍率"],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",1,3,3,0.16,0.12,"草土草/土岩土/草土草|土草土/岩土岩/土岩草",1,6,10,6,2,1,2.7],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",2,4,4,0.16,0.129,"土泥泥土/岩土土岩/岩土土岩/土泥泥土|泥岩岩泥/土土泥土/土泥土土/泥岩岩泥|草泥土草/泥土岩土/土岩土泥/草土泥草",1,11,15,6,2,1.189,1.07],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",1,4,5,0.115,0.138,"土泥岩泥土/泥土岩土泥/岩岩晶岩岩/泥土岩土泥/土泥岩泥土|岩土泥土岩/土岩泥岩土/泥泥晶泥泥/土岩泥岩土/岩土泥土岩|岩岩土岩岩/泥土泥土泥/土泥晶泥土/泥土泥土泥/岩岩土岩岩",2,16,21,12,2,1.396,0.97],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",2,4,5,0.115,0.147,"泥岩岩岩泥/岩晶土晶岩/岩土晶土岩/岩晶土晶岩/泥岩岩岩泥|岩泥晶泥岩/泥岩泥岩泥/晶泥晶泥晶/泥岩泥岩泥/岩泥晶泥岩",2,22,27,12,2,1.621,0.875],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",3,5,5,0.115,0.156,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",2,28,33,12,2,1.864,0.615],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",1,4,5,0.1,0.165,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,34,40,20,2,2.125,1.04],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",2,5,5,0.1,0.174,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",3,41,47,20,2,2.404,0.75],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",3,5,5,0.1,0.183,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",3,48,54,20,2,2.701,0.705],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",4,6,5,0.1,0.192,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,55,61,20,2,3.016,0.53],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",1,5,5,0.09,0.201,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,62,69,32,2,3.349,0.94],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",2,5,5,0.09,0.21,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,70,77,32,2,3.7,0.9],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",3,6,5,0.09,0.219,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,78,85,32,2,4.069,0.68],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",4,6,5,0.09,0.228,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,86,93,32,2,4.456,0.64],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",5,7,5,0.09,0.237,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,94,101,32,2,4.861,0.51],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",6,8,5,0.09,0.246,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,102,109,32,2,5.284,0.42],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",1,6,5,0.08,0.255,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,110,120,48,2,5.725,0.81],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",2,6,5,0.08,0.264,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,121,131,48,2,6.184,0.78],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",3,7,5,0.08,0.273,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,132,142,48,2,6.661,0.635],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",4,7,5,0.08,0.282,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,143,153,48,2,7.156,0.595],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",5,8,5,0.08,0.291,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,154,164,48,2,7.669,0.49],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",6,8,5,0.08,0.3,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,165,175,48,2,8.2,0.47],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",7,9,5,0.08,0.309,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,176,186,48,2,8.749,0.39],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",8,10,5,0.08,0.318,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,187,197,48,2,9.316,0.33]],"药品表":[["编号","药品名称","一次性回血","每秒回血","持续秒数","价格","稀有度","掉落权重"],[601,"小血药",16,0,0,18,"白",40],[602,"草药汤",0,3,7,20,"白",32],[603,"中血药",23,0,0,26,"绿",22],[604,"活力露",8,3,6,29,"绿",18],[605,"大血药",30,0,0,38,"蓝",12],[606,"回春液",10,4,6,42,"蓝",10],[607,"紫晶露",22,3,6,54,"紫",6],[608,"生命泉",16,5,6,60,"紫",4],[609,"晨曦灵药",30,5,6,82,"橙",2],[610,"凤凰圣水",45,6,6,110,"红",1]],"怪物配置表":[["编号","名称","血量","单次伤害","每秒攻击次数","出现权重","体型","护甲"],[1,"小怪",16,8,0.85,52,"小",0],[2,"中怪",22,9,0.85,33,"中",3],[3,"大怪",29,10,0.85,15,"大",6]],"背包表":[["编号","名称","形状","扩容格数","掉落权重","获得层数"],[201,"小背包","格1",2,55,1],[202,"中背包","格11",4,28,-1],[203,"大背包","格11/10",6,13,-1],[204,"超大背包","格11/11",8,4,-1]],"挖掘工具表":[["编号","名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","挖掘范围"],[101,"铁铲","格1/1",3,1,5,20,-1,"铁铲","单格"],[102,"矿镐","格11/01",8,3,2,18,-1,"矿镐","竖2"],[103,"重锤","格11",18,6,1,15,-1,"重锤","方4"],[104,"园艺铲","格1",4,1,4,14,-1,"铁铲","单格"],[105,"铜镐","格11",7,2,3,12,-1,"矿镐","竖2"],[106,"钢铲","格1/1",6,2,4,10,-1,"铁铲","单格"],[107,"破岩锤","格11/10",25,7,1,7,-1,"重锤","方4"],[108,"晶石镐","格111/010",14,4,2,5,-1,"矿镐","竖2"],[109,"动力钻","格11/01",8,2,4,3,-1,"矿镐","单格"],[110,"地心钻","格11/11",12,3,3,1,-1,"重锤","方4"]],"武器表":[["编号","武器名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","作用范围"],[501,"M1911","格1/1",1,6,3,20,1,"枪械","单格"],[502,"Glock 17","格1",2,5,4,18,-1,"枪械","单格"],[503,"MP5","格11/01",3,12,2,15,-1,"枪械","单格"],[504,"AK-47","格111",1,9,3,14,-1,"枪械","单格"],[505,"M4A1","格1/1",2,10,3,12,-1,"枪械","单格"],[506,"沙漠之鹰","格11",3,18,2,10,-1,"枪械","单格"],[507,"P90","格11",1,8,5,7,-1,"枪械","单格"],[508,"SCAR-L","格11/10",2,20,2,5,-1,"枪械","单格"],[509,"AUG","格111",3,12,4,3,-1,"枪械","单格"],[510,"AWM","格1/1/1",1,16,4,1,-1,"枪械","单格"]],"稀有度表":[["品质","怪物权重","物品权重","血量倍率","伤害倍率","攻速倍率","怪物额外护甲","攻挖倍率","穿戴额外护甲","词条数"],["白",55,55,1,1,1,0,1,0,0],["绿",25,25,1.1400000000000001,1.09,1.05,1,1.25,2,0],["蓝",12,12,1.28,1.18,1.1,2,1.55,4,1],["紫",5,5,1.42,1.27,1.15,3,2,6,2],["橙",2,2,1.56,1.3599999999999999,1.2,4,2.6,8,3],["红",1,1,1.7000000000000002,1.45,1.25,5,3.5,10,4]]},DEFAULT_MOBS=DEFAULTS.怪物配置表
+const PLAYER={max:100,regen:0,recovery:18,fieldMed:false,armor:0}
+let player,monsters,pausedAt=null
+function parseMobs(rows){
+ if(rows[0]?.join('|')!==DEFAULT_MOBS[0].join('|'))throw Error('请保留原始表头')
+ let seen=new Set()
+ let data=rows.slice(1).filter(r=>r.some(x=>String(x).trim())).map(([id,name,hp,damage,hz,weight,size,armor],i)=>{
+ if(!Number.isFinite(+armor)||armor<0||!id||seen.has(String(id))||!name||/[<>&]/.test(name)||!Number.isSafeInteger(+hp)||hp<1||!(damage>=0&&Number.isFinite(+damage))||!(hz>0&&hz<=60)||!(weight>=0&&Number.isFinite(+weight))||!['小','中','大'].includes(size))throw Error('请检查第 '+(i+2)+' 行的编号、名称、数值或体型')
+ seen.add(String(id));return {name,armor:+armor,hp:+hp,damage:+damage,hz:+hz,weight:+weight,size:['小','中','大'].indexOf(size)}
+ })
+ if(!data.some(m=>m.weight>0))throw Error('至少一只怪物的权重需要大于 0')
+ return data
+}
+async function unzipSheet(buf){
+ let v=new DataView(buf),u=i=>v.getUint16(i,true),l=i=>v.getUint32(i,true),decoder=new TextDecoder(),files={}
+ let end=buf.byteLength-22
+ while(end>=0&&l(end)!==0x06054b50)end--
+ if(end<0)throw Error('请使用未加密的 xlsx 文件')
+ let p=l(end+16)
+ for(let j=0;j<u(end+10);j++){
+ let name=decoder.decode(new Uint8Array(buf,p+46,u(p+28)))
+ if(name==='xl/worksheets/sheet1.xml'||name==='xl/sharedStrings.xml'){
+ let q=l(p+42),start=q+30+u(q+26)+u(q+28)
+ if(l(p+24)>4000000)throw Error('表格过大')
+ let blob=new Blob([buf.slice(start,start+l(p+20))])
+ files[name]=u(p+10)===0?await blob.text():await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
+ }
+ p+=46+u(p+28)+u(p+30)+u(p+32)
+ }
+ return files
+}
+async function readMobs(file){
+ let files=await unzipSheet(await file.arrayBuffer())
+ const xml=s=>new DOMParser().parseFromString(s,'application/xml'),all=(e,k)=>Array.from(e.getElementsByTagNameNS('*',k)),str=e=>all(e,'t').map(t=>t.textContent).join('')
+ let strings=all(xml(files['xl/sharedStrings.xml']||'<sst/>'),'si').map(str)
+ return all(xml(files['xl/worksheets/sheet1.xml']),'row').map(row=>{
+ let r=[]
+ for(let c of all(row,'c')){
+ let col=c.getAttribute('r').match(/^([A-Z])\d+$/)
+ if(!col)continue
+ let t=c.getAttribute('t'),v=all(c,'v')[0]?.textContent
+ if(t==='inlineStr')v=str(c)
+ if(v!=null)r[col[1].charCodeAt(0)-65]=t==='s'?strings[+v]:v
+ }
+ return r
+ })
+}
+
+const hues=['#fff4df','#76ed88','#6bc7ff','#d399ff','#ffac49','#ff6067']
+let quality,catalog,config
+function weightedPick(pool,weight){
+ let sum=pool.reduce((v,t)=>v+weight(t),0),r=Math.random()*sum
+ return pool.find(t=>(r-=weight(t))<0)||pool.filter(t=>weight(t)>0).at(-1)
+}
+function spawn(t,now){
+ const {hpScale,damageScale}=LEVELS[level]
+ let m=weightedPick(monsters,x=>x.weight),q=weightedPick(quality,x=>x[1])
+ t.mob={...m,name:q[0]+m.name,color:hues[quality.indexOf(q)],hp:Math.ceil(m.hp*q[3]*hpScale),damage:+(m.damage*q[4]*damageScale).toFixed(2),hz:m.hz*q[5],armor:m.armor+q[6]}
+ t.hp=t.max=t.mob.hp;t.due=now+450;t.attacks=0
+}
+function monsterArt(m){
+ let n=[36,31,27][m.size]
+ return svg(pixel(icons[4],Math.floor((n-15)/2),Math.floor((n-12)/2)).replaceAll('c37af9',['78dc93','c37af9','ff7252'][m.size]).replaceAll('713da5',['277964','713da5','b22845'][m.size]),n)
+}
+function showStats(){
+ let armorItems=wear.map(id=>TOOLS[id])
+ player.max=PLAYER.max+total(armorItems,'生命上限')
+ player.hp=Math.min(player.max,player.hp)
+ player.regen=player.recovery?PLAYER.regen+total(armorItems,'每秒回血'):0
+ player.armor=PLAYER.armor+total(armorItems,'护甲')
+ let a=.06*player.armor
+ $('#life').style.width=100*player.hp/player.max+'%'
+ $('#value').textContent='♥ '+Number(player.hp.toFixed(2))+' / '+player.max
+ $('#heal').title='再生与吸血每关共享18点，剩余 '+Math.ceil(player.recovery);$('#heal').textContent='回血 +'+(+(player.regen+player.effects.reduce((n,x)=>n+x.rate,0)).toFixed(2))+'/秒'
+ $('#def').textContent='护甲 '+player.armor+' · 减伤 '+Number((100*a/(1+a)).toFixed(1))+'%'
+}
+const gifts={safe:{price:75,owned:false,button:'#buySafe'},auto:{price:20,owned:false,button:'#buyAuto'}}
+let cash=0,cashAt=performance.now()
+function updateCash(){
+ const seconds=Math.floor((performance.now()-cashAt)/1000)
+ if(seconds>0){cash+=seconds;cashAt+=seconds*1000}
+ $('#cash').textContent=cash
+ for(let g of Object.values(gifts)){
+ let button=$(g.button)
+ button.disabled=g.owned||cash<g.price
+ button.textContent=g.owned?'已解锁':g.price+' 钞票 · '+(cash<g.price?'还差 '+(g.price-cash):'购买')
+ }
+}
+function protectSlots(){
+ const extra=Array.from({length:25},(_,i)=>i).filter(i=>!opened.includes(i)).slice(0,4)
+ opened.unshift(...extra)
+}
+function insured(id){
+ return gifts.safe.owned&&id!=null&&bag.includes(id)&&bag.every((x,i)=>x!==id||opened.slice(0,4).includes(i))
+}
+function loseItems(){
+ const keep=opened.slice(0,gifts.safe.owned?4:0),saved=new Map()
+ for(let i of keep)if(insured(bag[i]))saved.set(bag[i],TOOLS[bag[i]])
+ const old=bag
+ resetPack()
+ if(keep.length){
+ opened=keep;resizeSlots(opened,bag,capacity(wear))
+ for(let [id,t] of saved){
+ const next=TOOLS.push(t)-1
+ for(let i of keep)if(old[i]===id)bag[i]=next
+ }
+ }
+ drawPack()
+ return saved.size
+}
+$('#giftBtn').onclick=()=>{if(!drag&&player.hp){stop();updateCash();$('#bundles').showModal()}}
+$('#closeBundles').onclick=()=>$('#bundles').close()
+for(let g of Object.values(gifts))$(g.button).onclick=()=>{
+ updateCash()
+ if(!player.hp||g.owned||cash<g.price)return
+ cash-=g.price;g.owned=true
+ if(g===gifts.safe)protectSlots()
+ updateCash();drawPack();status();tone(1100)
+}
+setInterval(updateCash,1000)
+function resetPlayer(){diamonds=32;player={effects:[],...PLAYER,hp:PLAYER.max,healAt:performance.now()+1000};showStats()}
+function restartGame(){
+ cleared.clear()
+ storage.fill(null)
+ if(camp)closeCamp()
+ if($('#death').open)$('#death').close()
+ level=loot=0;resetPack();drawPack();start()
+}
+function saveEntry(){
+ checkpoint={level,loot}
+}
+function retryStage(){
+ if($('#death').open)$('#death').close()
+ let state=checkpoint
+ ;({level,loot}=state)
+ start(true);drawPack()
+}
+$('#again').onclick=retryStage
+$('#death').oncancel=e=>e.preventDefault()
+
+let heldIndex=-1
+const pets=[3,4].map(createPet)
+function homePet(){pets.forEach(p=>p.home())}
+function syncPet(now){pets.forEach(p=>p.sync(now))}
+function petHeal(now){pets.forEach(p=>p.heal(now))}
+function petWork(now){pets.forEach(p=>p.work(now))}
+function createPet(index){
+ const first=$('.petWalker'),actor=index===3?first:first.cloneNode(false)
+ if(index===4)first.after(actor)
+ let petClock=0,petId=null,walker=null
+ const slotIndex=index-1
+function walkingPet(t){
+ const fox=t.skill==='自动攻击'
+ const tail=fox?pixel('kkk/kwwkk/.kwwokk/.koyyook/..koobokk/...kkbook/.....kkkk',0,7):pixel('kk/kbk/.kk',3,14)
+ const body=fox?pixel('..kkkkkkkk/.koyyyooook/koooooowwwk/kboooowwwwk/.kbbbbbwwk/..kkkkkkk',6,11):pixel('...kkkkkkkk/..kssssddddk/.ksdddddddddk/kdddddddddddk/kddddddssddk/.kkkkkkkkkk',5,11)
+ const head=fox?pixel('k...........k/kok.......kok/kookkkkkkkook/kwooyyyyy oowk/.koooooooook/.kokkoookkok/.kwkkowwkkwk/..kwwwkwwwk/...kwwwwwk/....kkkkk'.replaceAll(' ',''),12,3):pixel('...kkkkkk/..ksssssdk/.kssddddddk/kddddddddddk/kddkkdddkkdk/kddkkwwwkkdk/.kdwwwrrwwk/..kkwwwwkk/....kkkk',13,6)
+ const feet=fox?'kbk/kkk':'ksk/kkk'
+ return '<div class="faceDir"><div class="shadow"></div><div class="petBody"><svg viewBox="0 0 28 23" shape-rendering="crispEdges"><g class="petTail">'+tail+'</g><g class="paw1">'+pixel(feet,8,17)+pixel(feet,15,17)+'</g><g class="paw2">'+pixel(feet,11,17)+pixel(feet,18,17)+'</g>'+body+head+'<g class="claw">'+(fox?pixel('kk/kok/kwk/kk',18,13):pixel('.kkk/kswwk/kwwwk/.kkk',18,14)+pixel('kkk/kwwk/kkk',12,15))+'</g><path class="scratch" fill="#fff4be" d="M21 15L26 8L25 12ZM23 17L28 11L27 15Z"/></svg></div></div>'
+}
+function homePet(){
+ walker=null;actor.hidden=true;actor.innerHTML=''
+ $('.gear').children[slotIndex]?.classList.toggle('away',false)
+}
+function pointFor(el){
+ const box=$('main').getBoundingClientRect(),r=el.getBoundingClientRect(),scale=420/box.width
+ return {x:(r.left+r.width/2-box.left)*scale,y:(r.top+r.height/2-box.top)*scale,w:r.width*scale}
+}
+function walkTo(t,target,now){
+ const home=target<0,fox=t.skill==='自动攻击'
+ if(!walker&&home)return false
+ if(!walker){
+ let slot=$('.gear').children[slotIndex],origin=pointFor(slot)
+ walker={x:origin.x,y:origin.y-7,time:now,phase:'',index:-1,until:0}
+ actor.innerHTML=walkingPet(t);actor.hidden=false
+ slot.classList.toggle('away',true)
+ }
+ const w=walker
+ let elapsed=Math.min(100,Math.max(0,now-w.time));w.time=now
+ function pose(state){
+ if(w.phase!==state){w.phase=state;actor.className='petWalker '+state+(reduced?' quiet':'')}
+ }
+ if(w.phase==='recover'&&now<w.until)return false
+ if(w.index!==target){w.index=target;w.until=0;pose('walk')}
+ let dest=pointFor(home?$('.gear').children[slotIndex]:board.children[target])
+ let x=home?dest.x:dest.x-Math.min(33,dest.w*.49),y=home?dest.y-7:dest.y-8+(slotIndex===3?14:-6)
+ let dx=x-w.x,dy=y-w.y,distance=Math.hypot(dx,dy),travel=elapsed*(home?.58:.49)
+ let f=distance?Math.min(1,travel/distance):1
+ w.x+=dx*f;w.y+=dy*f
+ actor.style.transition=elapsed?'transform 48ms linear':'none'
+ actor.style.transform='translate('+w.x+'px,'+w.y+'px)'
+ actor.style.setProperty('--facing',dx< -2?'-1':'1')
+ if(distance>travel+.01){pose('walk');return false}
+ if(home){homePet();return false}
+ if(w.phase==='foxHit'||w.phase==='digHit'){
+ if(now<w.until)return false
+ w.phase='recover';w.until=now+180;return true
+ }
+ if(now+165<petClock){pose('wait');return false}
+ pose(fox?'foxHit':'digHit');w.until=Math.max(petClock,now+165);return false
+}
+function syncPet(now){
+ let id=wear[slotIndex+1]
+ if(id===petId)return
+ homePet();petId=id
+ let t=TOOLS[id]
+ petClock=t?Math.max(t.cooldown||0,now+(t.skill==='低血治疗'?0:t.interval)):0
+}
+function petCue(t,now){
+ petClock=now+t.interval;t.cooldown=petClock
+ let slot=$('.gear').children[slotIndex]
+ if(slot&&!walker&&!reduced){slot.classList.remove?.('helping');void slot.offsetWidth;slot.classList.add('helping')}
+}
+function petHeal(now){
+ let t=TOOLS[wear[slotIndex+1]]
+ if(!t||t.skill!=='低血治疗'||now<petClock||player.hp<=0||player.hp>=player.max||player.hp*100>player.max*t.threshold)return
+ let amount=Math.min(t.value,player.max-player.hp)
+ player.hp+=amount;petCue(t,now);pop($('#health'),'兔 +'+Number(amount.toFixed(1)));showStats()
+}
+function petWork(now){
+ let t=TOOLS[wear[slotIndex+1]]
+ if(!t||camp||!player.hp||t.skill==='储物扩容')return
+ if(drag){if(walker)walkTo(t,-1,now);return}
+ if(t.skill==='低血治疗'){petHeal(now);return}
+ if(['#bundles','#shop','#inspect','#skip','#settings','#medicine'].some(s=>$(s).open)){if(walker)walkTo(t,-1,now);return}
+ let index=-1
+ if(t.skill==='自动拾取'){
+ if(now<petClock)return
+ let amount=0
+ for(let i=0;i<tiles.length&&amount<t.value;i++){
+ let cell=tiles[i]
+ if(cell.state!=='item'||!receive(cell.drop))continue
+ cell.state='done';delete cell.drop;loot++;amount++;paint(cell,i);pop(board.children[i],'鹊 +1')
+ }
+ if(amount){petCue(t,now);drawPack();status()}
+ else petClock=now+300
+ return
+ }
+ let fighting=t.skill==='自动攻击'
+ if(!fighting&&tiles.some(x=>x.state==='mob')){walkTo(t,-1,now);return}
+ for(let i=0;i<tiles.length;i++){
+ let cell=tiles[i]
+ if(cell.state!==(fighting?'mob':'soil'))continue
+ if(index<0||cell.hp<tiles[index].hp)index=i
+ }
+ if(!walkTo(t,index,now))return
+ petCue(t,now)
+ strike(index,{attack:t.value,power:t.value,pierce:0,leech:0,crit:0,pet:t.face},LEVELS[level],now)
+ if(index===heldIndex&&held!=null){if(tiles[index].state==='done')airReady=ready;else if(tiles[index].state==='item'||!fighting&&tiles[index].state==='mob')clearTimeout(timer)}
+ status()
+}
+ return {home:homePet,sync:syncPet,heal:petHeal,work:petWork,
+ pause(dt){petClock+=dt},reset(){petId=null},
+ mark(){if(walker)$('.gear').children[slotIndex].classList.add('away')}}
+}
+function tick(now){
+ if(camp||!player||player.hp<=0||pausedAt!=null)return
+ syncPet(now)
+ let before=player.hp,changed=false
+ while(true){
+ let due=player.healAt,enemy=null
+ for(let t of tiles)if(t.state==='mob'&&t.due<due){due=t.due;enemy=t}
+ let effect=null
+ for(let x of player.effects)if(x.next<=due){due=x.next;effect=x}
+ if(due>now)break
+ if(effect){
+ player.hp=Math.min(player.max,player.hp+effect.rate)
+ effect.next+=1000
+ if(!--effect.left)player.effects.splice(player.effects.indexOf(effect),1)
+ changed=true;continue
+ }
+ if(!enemy){
+ let gain=Math.min(player.max-player.hp,player.regen,player.recovery);player.hp+=gain;player.recovery-=gain;if(!player.recovery)player.regen=0;player.healAt+=1000
+ }else{
+ let damage=enemy.mob.damage*(enemy.attacks++?0.45:1)/(1+.06*player.armor)
+ enemy.due+=1000/enemy.mob.hz
+ player.hp=Math.max(0,player.hp-damage)
+ let e=board.children[tiles.indexOf(enemy)]
+ e.style.animation='none';void e.offsetWidth;e.style.animation='hit .18s'
+ if(damage){petHeal(due);wounded();pop($('#health'),'−'+Number(damage.toFixed(2)))}
+ if(!player.hp){
+ homePet();stop();if(drag)finishDrag({type:'blur'})
+ $('#result').textContent='第 '+LEVELS[level].stage+' 章 · 第 '+LEVELS[level].part+' 关 · 第 '+LEVELS[level].depth+' 层 · 被'+enemy.mob.name+'击败 · 收集 '+loot+' 件物品'
+ for(let id of ['#bundles','#inspect','#shop','#medicine','#skip','#settings'])if($(id).open)$(id).close()
+ const count=loseItems()
+ $('#result').textContent+=count?'。保险箱保留 '+count+' 件物品，其余物品已丢失。':'。所有物品已丢失。'
+ $('#death').showModal();break
+ }
+ }
+ }
+ if(changed||before!==player.hp)showStats()
+ if(player.hp)petWork(now)
+}
+document.addEventListener('visibilitychange',()=>{
+ let now=performance.now()
+ if(document.hidden){homePet();pausedAt=now}
+ else if(pausedAt!=null){let dt=now-pausedAt;player.healAt+=dt;pets.forEach(p=>p.pause(dt));for(let t of TOOLS)if(t.cooldown)t.cooldown+=dt;for(let x of player.effects)x.next+=dt;for(let t of tiles)if(t.state==='mob')t.due+=dt;pausedAt=null}
+})
+
+// ===== 绘制 =====
+
+function random(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+function scene(){
+ const c=$('canvas'),g=c.getContext('2d'),r=random(51),w=c.width=Math.ceil(innerWidth/4),h=c.height=Math.ceil(innerHeight/4),y=Math.floor(($('header').getBoundingClientRect().bottom||72)/4)+9
+ function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x|0,y|0,w|0,h|0)}
+ box(0,0,w,h,'#77d4ef')
+ for(let x=-8;x<w;x+=38+r()*30){let a=3+r()*10;box(x,a+4,24,3,'#c3f3f9');box(x+2,a+2,19,4,'#fffbea');box(x+8,a,8,4,'#fffbea')}
+ for(let j=0;j<2;j++)for(let x=0;x<w;x++){let k=9-j*4+5*Math.sin(x/13+j*3)+2*Math.cos(x/4);box(x,y-k,1,k+2,j?'#449f89':'#64b7b3')}
+ for(let x=0;x<w;x+=5+r()*7){let t=5+r()*10;box(x,y-4,2,5,'#583839');for(let i=0;i<t;i++){let d=Math.floor(i*.33);box(x-d,y-t-2+i,2*d+1,2,'#216561');box(x-d,y-t-2+i,d+1,1,'#31865e')}}
+ box(0,y,w,h,'#804034')
+ for(let x=0;x<w;x++){box(x,y+9+Math.sin(x/8)*2+r()*3,1,h,'#613036');box(x,y+29+Math.sin(x/14)*4+r()*4,1,h,'#452635');box(x,y+67+Math.cos(x/15)*5+r()*3,1,h,'#321e30');box(x,y,1,4+r()*4,'#427333');box(x,y-1,1,3+r()*2,'#83ba35');box(x,y-2-r()*2,1,3,'#c5e956')}
+ for(let i=0;i<w*h/85;i++){let x=r()*w,a=y+8+r()*h;box(x,a,2+r()*4,2,'#200f2244');box(x+1,a,2,1,'#ffab6630')}
+}
+
+function fitUI(){
+ const box=$('#viewport'),w=box.clientWidth||innerWidth,h=box.clientHeight||innerHeight
+ $('#portraitUI').style.setProperty('--fit',Math.min(w/420,h/840))
+ $('#portraitUI').style.setProperty('--popScale',Math.min(1.45,(w-12)/380,(h-14)/550,Math.max(1,h/970)))
+ scene()
+}
+fitUI();addEventListener('resize',fitUI)
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitUI).observe($('#viewport'))
+$('#openSettings').onclick=()=>{if(!drag){stop();$('#settings').showModal()}}
+$('#closeSettings').onclick=()=>$('#settings').close()
+const svg=(s,n=32)=>'<svg viewBox="0 0 '+n+' '+n+'">'+s+'</svg>'
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#'+c+'"/>'
+const colors={g:'72c563',r:'fa475b',k:'281b2a',w:'fff4cd',s:'a8c5ce',d:'58718b',b:'a35229',o:'ed9637',y:'ffda54',t:'4eeded',u:'3086bc',p:'c37af9',v:'713da5'}
+function pixel(rows,x=0,y=0){return rows.split('/').map((row,j)=>[...row].map((a,i)=>colors[a]?rect(i+x,j+y,1,1,colors[a]):'').join('')).join('')}
+const icons=[
+'..........kkkkk/.........kyyyok/.........kykkok/.........kyoook/........kbokkk/.......kbok/..kkkkkbok/..kwsssdk/.kwwsssdk/.kwsssddk/kwwssdddk/kwssdddkk/kssdddkk/kdddkkk/kkkk',
+'....kkkk/....kwwsk..kk/...kkkwwskkyok/......kwssyokk/.......kwsdk/.......kywssk/......kyokwsdk/.....kyokkwsdk/....kyok..ksdk/...kyok....ksdk/..kyok.....ksdk/.kyok.......kdk/kook.........kk/kbk/.k',
+'.......kk/......kwwk/.....kwssk/....kwsssdk/...kwsssdssk/....kssdswssk/.....kdswsssdk/.....kykwssddk/....kyokkdddk/...kyok..kkk/..kyok/.kyok/kook/kbk/.k',
+'....kkkkkk/...kwwttttk/..kwtttttuuk/.kwwttttuuuuk/.kttttttuuuuk/..kttttuuuuk/...ktttuuuk/....kttuuk/.....ktuk/......kk',
+'.....kkkkk/...kkpppppkk/..kpppppppppk/.kpwwpppppppvk/.kpwppppppppvk/kpppkkpppkkpvvk/kpppkkpppkkpvvk/kpppppppppppvvk/kvppppkkkppvvvk/.kvvvvvvvvvvvk/..kkkkkkkkkkk']
+const icon=i=>svg(pixel(icons[i],i===3?1:0,i>=3?2:0),16)
+$('header i').innerHTML=icon(1)
+const palettes={草:['518734','8fbd3c','cbec64','649e36'],土:['914830','ce7742','f5ab5d','a95732'],岩:['4d4658','857888','b9a9ac','655869'],泥:['863438','bd5040','ed8256','9b3831'],晶:['483463','80589f','c193e3','624486']}
+function art(t,i){
+ const r=random(i*87+41),[a,b,c,d]=palettes[t.kind]
+ let s=rect(1,0,30,32,a)+rect(0,1,32,30,a)+rect(1,1,30,27,b)+rect(2,0,28,2,c)+rect(0,2,2,24,c)+rect(30,3,2,24,d)
+ for(let j=0;j<42;j++){let x=2+~~(r()*26),y=2+~~(r()*24);s+=rect(x,y,1+~~(r()*3),1,r()<.5?d:c)}
+ for(let j=0;j<6;j++){
+ let x=3+j%3*8+~~(r()*4),y=5+~~(j/3)*8+~~(r()*4)
+ if(t.kind==='草')s+=rect(x,y,4,1,a)+rect(x+1,y-2,1,2,c)+rect(x+2,y-3,1,3,a)+rect(x+3,y-1,2,1,c)
+ else {let w=t.kind==='岩'?6:4;s+=rect(x,y,w,3,a)+rect(x+1,y-1,w-2,3,d)+rect(x+1,y-1,w-2,1,c)+rect(x,y,1,1,c)}
+ }
+ if(t.kind==='草'){for(let x=1;x<31;x++)s+=rect(x,28-~~(r()*3),1,4,'85462b')+rect(x,25-~~(r()*3),1,4,a)
+ s+=rect(7,7,3,1,'fffbd7')+rect(8,6,1,3,'fffbd7')+rect(8,7,1,1,'ffa50c')}
+ if(t.kind==='晶')s+=pixel(icons[3],9,6)
+ if(t.hp<t.max)s+='<path d="M21 0L16 7H19L13 15L8 12L2 16'+(t.hp<=t.max/2?' M13 15L17 19L13 24L15 32 M16 19L24 14L32 17':'')+'" fill="none" stroke="#43202a" stroke-width="1.4"/>'
+ return svg(s)
+}
+let level=0,loot=0,selected=0,tiles=[],ready=0,timer,held,sound=true,ctx
+function toggle(){ $('#sound').innerHTML=svg(pixel('......k/.....kwk/....kwwk/.kkkwwwk/.kwwwwwk/.kwwwwwk/.kkkwwwk/....kwwk/.....kwk/......k',0,3)+pixel(sound?'..y/...y/y..y/.y..y/.y..y/y..y/...y/..y':'y...y/.y.y/..y/.y.y/y...y',9,sound?4:6),16);$('#sound').setAttribute('aria-pressed',sound)}
+$('#sound').onclick=()=>{sound=!sound;toggle()};toggle()
+function tone(f){
+ if(!sound)return
+ try{ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain(),a=ctx.currentTime;o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.54,a+.1);g.gain.value=.15;g.gain.exponentialRampToValueAtTime(.001,a+.13);o.connect(g).connect(ctx.destination);o.start();o.stop(a+.14)}catch{}
+}
+
+let aimPoint=null,actionArt=null,airReady=0
+
+function releaseArt(root){
+ if(!root||root.fading)return
+ root.fading=true
+ if(actionArt===root)actionArt=null
+ let fade=root.animate([{opacity:1},{opacity:0}],{duration:90,easing:'ease-out',fill:'forwards'})
+ fade.onfinish=()=>root.remove()
+}
+function stop(){
+ clearTimeout(timer);held=null;heldIndex=-1;aimPoint=null
+ if(actionArt){actionArt.released=true;if(actionArt.settled)releaseArt(actionArt)}
+}
+function trackAim(ev){
+ aimPoint={x:ev.clientX,y:ev.clientY,touch:ev.pointerType==='touch'}
+ if(actionArt){
+ actionArt.style.left=ev.clientX+'px'
+ actionArt.style.top=ev.clientY+'px'
+ }
+}
+
+function canRepeat(){return selected==null||gifts.auto.owned}
+function slideAim(ev){
+ if(!canRepeat())return
+ if(held==null||ev.pointerId!==held)return
+ trackAim(ev)
+ // Pointer capture keeps the original event target even after crossing tiles.
+ const tile=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.tile')
+ const index=tile?.parentElement===board?Number(tile.dataset.index):-1
+ if(index===heldIndex)return
+ clearTimeout(timer)
+ heldIndex=index
+ if(index<0||tiles[index].state==='item'){
+ if(actionArt)releaseArt(actionArt)
+ return
+ }
+ hit(index,true)
+}
+function repeatAt(time){
+ if(!canRepeat())return
+ clearTimeout(timer)
+ const pointer=held
+ timer=setTimeout(()=>{
+ if(held===pointer&&held!=null&&heldIndex>=0)hit(heldIndex,true)
+ },Math.max(1,Math.ceil(time-performance.now())))
+}
+addEventListener('pointermove',slideAim)
+
+
+const equipment=['背包','护甲','帽子','宠物','宠物']
+const gearIcons=[
+'.....kkkkkk/....kykkkkok/...kkkkkkkkkk/..kboooooooobk/..koyyyyyyyybk/.kkobbbbbbbbokk/kbkobbbbbbbbokbk/kbkoookyykoo okbk/kbkkkkkkkkkkkkbk/kbkoyyyyyyyybkbk/kbkobbbbbbbb okbk/kbkobbbbbbbb okbk/.kkboooooooobkk/..kkkkkkkkkkkk',
+'..kkk......kkk/.kwwwk....kwwwk/kssssskkkksssssk/ksddssssssssddsk/kkkdswwwwwwsdkkk/...ksssyysssk/...kdsyyyysdk/...kdssyyssdk/...kdssssssdk/...kddssssddk/....kddddddk/.....kkkkkk',
+'......kkkk/....kkooyykk/...kooooyyyok/..koyyooyyyook/..koyooossso ok/..kooooswwwsok/..kooooswywsok/.kkkkkkkssskkkk/kyyyyyyyyyyyyyyk/kooooooooooooook/.kkkkkkkkkkkkkk'
+].map(s=>svg(pixel(s.replaceAll(' ',''),0,1),16))
+
+
+let hands,wear,bag,opened,drag,drugId,diamonds=32
+function parseTable(text){
+ const lines=text.trim().split(/\r?\n/),seen=new Set()
+ if(lines.shift()!==DEFAULT_CSV.split('\n')[0])throw Error('请保留原始表头并保存为 UTF-8 CSV')
+ let data=lines.filter(s=>s.trim()).map((line,n)=>{
+ let fields=line.split(',').map(s=>s.trim().replace(/^"|"$/g,''))
+ let [key,name,type,shape,icon,power,hz,rows,at]=fields
+ let pic=['铁铲','矿镐','重锤','背包','护甲','帽子','宝石'].indexOf(icon)
+ function check(ok,msg){if(!ok)throw Error('第 '+(n+2)+' 行：'+msg)}
+ check(fields.length===9&&key&&name&&!seen.has(key)&&!/[<>&]/.test(name),'检查列数、物品名和唯一编号')
+ seen.add(key)
+ check(['工具',...equipment,'道具'].includes(type)&&pic>=0,'类型或图标无效')
+ check(/^格[01]{1,5}(\/[01]{1,5}){0,4}$/.test(shape),'形状示例 格11/10，最多五行五列')
+ let grid=shape.slice(1).split('/'),cells=[]
+ check(grid.every(s=>s.length===grid[0].length&&s.includes('1')),'每行需等宽且至少有一个占格')
+ grid.forEach((s,y)=>[...s].forEach((v,x)=>{if(v==='1')cells.push(y*5+x)}))
+ let offset=cells[0];cells=cells.map(v=>v-offset)
+ check(Number.isInteger(+rows)&&+rows>=0&&+rows<=9&&Number.isInteger(+at)&&+at>=0&&+at<=9999,'扩展行数 0–9，获得层数 0–9999')
+ if(type==='工具')check(Number.isInteger(+power)&&power>0&&hz>0&&hz<=60,'工具需正整数力度和有效频率（最高 60）')
+ return {key,name,type,pic,power:+power,hz:+hz,rows:+rows,at:+at,cells,offset,grid}
+ })
+ 
+ return data
+}
+function footprint(id,i,size){
+ let t=TOOLS[id],x=i%5-t.offset
+ if(x<0||x+t.grid[0].length>5||i<0||i+t.cells.at(-1)>=size)return null
+ return t.cells.map(v=>v+i)
+}
+
+function fitsCapacity(items,mask,size){
+ return items.reduce((n,id,i)=>n+Number(id!=null||gifts.safe.owned&&mask.slice(0,4).includes(i)),0)<=size
+}
+function resizeSlots(mask,items,capacity){
+ let size=Math.min(25,capacity)
+ if(!fitsCapacity(items,mask,size))return false
+ for(let j=mask.length-1;j>=(gifts.safe.owned?4:0)&&mask.length>size;j--){
+ if(items[mask[j]]==null)mask.splice(j,1)
+ }
+ for(let k of [6,7,8,11,12,13,16,17,18,5,10,15,9,14,19,1,2,3,21,22,23,0,4,20,24]){
+ if(mask.length>=size)break
+ if(!mask.includes(k))mask.push(k)
+ }
+ return mask.length===size
+}
+function place(arr,id,i,mask=opened){
+ let cells=footprint(id,i,arr.length)
+ if(!cells||cells.some(k=>!mask.includes(k)||arr[k]!=null))return false
+ cells.forEach(k=>arr[k]=id);return true
+}
+
+
+
+const petIcons={
+ 狐:'k...........k/kok.......kok/ko ok.....kook/kowokkk kkowok/k oooooooooo k/k oykookoyoo k/kowkkookkwwok/.kwwwwkwww wk/..kwwwkwwwk/...kkwwwkk/....koook/....kk.kk',
+ 鼹:'....kkkkk/...kddssdk/..kdsssd ddk/.kdsdddddddk/.kddkkddkkdk/.kddwwrrwwdk/..kdwwwwwdk/.kkkdddd dkkk/kwwwkdddkwwwk/kkkkkkkkkkkkk',
+ 龟:'....kkkkk/...kgggggk/..kgwgggwgk/..kgkkgkkgk/...kgggggk/..kkkgggkkk/.kggooy ooggk/kggooyyyooggk/kyyyyyyyyyyyk/.kkggkkkggkk/..kkk...kkk',
+ 兔:'..kk.....kk/.kwwk...kwwk/.kwrk...krwk/.kwrk...krwk/.kwwkkkkkwwk/..kwwwwwwwk/.kwwkkwkkwwk/.kwwwwrwwwwk/..krwwwwwrk/...kkkkkkk/..kwwwww wwk/..kkk...kkk',
+ 鹊:'....kkkkk/...kddssdk/..kdddwwkkk/..kdddwkkwkyk/..kdddwwwkyyk/.kkddwwwwkk/kuddkwwwdk/kudddwwwdk/.kudddwdk/..kudddk/..kkokok/.kukkkkk'
+}
+function petImage(key){
+ let lines=petIcons[key].replaceAll(' ','').split('/'),width=Math.max(...lines.map(x=>x.length))
+ return svg(pixel(lines.join('/'),Math.floor((16-width)/2),Math.floor((16-lines.length)/2)),16)
+}
+function loadPets(rows){
+ return rows.slice(1).map(([key,name,skill,value,seconds,threshold,grade,price,weight,face],i)=>{
+ let rank=[...'白绿蓝紫橙红'].indexOf(grade)
+ if(!key||!name||/[<>&]/.test(name)||!Object.hasOwn(petIcons,face)||rank<0||!['自动攻击','自动挖掘','储物扩容','低血治疗','自动拾取'].includes(skill)||[value,seconds,threshold,price,weight].some(v=>!Number.isFinite(+v)||v<0)||!Number.isInteger(+value)||value<1||!Number.isInteger(+price)||price<1||threshold>100||skill==='低血治疗'&&threshold<1||skill!=='储物扩容'&&seconds<.1||skill==='储物扩容'&&value>16)throw Error('宠物表第 '+(i+2)+' 行参数错误')
+ return {key:String(key),name,skill,face,value:+value,interval:+seconds*1000,threshold:+threshold,type:'宠物',rank,price:+price,weight:+weight,slots:skill==='储物扩容'?+value:0,grid:['1'],offset:0,cells:[0],power:0,attack:0,hz:0,at:-1,pic:9}
+ })
+}
+function petText(t){
+ let period='每 '+t.interval/1000+' 秒'
+ switch(t.skill){
+ case '自动攻击':return period+'攻击残血怪物，攻击力 '+t.value
+ case '自动挖掘':return period+'挖一格，力度 '+t.value
+ case '储物扩容':return '额外开放 '+t.slots+' 格，可与背包叠加'
+ case '低血治疗':return '血量≤'+t.threshold+'% 回复 '+t.value+'，冷却 '+t.interval/1000+' 秒'
+ case '自动拾取':return period+'自动拾取 '+t.value+' 件物品'
+ }
+}
+function capacity(w){return Math.min(25,9+(gifts.safe.owned?4:0)+(TOOLS[w[0]]?.slots||0)+(TOOLS[w[3]]?.slots||0)+(TOOLS[w[4]]?.slots||0))}
+function marketConfig(c,list){
+ let prices=new Map()
+ for(let [id,name,p] of c.物品价格表.slice(1)){
+ if(!id||prices.has(String(id))||!Number.isSafeInteger(+p)||p<1)throw Error('物品价格表：编号重复或原价无效 '+id)
+ prices.set(String(id),+p)
+ }
+ let ids=new Map(list.map(t=>[String(t.key),t]))
+ for(let t of list)if(!['药品','宠物'].includes(t.type))t.price=prices.get(String(t.key))??20
+ let rows=c.商人表.slice(1)
+ if(!rows.length)throw Error('请配置商人表')
+ let parse=v=>String(v??'').trim().split(/[|｜]/).map(x=>x.trim()).filter(Boolean)
+ return rows.map(([stage,base,count,options,min,max],i)=>{
+ let fail=()=>{throw Error('商人表第 '+(i+1)+' 组：检查编号、随机数量、权重和价格范围')}
+ let guaranteed=parse(base),pool=parse(options).map(s=>{
+ let [key,w,...extra]=s.split(/[:：]/).map(x=>x.trim())
+ if(extra.length||!ids.has(key)||!Number.isFinite(+w)||+w<0)fail()
+ return {key,w:+w}
+ }).filter(x=>x.w>0&&!guaranteed.includes(x.key))
+ if(+stage!==i+1||!Number.isInteger(+count)||count<0||count>pool.length||!Number.isInteger(+min)||!Number.isInteger(+max)||min<100||+max<+min||max>1000||guaranteed.some(k=>!ids.has(k))||new Set(pool.map(x=>x.key)).size!==pool.length)fail()
+ return {guaranteed,pool,count:+count,min:+min,max:+max}
+ })
+}
+
+let affixPools
+function assignGrades(c,list,q){
+ const ranks=new Map()
+ for(let [id,name,grade] of c.物品品质表.slice(1)){
+ let rank=q.findIndex(r=>r[0]===grade)
+ if(rank<0||!id||ranks.has(String(id)))throw Error('品质表编号重复或品质无效：'+id)
+ ranks.set(String(id),rank)
+ }
+ let pools={},seen=new Set()
+ for(let [id,name,effect,min,max,weight,types] of c.词条表.slice(1)){
+ let spec=DEFAULTS.词条表.find(r=>r[2]===effect),keys=String(types).split(/[|｜]/).map(v=>v.trim())
+ if(!id||seen.has(String(id))||!name||/[<>&]/.test(name)||!spec||!Number.isInteger(+min)||!Number.isInteger(+max)||min<=0||+min>+max||!Number.isFinite(+weight)||weight<0||keys.some(k=>!spec[6].split('|').includes(k)))throw Error('词条配置错误：'+id+'，检查效果、数值范围和适用类型')
+ seen.add(String(id))
+ for(let type of keys)if(+weight)(pools[type]??=[]).push({name,effect,min:+min,max:+max,weight:+weight,unit:spec[7].includes('百分')?'%':spec[7].split(/[，/]/)[0]})
+ }
+ pools.宠物=pools.背包||[]
+ for(let t of list){
+ if(!['药品','宠物'].includes(t.type))t.rank=ranks.get(String(t.key))??0
+ if(new Set((pools[t.type]||[]).map(x=>x.effect)).size<q[t.rank][9])throw Error(t.name+' 的可抽词条不足')
+ }
+ for(let type of ['武器','工具'])if(!list.some(t=>t.type===type&&t.rank===0))throw Error('开局保底需要至少一件白色'+type)
+ if(!list.some(t=>t.weight&&q[t.rank][2]))throw Error('没有可掉落物品')
+ return pools
+}
+function rollAffixes(t,count){
+ let pool=affixPools[t.type]||[],result=[]
+ while(result.length<count){
+ let a=weightedPick(pool,x=>x.weight)
+ result.push({...a,value:a.min+Math.floor(Math.random()*(a.max-a.min+1))})
+ pool=pool.filter(x=>x.effect!==a.effect)
+ }
+ return result
+}
+function mainStat(t){return t.type==='帽子'?'生命上限':'护甲'}
+function total(items,key){
+ return items.reduce((sum,t)=>sum+(t?.bonus&&mainStat(t)===key?t.bonus:0)+upgradeValue(t,key)+(t?.affixes?.find(a=>a.effect===key)?.value||0),0)
+}
+function activeStats(t){
+ let sources=[t,...wear.map(i=>TOOLS[i])],v=k=>total(sources,k)
+ return {...t,attack:+(t.attack*(1+v('攻击加成')/100)).toFixed(2),power:+(t.power*(1+v('挖掘加成')/100)).toFixed(2),hz:+(t.hz*(1+v('使用速度')/100)).toFixed(2),crit:Math.min(100,5+v('暴击率')),mult:(150+v('暴击伤害'))/100,leech:Math.min(100,v('攻击吸血'))/100,pierce:Math.min(100,v('忽略护甲'))/100}
+}
+function randomDrop(){
+ let stage=LEVELS[level].stage
+ let all=catalog.filter(t=>t.weight>0&&quality[t.rank][2])
+ let pool=all.filter(t=>t.rank<=stage&&t.type!=='药品'&&t.type!=='宠物')
+ if(!pool.length)pool=all
+ let category=Math.random()
+ let special=all.filter(t=>t.rank<=stage&&t.type===(category<.025?'药品':'宠物'))
+ if(category<.055&&special.length)pool=special
+ let q=weightedPick(quality.filter((q,i)=>q[2]&&pool.some(t=>t.rank===i)),x=>x[2]*Math.pow(1+stage*.55,quality.indexOf(x)))
+ return instance(weightedPick(pool.filter(t=>t.rank===quality.indexOf(q)),t=>t.weight))
+}
+
+let smithRules,stoneList,smithPage=0,smithId=null,chosenHole=0
+const gearTypes=['工具','武器','护甲','帽子','背包']
+function forgeConfig(c,list){
+ const rules={},ids=new Set(list.map(t=>String(t.key)))
+ for(let [type,effect,...raw] of c.铁匠表.slice(1)){
+ if(type==='帽子'&&effect==='护甲'){effect='生命上限';raw[0]=Number(raw[0])*5}
+ let [gain,cap,cost,step,holes,base,extra]=raw.map(Number)
+ if(!gearTypes.includes(type)||rules[type]||!DEFAULTS.铁匠表.some(r=>r[0]===type&&r[1]===effect)||[gain,cap,cost,step,holes,base,extra].some(x=>!Number.isSafeInteger(x)||x<0)||!gain||cap>99||holes>5)throw Error('铁匠表：检查 '+type+' 的参数，孔位上限为 5')
+ rules[type]={effect,gain,cap,cost,step,holes,base,extra}
+ }
+ if(gearTypes.some(k=>!rules[k]))throw Error('铁匠表缺少装备类型')
+ let gems=c.宝石表.slice(1).map(([id,name,effect,value,price,color,types],i)=>{
+ let allowed=String(types).split(/[|｜]/).map(k=>k.trim())
+ if(!id||ids.has(String(id))||!name||/[<>&]/.test(name)||!Number.isSafeInteger(+value)||value<=0||!Number.isSafeInteger(+price)||price<1||!/^[0-9a-fA-F]{6}$/.test(color)||!DEFAULTS.宝石表.slice(1).some(r=>r[2]===effect)||allowed.some(k=>!gearTypes.includes(k)||(['生命上限','护甲'].includes(effect)&&['武器','工具'].includes(k))))throw Error('宝石表第 '+(i+2)+' 行：检查编号、效果、颜色与装备类型')
+ ids.add(String(id))
+ return {key:String(id),name,effect,value:+value,price:+price,color:'#'+color,allowed,type:'宝石',grade:'晶',grid:['1'],offset:0,cells:[0],affixes:[],attack:0,power:0,hz:0,bonus:0,slots:0}
+ })
+ if(gems.length<1||gems.length>6)throw Error('宝石表支持 1 至 6 种宝石')
+ return {rules,gems}
+}
+function upgradeValue(t,key){
+ if(!t)return 0
+ let rule=smithRules?.[t.type]
+ let base=rule?.effect===key?boostTotal(rule,t.plus||0):0
+ return base+(t.sockets||[]).reduce((sum,g)=>sum+(g?.effect===key?g.value:0),0)
+}
+function effectText(effect,value){return effect+' +'+value+(['生命上限','护甲'].includes(effect)?'':'%')}
+function gemText(g){return effectText(g.effect,g.value)}
+function gemArt(t){
+ return svg(pixel('....kkkkkkkk/...kwwwwttttk/..kwtttttttuuk/.kwtttwwttttuuk/kwwwwwwwwwwuuukk/kwtttttttttttuuk/.kwtttttttttuuk/..kwtttttttuuk/...kwtttttuuk/....kwtttuuk/.....kwtuuk/......kuuk/.......kk',0,1).replaceAll('4eeded',t.color.slice(1)).replaceAll('3086bc','674765'),16)
+}
+function build(c){
+ if(c.稀有度表[0].length===9)c.稀有度表=c.稀有度表.map((r,i)=>[...r,DEFAULTS.稀有度表[i][9]])
+ c.关卡表=migrateStages(c.关卡表)
+ let levels=layers(c.关卡表,parseTerrain(c.地块表))
+ if(levels.some(l=>l.market>=c.商人表.length))throw Error('关卡表引用了不存在的商人配置编号')
+ if(c.挖掘工具表[0].length===9)c.挖掘工具表=c.挖掘工具表.map((r,i)=>[...r,i?(DEFAULTS.挖掘工具表.find(t=>+t[0]===+r[0])?.[9]||'单格'):'挖掘范围'])
+ let q=c.稀有度表.slice(1).map(([name,...vals],i)=>{
+ let a=Array.from({length:8},(_,k)=>Number(vals[k]))
+ if(name!=='白绿蓝紫橙红'[i]||a.some((x,j)=>!Number.isFinite(x)||x<0||([2,3,4,6].includes(j)&&!x)))throw Error('稀有度表数值或品质顺序错误')
+ let count=+vals[8];if(count!==[0,0,1,2,3,4][i])throw Error('词条数应为 0、0、1、2、3、4');return [name,...a,count]
+ })
+ if(q.length!==6||!q.some(x=>x[1])||!q.some(x=>x[2]))throw Error('请保留六档品质和有效权重')
+ let list=parseTable(c.csv).filter(t=>!['工具','背包'].includes(t.type)).map(t=>({...t,weight:10,slots:0,attack:0}))
+ for(let type of ['工具','武器','背包']){
+ let rows=c[type==='工具'?'挖掘工具表':type+'表']
+ for(let r of rows.slice(1)){
+ let [id,name,shape,power,attack,hz,weight,at,pic]=r,slots=0
+ if(type==='背包'){slots=+power;weight=attack;at=hz;power=attack=hz=0;pic='背包'}
+ if(!id||!name||!shape||!Number.isInteger(+at)||at< -1||at>9999||!Number.isFinite(+weight)||weight<0||!Number.isInteger(slots)||slots<0||slots>16||type==='背包'&&!slots||type!=='背包'&&(!Number.isFinite(+attack)||attack<=0||!['铁铲','重锤','矿镐','枪械','剑'].includes(pic)))throw Error(type+'表请检查 '+id+' 的数值')
+ let line=[id,name,type==='武器'?'工具':type,shape,type==='武器'?'铁铲':pic,power,hz,0,Math.max(0,at)].join(',')
+ let t=parseTable(DEFAULT_CSV.split('\n')[0]+'\n'+line)[0]
+ let area=type==='背包'?'单格':r[9]||'单格'
+ if(!['单格','竖2','方4'].includes(area))throw Error(name+' 的挖掘范围请填单格、竖2或方4')
+ list.push({...t,type,area,attack:+attack,weight:+weight,at:+at,slots,pic:type==='武器'?7:t.pic})
+ }
+ }
+ if(new Set(list.map(x=>String(x.key))).size!==list.length||!list.some(x=>x.weight))throw Error('编号需唯一，并保留可掉落物品')
+
+ let meds=c.药品表.slice(1).map(([key,name,instant,rate,duration,price,rarity,weight],i)=>{
+ let rank='白绿蓝紫橙红'.indexOf(rarity)
+ if(!key||!name||/[<>&]/.test(name)||rank<0||String(rarity).length!==1||[instant,rate,duration,price,weight].some(v=>!Number.isFinite(+v)||+v<0)||!Number.isInteger(+duration)||!Number.isInteger(+price)||!+price||(+rate>0)!==(+duration>0)||!(+instant||+rate))throw Error('药品表第 '+(i+2)+' 行无效')
+ return {key:String(key),name,type:'药品',pic:8,instant:+instant,rate:+rate,duration:+duration,price:+price,rank,weight:+weight,grid:['1'],offset:0,cells:[0],at:-1,power:0,attack:0,hz:0,slots:0}
+ })
+ if(!meds.length||new Set([...list,...meds].map(t=>String(t.key))).size!==list.length+meds.length)throw Error('药品表为空或物品编号重复')
+ list.push(...meds,...loadPets(c.宠物表))
+ if(new Set(list.map(x=>String(x.key))).size!==list.length)throw Error("宠物编号重复")
+ let m=parseMobs(c.怪物配置表)
+ let fc=forgeConfig(c,list),pools=assignGrades(c,list,q);markets=marketConfig(c,list);smithRules=fc.rules;stoneList=fc.gems;affixPools=pools;LEVELS=levels;quality=q;monsters=m;catalog=list;config=c
+}
+function instance(t){
+ let q=quality[t.rank],affixes=rollAffixes(t,q[9])
+ if(t.type==='药品'){
+ let v=k=>total([{affixes}],k),scale=1+v('治疗加成')/100
+ let rate=t.rate+v('持续回复'),duration=t.duration+v('延长药效')
+ if(rate&&!duration)duration=3
+ if(duration&&!rate)rate=1
+ t={...t,instant:Math.round((t.instant+v('立即回复'))*scale),rate:Math.round(rate*scale*100)/100,duration,extra:v('额外治疗')}
+ }
+ let rank=quality.indexOf(q),bonus=t.type==='帽子'?q[8]*5:['背包','护甲'].includes(t.type)?q[8]:0
+ return {...t,affixes,price:Math.round(t.price*(['药品','宠物'].includes(t.type)?1:q[7])),grade:q[0],color:hues[rank],power:+(t.power*q[7]).toFixed(2),attack:+(t.attack*q[7]).toFixed(2),bonus}
+}
+const bareHands={name:'空手',type:'空手',power:1,attack:1,area:'单格',hz:3,affixes:[]}
+function receive(t){
+ let id=TOOLS.push(t)-1
+ if(!opened.slice(gifts.safe.owned?4:0).some(i=>place(bag,id,i))&&!opened.some(i=>place(bag,id,i))){TOOLS.pop();return false}
+ return true
+}
+function resetPack(){TOOLS=[];hands=[null,null];wear=Array(5).fill(null);bag=Array(25).fill(null);opened=[6,7,8,11,12,13,16,17,18];selected=null;if(gifts.safe.owned)protectSlots()}
+function accepts(s,id){return id==null||s.type>=2||(s.type===0?TOOLS[id].type===['工具','武器'][s.i]:TOOLS[id].type===equipment[s.i])}
+function plan(a,b){
+ if(a.id==null||!b||a===b||b.type===3||!accepts(b,a.id))return
+ let H=hands.slice(),W=wear.slice(),B=bag.slice(),M=opened.slice(),lists=[H,W,B],S=selected
+ let old=b.id
+ if(a.type===2)B.forEach((id,i)=>{if(id===a.id)B[i]=null})
+
+ else if(a.type!==3)lists[a.type][a.i]=null
+ if(b.type===2){
+ let dst=b.i-a.delta
+ if(!place(B,a.id,dst,M))return
+ }else{
+ lists[b.type][b.i]=a.id
+ if(old!=null){
+ if(!accepts(a,old))return
+ if(a.type===2){
+ if(!place(B,old,a.i-a.delta)&&!B.some((_,i)=>place(B,old,i)))return
+ }
+ else if(a.type!==3)lists[a.type][a.i]=old
+ }
+ if(b.type===0)S=a.id
+ }
+ if(capacity(W)!==capacity(wear)&&!resizeSlots(M,B,capacity(W)))return
+ if(S==null||!H.includes(S))S=H.find(id=>id!=null)??null
+ return {H,W,B,S,M}
+}
+function swap(a,b){
+ let p=plan(a,b)
+ if(!p)return false
+ hands=p.H;wear=p.W;bag=p.B;opened=p.M;selected=p.S
+ if(a.type===3){
+ let t=tiles[a.i]
+ if(b.type<2&&b.id!=null){t.drop=TOOLS[b.id];t.state='item'}
+ else{delete t.drop;t.state='done'}
+ loot++;paint(t,a.i);status();tone(1060)
+ }
+ return true
+}
+
+function blaster(t){
+ let k=Math.abs(Number(t.key)||501)%10,c=['92dcff','fd855c','7cdfea','e69cff','ffa33e','72e699','ffdc58','ff729a','b5b1fc','5de0c1'][k]
+ let body=['..kkkkkkkkkkkkk/..kwwwwsssddssk/..kttttttttttsk/..kssdkkkddddd k/...kbokk.k/..kbokkkk/..kbok/.kbbk/.kkkk',
+ '.....kkkkkk/.....kttttk/..kkkksssskkkkkkkkkkkk/..kwwwddddwwwwssdktttk/kkkttttttsssttttdkkkkk/kssddkdddddkkkkkk/kddkkkookkssdk/kkk.kook.kdddk/....kkk..kdddk/..........kkk',
+ '......kkk/.....ktttk/...kkkwwwkkkkkkkkkkk/...ksssttttttdsssttk/..kwtttssddssddkkkkk/.ksttdkkttttskk/.kssdk.ksssssk/..kkk..kdddddk/........kkkkk',
+ '........kkkkkk/........kttssk/kkkkkkkkkkkkkkkkkkkkkkk/kwwwssssdttttttttsssstk/ksstttttssssssssdkkkkkk/kddkkkddkkssskkkk/kkk..kddkkddsk/....kddk..kdsk/....kkk....kkk'][k<3&&k>0?0:1+k%3].replaceAll(' ','')
+ let w=Math.max(...body.split('/').map(r=>r.length))
+ return svg(pixel(body,Math.floor((26-w)/2),8).replaceAll('4eeded',c),26)
+}
+const storage=Array(40).fill(null)
+function freeStorage(id,index){
+ let cells=footprint(id,index,storage.length)
+ return cells&&cells.every(i=>!storage[i])?cells:null
+}
+function deposit(id,index=null){
+ if(camp?.npc!=='keeper'||id==null||![...hands,...wear,...bag].includes(id))return '物品不存在'
+ let t=TOOLS[id],cells
+ if(index==null){
+ for(let i=0;i<storage.length&&!cells;i++)cells=freeStorage(id,i)
+ }else cells=freeStorage(id,index)
+ if(!cells)return '仓库没有合适的空间，请换个位置'
+ let reason=discardReason(id)
+ if(reason)return reason
+ if(!discardItem({id,floor:-1}))return '无法存入'
+ for(let i of cells)storage[i]=t
+ renderStorage('已存入 '+t.name+' · 仓库物品死亡保留')
+ return ''
+}
+function withdraw(t){
+ if(camp?.npc!=='keeper'||!storage.includes(t))return '物品不存在'
+ if(!receive(t))return '物品栏空间不足，请先整理'
+ storage.forEach((item,i)=>{if(item===t)storage[i]=null})
+ drawPack();renderStorage('已取出 '+t.name)
+ return ''
+}
+function renderStorage(message){
+ let grid=$('#storageGrid'),offset=grid.scrollTop
+ $('#stored').textContent=storage.filter(Boolean).length+' / 40 格'
+ $('#storeTip').textContent=message||'上下滑动 · 拖入或长按存取 · 死亡保留'
+ grid.innerHTML=''
+ storage.forEach((t,i)=>{
+ let e=document.createElement('button')
+ e.className='storeCell';e.dataset.pos=i
+ e.setAttribute('aria-label',t?t.name:'仓库空格 '+(i+1))
+ if(t){
+ e.style.boxShadow='inset 0 0 0 2px '+t.color
+ e.style.background=['#476478','#7e4935','#66518c','#367363','#865873'][storage.indexOf(t)%5]
+ e.style.color='#fff4cd'
+ if(storage.indexOf(t)===i)e.innerHTML=picture(t)+t.name+badge(t)
+ bindPreview(e,t)
+ }else e.textContent='·'
+ grid.append(e)
+ })
+ grid.scrollTop=offset||0
+}
+let viewing=null
+function inspect(id,floor=-1,preview=null){
+ let t=preview||(floor<0?TOOLS[id]:tiles[floor].drop)
+ viewing={id,floor,t}
+ $('#itemName').textContent=t.name
+ for(let s of ['#portrait','#layout','#itemName'])$(s).style.color=t.color
+ $('#portrait').innerHTML=picture(t)
+ $('#layout').style.gridTemplateColumns='repeat('+t.grid[0].length+',14px)'
+ $('#layout').innerHTML=[...t.grid.join('')].map(v=>'<i class="'+(v==='0'?'gap':'')+'"></i>').join('')
+ let stats=[['类型',t.type==='武器'?'枪械':t.type],['品质',t.grade],['占用',t.cells.length+' 格'],['编号',t.key]]
+ if(t.hz)stats.push(['作用范围',t.area==='竖2'?'向上 2 格':t.area==='方4'?'左上 2×2':'单格'])
+ if(t.hz){let v=activeStats(t);stats.push(['攻击',v.attack],['挖掘',v.power],['每秒次数',v.hz],['暴击率',v.crit+'%'],['暴击伤害',Math.round(v.mult*100)+'%'])}
+ if(t.type==='宝石')stats.push(['效果',gemText(t)]);if(t.skill)stats.push(['特长',t.skill]);if(t.slots)stats.push(['扩容','+'+t.slots+' 格'])
+ if(['护甲','帽子','背包'].includes(t.type))stats.push([mainStat(t),'+'+total([t],mainStat(t))])
+ if(t.type==='药品')stats.push(['立即回血',t.instant],['每秒回血',t.rate],['持续',t.duration+' 秒'],['价格',t.price+' 钻'])
+ if(t.type!=='药品')stats.push(['原价',t.price+' 钻'])
+ $('#traits').innerHTML=stats.map(([label,value])=>'<div>'+label+'<b>'+String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b></div>').join('')
+ $('#useItem').hidden=!!preview||floor<0&&t.type!=='药品'
+ $('#useItem').textContent=floor<0?'使用':'拾取'
+ $('#affixes').innerHTML=t.affixes.length?t.affixes.map(a=>'<div><b>'+a.name+'</b> '+a.effect+' +'+a.value+a.unit+'</div>').join(''):'无附加词条'
+ $('#affixes').style.color=t.color
+ let rule=smithRules[t.type],slots=t.sockets||[]
+ $('#socketList').textContent=rule?('强化 +'+(t.plus||0)+' · 孔位 '+slots.length+'/'+rule.holes+(t.plus?' · '+effectText(rule.effect,boostTotal(rule,t.plus)):'')+' '+slots.map(g=>g?g.name+' '+gemText(g):'◇空孔').join(' / ')):t.type==='宝石'?'适用：'+t.allowed.join('、'):''
+ if(t.type==='宝石')$('#affixes').innerHTML='在补给站找铁匠镶嵌'
+ $('#discard').hidden=!!preview
+ $('#explain').textContent=t.sockets?.some(Boolean)&&!preview?'丢弃将同时失去已镶嵌的宝石':t.skill?petText(t)+' · 装备后自动生效':preview?'商品预览 · 手持属性含当前穿戴加成':floor>=0?'地面掉落':hands.includes(id)?'手持栏':wear.includes(id)?'已穿戴':'物品栏'
+ if(!preview&&floor<0&&gifts.safe.owned)$('#explain').textContent+=insured(id)?' · 已保险，死亡保留':' · 未保险，死亡丢失'
+ const stored=!!preview&&storage.includes(t)
+ $('#transfer').hidden=camp?.npc!=='keeper'||(!stored&&(preview||floor>=0))
+ $('#transfer').textContent=stored?'取出':'存入'
+ if(stored)$('#explain').textContent='营地仓库 · 死亡保留'
+ $('#inspect').showModal()
+}
+function discardReason(id){
+ let limit=capacity(wear.map(x=>x===id?null:x));if(!fitsCapacity(bag,opened,limit))return '请先将物品占用减少至 '+limit+' 格以内'
+ return ''
+}
+function discardItem({id,floor}){
+ if(floor>=0){tiles[floor].state='done';paint(tiles[floor],floor);status();return true}
+ if(discardReason(id))return false
+ if(TOOLS[id].slots)resizeSlots(opened,bag,capacity(wear.map(x=>x===id?null:x)))
+ for(let list of [hands,wear,bag])list.forEach((x,i)=>{if(x===id)list[i]=null})
+ if(selected===id)selected=hands.find(x=>x!=null)??null
+ drawPack();return true
+}
+$('#transfer').onclick=()=>{
+ let {id,t}=viewing
+ let error=id==null?withdraw(t):deposit(id)
+ if(error)$('#explain').textContent=error
+ else $('#inspect').close()
+}
+$('#backItem').onclick=()=>$('#inspect').close()
+$('#useItem').onclick=()=>{
+ let {id,floor}=viewing
+ if(floor>=0){$('#inspect').close();hit(floor,false);return}
+ let now=performance.now();tick(now)
+ if(consume(id,now))$('#inspect').close()
+ else $('#explain').textContent='生命值已满，药品未消耗'
+}
+$('#discard').onclick=()=>{
+ let msg=viewing.floor<0?discardReason(viewing.id):''
+ if(msg){$('#explain').textContent=msg;return}
+ if(player.hp&&discardItem(viewing))$('#inspect').close()
+}
+const detailDelay=480
+function showHoldRing(press,ev){
+ const ring=press.ring=document.createElement('div')
+ ring.id='holdRing'
+ ring.setAttribute('aria-hidden','true')
+ ring.style.setProperty('--duration',detailDelay+'ms')
+ const y=press.y+(ev.pointerType==='touch'?(press.y<76?48:-48):0)
+ ring.style.left=Math.max(25,Math.min(innerWidth-25,press.x))+'px'
+ ring.style.top=Math.max(25,Math.min(innerHeight-25,y))+'px'
+ ring.innerHTML='<svg viewBox="0 0 46 46" fill="none"><circle cx="23" cy="23" r="18" stroke="#fff0c74a" stroke-width="4"/><circle class="arc" cx="23" cy="23" r="18" pathLength="100" stroke="#ffcf55" stroke-width="4" stroke-linecap="round"/></svg>'
+ // Keep the indicator above modal shops, outside the scaled game layout.
+ if(ring.showPopover)ring.setAttribute('popover','manual')
+ document.body.append(ring)
+ ring.showPopover?.()
+}
+function hideHoldRing(press){
+ press.ring?.remove()
+ press.ring=null
+}
+let previewPress=null
+function cancelPreview(ev){
+ if(!previewPress||ev?.pointerId!=null&&ev.pointerId!==previewPress.p)return
+ hideHoldRing(previewPress)
+ clearTimeout(previewPress.timer)
+ previewPress=null
+}
+function bindPreview(e,t){
+ if(!e||!t)return
+ e.oncontextmenu=ev=>ev.preventDefault()
+ e.onpointerdown=ev=>{
+ if(drag||!ev.isPrimary||ev.button!==0)return
+ cancelPreview()
+ e.suppressClick=false
+ const press=previewPress={p:ev.pointerId,x:ev.clientX,y:ev.clientY}
+ showHoldRing(press,ev)
+ press.timer=setTimeout(()=>{
+ hideHoldRing(press)
+ if(previewPress!==press)return
+ previewPress=null
+ if(!e.isConnected||!e.getClientRects().length||document.hidden||drag)return
+ e.suppressClick=true
+ inspect(null,-1,t)
+ },detailDelay)
+ }
+}
+addEventListener('pointermove',ev=>{
+ const p=previewPress
+ if(p&&Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>=6)cancelPreview(ev)
+})
+for(let event of ['pointerup','pointercancel','lostpointercapture','blur'])addEventListener(event,cancelPreview)
+document.addEventListener('visibilitychange',()=>{
+ cancelPreview()
+ if(document.hidden&&drag)finishDrag({type:'blur'})
+})
+function beginDrag(ev,floor=-1){
+ if(drag||ev.button!==0||!ev.isPrimary)return
+ stop()
+ let e=ev.currentTarget
+ $('#info').textContent=e.title
+ e.setPointerCapture(ev.pointerId)
+ let d=drag={e,p:ev.pointerId,x:ev.clientX,y:ev.clientY,floor}
+ if(floor<0&&e.gameSlot.type===2&&e.gameSlot.id==null){d.cell=true;return}
+ if(floor>=0)e.gameSlot={type:3,i:floor,delta:0,id:TOOLS.push(tiles[floor].drop)-1}
+ showHoldRing(d,ev)
+ d.hold=setTimeout(()=>{
+ hideHoldRing(d)
+ if(drag!==d||d.ghost)return
+ drag=null
+ if(floor>=0){
+ TOOLS.pop();delete e.gameSlot
+ if(tiles[floor]?.state==='item')inspect(null,floor)
+ }else inspect(e.gameSlot.id)
+ },detailDelay)
+}
+function destination(ev){return document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.slot')}
+function moveDrag(ev){
+ let d=drag
+ if(!d||d.p!==ev.pointerId)return
+ if(!d.ghost){
+ if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<6)return
+ hideHoldRing(d)
+ clearTimeout(d.hold)
+ d.ghost=(d.e.gameSlot.delta?$('#bag').children[d.e.gameSlot.i-d.e.gameSlot.delta]:d.e).cloneNode(true);d.ghost.className='slot ghost';d.ghost.tabIndex=-1
+ if(d.floor>=0){
+ let t=tiles[d.floor].drop
+ d.ghost.innerHTML=picture(t)+t.name+badge(t)
+ d.ghost.style.borderColor=t.color
+ d.e.classList.add('source')
+ }
+ document.body.append(d.ghost)
+ if(d.cell){
+ d.e.classList.add('source')
+ document.querySelectorAll('#bag .closed').forEach(el=>el.classList.add('target'))
+ $('#info').textContent='拖到虚线格，移动一个可用空格'
+ }else{
+ document.querySelectorAll('main .slot').forEach(el=>{if(el.gameSlot.id===d.e.gameSlot.id)el.classList.add('source')})
+ document.querySelectorAll('main .slot').forEach(el=>{if(el.gameSlot.type<2&&plan(d.e.gameSlot,el.gameSlot))el.classList.add('target')})
+ $('#info').textContent=d.floor>=0?'拖至装备槽替换，旧装备留在原地':d.e.gameSlot.type===1&&d.e.gameSlot.i===0?'卸下后需有足够的物品栏空间':'绿色可放置 · 红色不可放置'
+ }
+ }
+ d.ghost.style.left=ev.clientX+'px';d.ghost.style.top=ev.clientY+'px'
+ document.querySelectorAll('.over,.bad').forEach(el=>el.classList.remove('over','bad'))
+ if(camp?.npc==='keeper'&&!d.cell){
+ let cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.storeCell')
+ if(cell){
+ let a=d.e.gameSlot,cells=freeStorage(a.id,+cell.dataset.pos-a.delta)
+ if(cells)cells.forEach(i=>$('#storageGrid').children[i].classList.add('over'))
+ else cell.classList.add('bad')
+ return
+ }
+ }
+ d.over=destination(ev)
+ 
+ if(!d.over)return
+ if(d.cell){d.over.classList.add(cellTarget(d.over)?'over':'bad');return}
+ let a=d.e.gameSlot,b=d.over.gameSlot,ok=plan(a,b)
+ if(b.type===2){
+ let cells=footprint(a.id,b.i-a.delta,bag.length)||[b.i]
+ cells.forEach(i=>$('#bag').children[i].classList.add(ok?'over':'bad'))
+ }else if(ok)d.over.classList.add('over')
+}
+function cellTarget(e){return e?.gameSlot?.type===2&&!opened.includes(e.gameSlot.i)}
+function finishDrag(ev){
+ let d=drag
+ if(!d||ev.pointerId!=null&&ev.pointerId!==d.p)return
+ hideHoldRing(d)
+ clearTimeout(d.hold);drag=null
+ if(d.cell){
+ let target=ev.type==='pointerup'&&d.ghost?destination(ev):null
+ let i=d.e.gameSlot.i,k=opened.indexOf(i)
+ if(k>=0&&bag[i]==null&&cellTarget(target))opened[k]=target.gameSlot.i
+ d.ghost?.remove();drawPack();return
+ }
+ if(d.floor>=0){
+ let target=ev.type==='pointerup'&&d.ghost?destination(ev):null
+ let ok=target&&swap(d.e.gameSlot,target.gameSlot)
+ if(!ok)TOOLS.pop()
+ delete d.e.gameSlot
+ d.e.classList.remove('source')
+ d.ghost?.remove();drawPack()
+ if(ev.type==='pointerup'&&!d.ghost)hit(d.floor,false)
+ else if(target&&!ok)$('#info').textContent='类型不匹配或空间不足，物品保留在原地'
+ else if(ok&&tiles[d.floor].state==='item')$('#hint').textContent='已换装，原装备留在掉落位置'
+ return
+ }
+ if(ev.type==='pointerup'){
+ if(d.ghost&&camp?.npc==='keeper'){
+ let cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.storeCell')
+ if(cell){
+ d.ghost.remove()
+ let a=d.e.gameSlot,error=deposit(a.id,+cell.dataset.pos-a.delta)
+ if(error){drawPack();$('#storeTip').textContent=error}
+ return
+ }
+ }
+ let target=destination(ev)
+ if(d.ghost){if(target&&!swap(d.e.gameSlot,target.gameSlot))d.fail=true}
+ else if(target===d.e){
+ let {type,id}=d.e.gameSlot
+ if(type===0)selected=id
+ else if(TOOLS[id].type==='药品')showDrug(id)
+ }
+ }
+ d.ghost?.remove();drawPack();if(!d.ghost&&d.e.gameSlot.type!==0)$('#info').textContent=d.e.title;if(d.fail)$('#info').textContent='无法放置，请检查物品类型和可用空间'
+}
+addEventListener('pointermove',moveDrag)
+for(let event of ['pointerup','pointercancel','lostpointercapture','blur'])addEventListener(event,finishDrag)
+
+function picture(t){if(t.type==="宝石")return gemArt(t);if(t.type==="宠物")return petImage(t.face);if(t.pic===8)return svg(pixel('.....kkkkkk/.....kooyyk/.....kkkkkk/.....kwssk/.....kwssk/....kwwsssk/...kwwsssssk/..kwwsssssssk/..kwrrrrrrrrk/..kwrrrwwrrrk/..krrrwwwwrrk/..krrrrwwrrrk/...krrrrrrrk/....kkkkkkk'),16);return t.pic===7?blaster(t):t.pic===6?icon(3):t.pic<3?icon(t.pic):gearIcons[t.pic-3]}
+function badge(t){
+ return '<span class="grade" aria-hidden="true" style="background:'+t.color+'">'+t.grade+'</span>'
+}
+function drawPack(){
+ syncPet(performance.now())
+ if(player)showStats()
+ const name=id=>TOOLS[id].name
+ const art=id=>picture(TOOLS[id])
+
+ function row(selector,list,type,indices=list.map((_,i)=>i),append=false){
+ let parent=$(selector);if(!append)parent.innerHTML=''
+ indices.forEach(i=>{
+ let id=list[i]
+ let e=document.createElement('button'),empty=id==null
+ e.className='slot'+(empty?' empty':'')
+ if(type===0&&!empty&&id===selected)e.classList.add('on')
+ e.innerHTML=empty?(type===1?(i>=3?petImage('狐'):gearIcons[i])+equipment[i]:type===0?(i===0?icon(1):blaster({key:502}))+['工具','武器'][i]:'＋'):art(id)+name(id)+badge(TOOLS[id])
+ e.setAttribute('aria-label',empty?(type===1?equipment[i]+'空位':type===0?['工具','武器'][i]+'空位':'空格'):name(id))
+
+ 
+ let delta=0
+ if(!empty){
+ let t=TOOLS[id]
+ e.style.color='#fff2cd';e.style.boxShadow='inset 0 0 0 2px '+t.color
+ e.setAttribute('aria-label',t.name+'，'+t.grade+'色品质');e.title=t.name+' · '+t.grade+'色品质 · '+t.cells.length+' 格'+(t.hz?' · 挖 '+t.power+' 攻 '+t.attack+' 每秒 '+t.hz+' 次':' · '+mainStat(t)+' +'+total([t],mainStat(t)))+(t.slots?' · 扩容 '+t.slots+' 格':'')
+ if(t.type==='宝石')e.title=t.name+' · '+gemText(t)
+ if(type===2){
+ delta=i-bag.indexOf(id)
+ e.classList.add('piece')
+ e.style.setProperty('--base',['#476478','#7e4935','#66518c','#367363','#865873'][id%5])
+ if(i%5<4&&bag[i+1]===id)e.classList.add('right')
+ if(bag[i+5]===id)e.classList.add('down')
+ if(delta)e.innerHTML=''
+ }else e.innerHTML+='<span class="shape" style="grid-template-columns:repeat('+t.grid[0].length+',1fr)">'+[...t.grid.join('')].map(c=>'<i class="'+(c==='0'?'hole':'')+'"></i>').join('')+'</span>'
+ }
+ e.gameSlot={id,i,type,delta}
+ if(type===2&&gifts.safe.owned&&opened.slice(0,4).includes(i))e.classList.add('safe')
+ if(type===2&&empty){
+ let active=opened.includes(i)
+ e.classList.add(active?'vacant':'closed')
+ e.innerHTML=active?'＋':'·'
+ e.title=active?'按住拖动空格':'可将空格移到这里'
+ e.setAttribute('aria-label',e.title)
+ if(active)e.onpointerdown=beginDrag
+ }else if(!empty)e.onpointerdown=beginDrag
+ e.oncontextmenu=ev=>ev.preventDefault()
+ if(type===0&&!empty)e.onclick=ev=>{if(ev.detail===0){selected=id;drawPack()}}
+ parent.append(e)
+ })
+ }
+ row('.tools',hands,0);row('.tools',wear,1,[0],true);row('.gear',wear,1,[1,2,3,4]);row('#bag',bag,2)
+ pets.forEach(p=>p.mark())
+ if(camp)renderStation()
+ $('.bagTip').textContent=gifts.safe.owned?'金格为保险箱 · 完全放入才可保留':'拖动 ＋ 到虚线格，调整布局'
+ $('#capacity').textContent=bag.filter(x=>x!=null).length+' / '+opened.length
+ let t=activeStats(TOOLS[selected]??bareHands)
+ if(tiles.length&&!camp&&player.hp)status()
+ $('#info').textContent=t.name+' · 挖 '+t.power+' · 攻 '+t.attack+' · '+t.hz+'次/秒 · 暴击 '+t.crit+'%'
+}
+
+
+const defaults={...DEFAULTS,csv:DEFAULT_CSV}
+try{let saved=localStorage.getItem('earthTables2');if(saved){let c=JSON.parse(saved);if(c.武器表?.[1]?.[8]==='剑'){c.武器表=c.武器表.map((r,i)=>i&&DEFAULTS.武器表[i]?[r[0],DEFAULTS.武器表[i][1],...r.slice(2,8),'枪械']:r);saved=JSON.stringify(c)}}build(saved?{...defaults,...JSON.parse(saved)}:{...defaults,csv:localStorage.getItem('earthCSV')||DEFAULT_CSV});if(saved)$('#notice').textContent='已读取本机配置'}catch{build(defaults)}
+resetPack();drawPack()
+async function importSheets(files){
+ try{
+ let c=files?{...config}:{...defaults},names=[]
+ for(let f of files||[]){
+ if(f.name.toLowerCase().endsWith('.csv')){c.csv=await f.text();names.push('物品表');continue}
+ let rows=(await readMobs(f)).filter(r=>r.some(x=>String(x).trim()))
+ let k=rows[0]?.[0]==='章节编号'&&[15,16,18].includes(rows[0].length)?'关卡表':rows[0]?.[1]==='关卡名'&&rows[0].length===13?'关卡表':rows[0]?.[1]==='武器名称'&&rows[0].length===9?'武器表':rows[0]?.[0]==='品质'&&rows[0].length===9?'稀有度表':rows[0]?.[1]==='名称'&&rows[0]?.[8]==='图标'&&rows[0].length===9?'挖掘工具表':Object.keys(DEFAULTS).find(k=>DEFAULTS[k][0].join('|')===rows[0]?.join('|'))
+ if(!k)throw Error(f.name+' 表头不匹配')
+ c[k]=rows;names.push(k)
+ }
+ if(!confirm((names.join('、')||'默认配置')+'，应用并重新开局？'))return
+ build(c);$('#settings').close();restartGame()
+ try{localStorage.setItem('earthTables2',JSON.stringify(c));$('#notice').textContent='已保存 '+(names.join('、')||'默认配置')}catch{$('#notice').textContent='本次有效'}
+ }catch(e){$('#notice').textContent='导入失败：'+e.message}
+}
+$('#load').onchange=e=>{let files=[...e.target.files];if(files.length)importSheets(files);e.target.value=''}
+$('#resetTable').onclick=()=>importSheets()
+
+function describe(t){return (t.instant?'立即回复 '+t.instant+' 生命':'')+(t.instant&&t.rate?'，':'')+(t.rate?'每秒回复 '+t.rate+'，持续 '+t.duration+' 秒':'')+(t.extra?'，额外回复 '+t.extra+'%':'')}
+function showDrug(id){
+ let t=TOOLS[id];drugId=id
+ $('#drugName').textContent=t.name;$('#effect').textContent=describe(t)
+ $('#medicine').showModal()
+}
+$('#cancelDrug').onclick=()=>$('#medicine').close()
+function consume(id,now){
+ let t=TOOLS[id]
+ if(!player.hp||!bag.includes(id)||t?.type!=='药品')return false
+ if(!t.rate&&player.hp>=player.max)return false
+ player.hp=Math.min(player.max,player.hp+t.instant+player.max*(t.extra||0)/100)
+ if(t.rate)player.effects.push({next:now+1000,left:t.duration,rate:t.rate})
+ bag=bag.map(x=>x===id?null:x);drawPack();tone(980);return true
+}
+$('#drink').onclick=()=>{
+ let now=performance.now();tick(now)
+ if(consume(drugId,now))$('#medicine').close()
+ else $('#effect').textContent='当前生命值已满，未消耗药品'
+}
+function stock(){
+ return [['502','武器',40],['201','背包',30],['601','药品',0]].map(([key,type,price])=>{
+ let t=catalog.find(x=>String(x.key)===key&&x.type===type)||catalog.find(x=>x.type===type)
+ if(!t)return null;let item=instance(t);return {item,price:item.price}
+ }).filter(Boolean)
+}
+function purchase(product){
+ if(product.item.type==='药品'&&player.fieldMed)return '本关应急药已购完'
+ if(diamonds<product.price)return '钻石不足'
+ if(!receive({...product.item}))return '物品栏空间不足，未扣钻石'
+ if(product.item.type==='药品')player.fieldMed=true
+ diamonds-=product.price;drawPack();status();tone(1020)
+ return '已购买'+product.item.name
+}
+function showShop(pets=false){
+ stop();$('#goods').innerHTML='';$('#balance').textContent='钻石 '+diamonds
+ $('#feedback').textContent='应急药每关限购1份 · 战斗仍在继续'
+ $('#animals').classList.toggle('chosen',pets);$('#usual').classList.toggle('chosen',!pets)
+ if(pets)$('#feedback').textContent='购买后拖到左侧宠物槽 · 最多同时出战两只'
+ let goods=pets?catalog.filter(t=>t.skill).map(t=>({item:instance(t),price:t.price})):stock()
+ for(let p of goods){
+ let t=p.item,e=document.createElement('div');e.className='product'
+ let detail=t.skill?petText(t):t.pic===8?describe(t):t.slots?'扩容 '+t.slots+' 格':['帽子','护甲'].includes(t.type)?mainStat(t)+' +'+total([t],mainStat(t)):'攻击 '+t.attack+' · 挖掘 '+t.power
+ e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+'">'+picture(t)+badge(t)+'</div><div>'+t.name+'<small>'+detail+'</small></div><button class="buy">'+p.price+' 钻</button>'
+ bindPreview(e.querySelector('.shopIcon'),t)
+ e.querySelector('button').onclick=()=>{if(!player.hp)return;$('#feedback').textContent=purchase(p);$('#balance').textContent='钻石 '+diamonds}
+ $('#goods').append(e)
+ }
+ if(!$('#shop').open)$('#shop').showModal()
+}
+$('#usual').onclick=()=>showShop(false)
+$('#animals').onclick=()=>showShop(true)
+$('#shopBtn').onclick=()=>{if(!drag&&player.hp)showShop()}
+$('#leave').onclick=()=>$('#shop').close()
+function paint(t,i){
+ let e=board.children[i],soil=t.state==='soil',item=t.state==='item',mob=t.state==='mob'
+ e.style.boxShadow=mob||item?'inset 0 0 0 2px '+(mob?t.mob:t.drop).color:''
+ e.classList.toggle('enemy',mob);e.title=mob?t.mob.name+' · 护甲 '+t.mob.armor+' · 伤害 '+t.mob.damage+' · '+t.mob.hz+' 次/秒':item?t.drop.name:soil?t.blockName+' · 挖掘度 '+t.hp+'/'+t.max:'';e.disabled=false;e.classList.toggle('cleared',t.state==='done')
+ e.innerHTML=(soil?art(t,i):mob?monsterArt(t.mob)+'<em style="color:'+t.mob.color+'">'+(LEVELS[level].size>3?t.mob.name:t.mob.name+' 防'+t.mob.armor)+'</em>':item?'<div class="drop" style="color:'+t.drop.color+'">'+picture(t.drop)+badge(t.drop)+'</div>':'')+(t.state==='done'?'':'<small>'+(item?t.drop.name:mob?(LEVELS[level].size>3?Math.ceil(t.hp):'生命 '+Number(t.hp.toFixed(2))):Number(t.hp.toFixed(2)))+'</small>')+(soil||mob?'<b><i style="width:'+100*t.hp/t.max+'%;background:'+(mob?'#ff6969':'#ffdd69')+'"></i></b>':'')
+ e.setAttribute('aria-label',soil?t.blockName+' 剩余挖掘度 '+t.hp:item?'领取'+t.drop.name:mob?'攻击怪物 生命 '+t.hp:'空白格，可空挥')
+}
+function status(){
+ const count=s=>tiles.filter(t=>t.state===s).length,left=count('soil'),items=count('item'),mobs=count('mob')
+ let cfg=LEVELS[level]
+ $('#floor').textContent=cfg.key+' 关 · '+cfg.depth+'/'+cfg.count+' 层'
+ $('#region').textContent=cfg.name+' · '+cfg.difficulty+'　'+cfg.size+'×'+cfg.size
+ $('#progress').textContent='清理 '+(count('done')+items)+'/'+tiles.length
+ $('#loot').innerHTML=icon(3)+diamonds
+ next.disabled=!!(left+mobs)
+ $('#hint').textContent=items?'还有 '+items+' 件物品 · 点击拾取 · 长按查看 · 拖动装备':mobs||left?(canRepeat()?'按住滑动可连续挖掘或攻击':'单击挖掘或攻击 · 氪点金可解锁连点'):'本层已清空'
+ next.textContent=next.disabled?'↓  清空本层后继续':cfg.depth===cfg.count?'通关 · 前往补给站':'↓  进入下一层'
+}
+
+const fx=$('#fx'),hurt=$('#hurt'),motion=$('#motion')
+let reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+try{let v=localStorage.getItem('digMotion');if(v)reduced=v==='low'}catch{}
+let shakeUntil=0,priority=0,redUntil=0,shakes=[],red
+function motionText(){motion.textContent=reduced?'动效：轻柔（点击恢复）':'动效：标准（点击减弱）'}
+function clearFX(){
+ actionArt=null
+ for(let a of shakes)a.cancel()
+ shakes=[];red?.cancel();priority=shakeUntil=redUntil=0
+ if(fx.replaceChildren)fx.replaceChildren(hurt)
+}
+motion.onclick=()=>{reduced=!reduced;clearFX();motionText();try{localStorage.setItem('digMotion',reduced?'low':'full')}catch{}}
+motionText()
+function shake(strength){
+ if(reduced||!fx.animate)return
+ const now=performance.now()
+ if(now<shakeUntil&&priority>=strength)return
+ let amt=[0,2.5,6,13][strength]*Math.min(1,innerWidth/420),ms=[0,115,190,330][strength]
+ priority=strength;shakeUntil=now+ms
+ for(let a of shakes)a.cancel()
+ let frames=[[0,0],[-1,.42],[.84,-.78],[-.66,-.36],[.6,.61],[-.43,.25],[.28,-.42],[-.2,.16],[0,0]].map(([x,y])=>({transform:'translate3d('+x*amt+'px,'+y*amt+'px,0)'}))
+ shakes=[$('main'),$('canvas')].map(el=>el.animate(frames,{duration:ms,easing:'ease-out'}))
+}
+function particle(cls,x,y,w,h,color,frames,ms,html=''){
+ if(fx.childElementCount>=210)return
+ let p=document.createElement('i')
+ p.className=cls
+ p.style.cssText='left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;width:'+w+'px;height:'+h+'px;background:'+color
+ if(html)p.innerHTML=html
+ fx.append(p)
+ let a=p.animate(frames,{duration:ms,fill:'forwards'})
+ a.onfinish=()=>p.remove()
+}
+const debris={
+ 草:['leaf','#dcf96c','#91d835','#5db333','#a5dd46'],
+ 土:['dust','#ffc179','#da8747','#f3a460','#bb643a'],
+ 泥:['chip','#fa9c65','#c75b37','#993435','#e47349'],
+ 岩:['chip','#d9ced5','#8a8298','#625570','#b6acb9'],
+ 晶:['shard','#f7ddff','#d497ff','#9c6bdf','#79ecff'],
+ 血:['chip','#ff3246','#be0d24','#870b20','#fa5960']
+}
+function burst(e,kind,broken){
+ if(!fx.animate)return
+ let r=e.getBoundingClientRect(),size=r.width,x=r.left+size/2,y=r.top+r.height*.48
+ let blood=kind==='血',palette=debris[kind],count=reduced?3:blood?(broken?28:15):broken?14:8
+ let rand=Math.random
+ for(let j=0;j<count;j++){
+ let cls=palette[0],w=Math.max(3,Math.round(size*(.035+rand()*.051))),h=w
+ if(cls==='leaf'){w*=2;h+=2}
+ if(cls==='shard')h*=2
+ if(cls==='dust'){w*=2;h=w}
+ let dx=(rand()-.5)*size*(blood?1.95:1.55),dy=-size*(.22+rand()*.58),angle=rand()*330
+ let a=x+(rand()-.5)*size*.44,b=y+(rand()-.5)*size*.26
+ let frame=(u,v,rot,k,opacity)=>({transform:'translate('+u+'px,'+v+'px) rotate('+rot+'deg) scale('+k+')',opacity})
+ let dust=cls==='dust',fall=size*(.15+rand()*.55)
+ particle(cls,a,b,w,h,palette[1+j%4],[frame(0,0,angle,.5,.95),{...frame(dx*.48,dy,angle+70,1,dust?.65:1),offset:.42},frame(dx,dust?dy*1.3:fall,angle+230,dust?2.4:.4,0)],(reduced?170:340)+rand()*190)
+ }
+ if(blood&&broken){
+ const mash=svg(pixel('......rr....r/..r..rrwrr.rrr../....rrrrrrrrrr.r/.rrrrrorrwrrrrrr/rrrrrrrrrrrrrrr./.rrbrrrrbrrbr.../r..bbbbbbrbb..rr',0,5).replaceAll('a35229','790d24').replaceAll('fff4cd','ff8c91').replaceAll('ed9637','ad142b'),16)
+ particle('pool',r.left+size*.05,r.top+size*.16,size*.9,size*.9,'transparent',[
+ {transform:'scale(.56,1.3)',opacity:1},{transform:'scale(1.08,.75)',opacity:1,offset:.18},
+ {transform:'scale(1,.68)',opacity:1,offset:.61},{transform:'scale(.88,.48)',opacity:0}],reduced?320:850,mash)
+ }
+}
+function wounded(){
+ if(!fx.animate)return
+ shake(3)
+ let now=performance.now()
+ if(now<redUntil)return
+ redUntil=now+450
+ red?.cancel()
+ red=hurt.animate([{opacity:0},{opacity:reduced?.22:1,offset:.1},{opacity:reduced?.1:.55,offset:.45},{opacity:0}],540)
+ if(reduced)return
+ for(let side=0;side<4;side++){
+ let vertical=side%2===1,length=vertical?innerHeight:innerWidth
+ for(let j=0;j<10;j++){
+ let along=(j+Math.random())*length/10,depth=Math.min(90,Math.min(innerWidth,innerHeight)*(.04+.13*Math.random()))
+ let w=Math.round(4+Math.random()*14),h=Math.round(depth)
+ let x=side===1?innerWidth-h:side===3?0:along,y=side===0?0:side===2?innerHeight-h:along
+ let splat=side===0||side===3?1:-1,dx=vertical?splat:0,dy=vertical?0:splat
+ for(let k=0;k<2;k++){
+ let d=3+Math.floor(Math.random()*7),reach=depth*(1.1+Math.random()*.9)
+ let cx=vertical?(side===1?innerWidth:0):along+w/2,cy=vertical?along+w/2:(side===2?innerHeight:0)
+ particle('dust',cx,cy,d,d,k?'#ba001a':'#ff1f32',[
+ {transform:'translate(0,0)',opacity:.95},
+ {transform:'translate('+dx*reach+'px,'+dy*reach+'px)',opacity:.88,offset:.4},
+ {transform:'translate('+dx*reach+'px,'+(dy*reach+28)+'px) scale(.45)',opacity:0}],430+Math.random()*370)
+ }
+ let origin=['top','right','bottom','left'][side],axis=vertical?'X':'Y'
+ let f=(v,opacity)=>({transformOrigin:origin,transform:'scale'+axis+'('+v+')',opacity})
+ particle('dust',x,y,vertical?h:w,vertical?w:h,j%2?'#ab001c':'#e00e25',[f(.03,.9),{...f(.78,1),offset:.22},{...f(1,.85),offset:.57},f(.85,0)],520+Math.random()*400)
+ }
+ }
+}
+function pop(e,msg){
+ let a=e.getBoundingClientRect(),p=document.createElement('div')
+ p.className='float';p.textContent=msg;p.style.left=a.left+a.width/2-12+'px';p.style.top=a.top+a.height*.45+'px';p.style.setProperty('--dx','0px')
+ document.body.append(p);setTimeout(()=>p.remove(),650)
+}
+
+function playAction(tool,e,air=false){
+ if(!fx.animate)return
+ const bounds=e.getBoundingClientRect()
+ const pt=aimPoint||{x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2}
+ const gun=tool.type==='武器',shovel=tool.pic===0
+ const size=Math.max(30,Math.min(112,Math.min(innerWidth/420,innerHeight/840)*76,bounds.width*1.22))
+ const duration=Math.min(gun?245:tool.pic===2?420:320,960/tool.hz)
+ const flip=pt.x>innerWidth-size*1.35?-1:1
+ let ongoing=!!actionArt&&!actionArt.released
+ actionArt?.remove()
+ let root=actionArt=document.createElement('div')
+ root.className='action'
+ root.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;transform:scaleX('+flip+') translateY('+(pt.touch?-size*.5:0)+'px)'
+ fx.append(root)
+ function layer(cls,markup,x,y,w,origin,frames,time){
+ let el=document.createElement('div')
+ el.className=cls
+ el.style.cssText='width:'+size*w+'px;height:'+size*w+'px;left:'+size*x+'px;top:'+size*y+'px;transform-origin:'+origin
+ el.innerHTML=markup;root.append(el)
+ if(cls==='heldArt'){
+ frames[0].opacity=ongoing?1:.72
+ frames[frames.length-1].opacity=1
+ for(let i=0;i<frames.length-1;i++)frames[i].easing=i===1&&!gun?'cubic-bezier(.45,0,.75,.45)':'cubic-bezier(.22,.65,.36,1)'
+ }
+ return el.animate(frames,{duration:time,fill:'both',easing:'linear'})
+ }
+ let kick=reduced?0:1
+ let anim
+ if(tool.type==='空手'){
+ let fist=svg(pixel('....kkkkkk/..kkwwowook/.kwwowowook/.kwoooobbbkk/.koobbbboook/.kbbowwwobok/..kbowwoook/...kboooobk/....kbbbbb k/....kkkkkkk'.replaceAll(' ',''),1,3),16)
+ let jab=(offset,v,opacity)=>({offset,opacity,transform:'translate('+(v*size*kick)+'px,'+(v*size*kick)+'px) rotate(-25deg)'})
+ anim=layer('heldArt',fist,-.31,-.31,.8,'50% 50%',[jab(0,.37,.4),jab(.3,0,1),jab(.48,.09,1),jab(1,.37,1)],duration)
+ }else if(gun){
+ let short=[1,2].includes(Math.abs(Number(tool.key)||501)%10)
+ let frame=(offset,shift,angle,opacity)=>({offset,transform:'translateX('+size*shift*kick+'px) rotate('+angle*kick+'deg) scaleX(-1)',opacity})
+ anim=layer('heldArt',picture(tool),short?-.18:-.04,-.45,1,'50% 50%',[
+ frame(0,0,0,.95),frame(.15,.105,11,1),frame(.44,.038,3,1),frame(.75,-.008,-1,1),frame(1,0,0,1)],duration)
+ }else{
+ const pivot=shovel?'79% 21%':'17% 80%'
+ const base=shovel?90:-90
+ const swing=(offset,degrees,opacity)=>({offset,transform:'rotate('+(base+degrees*(reduced?.25:1))+'deg)',opacity})
+ if(!reduced)layer('arcArt','<svg viewBox="0 0 60 60"><path fill="#ffdc7399" d="M4 48Q-2 12 51 5Q12 14 10 46Z"/><path fill="#fffbdc" d="M8 45Q6 21 32 13Q11 23 12 43Z"/></svg>',-.18,-.56,.94,'82% 84%',[{opacity:0,transform:'rotate(56deg)'},{opacity:.95,transform:'rotate(0deg)',offset:.32},{opacity:0,transform:'rotate(-12deg)'}],duration*.73)
+ anim=layer('heldArt',picture(tool),shovel?-.22:.39,shovel?.28:-.31,1,pivot,[
+ swing(0,48,1),swing(.13,69,1),swing(.36,-5,1),swing(.51,6,1),swing(.78,39,1),swing(1,48,1)],duration)
+ }
+ const star='<svg viewBox="0 0 32 32"><path fill="#ff8425" d="M1 16L11 12L6 3L17 10L23 1L22 12L31 16L22 20L25 30L16 23L5 29L10 20Z"/><path fill="#ffea73" d="M4 16L13 14L11 9L17 13L21 7L19 15L26 16L19 18L21 24L16 20L10 23L13 18Z"/><path fill="#fffde2" d="M9 16L16 14L18 11L18 15L23 16L17 19L15 21L15 18Z"/></svg>'
+ let w=(gun?.64:.39)*(reduced?.55:1)
+ if(gun||!air)layer('sparkArt',star,-w/2,-w/2,w,'50% 50%',[
+ {opacity:0,transform:'scale(.1)'},{opacity:0,offset:gun?.01:.28,transform:'scale(.25)'},{opacity:1,offset:gun?.13:.36,transform:'scale(1)'},{opacity:0,transform:'scale(.46) rotate(32deg)',offset:gun?.57:.72},{opacity:0}],duration)
+ anim.onfinish=()=>{root.settled=true;if(root.released||held==null||root!==actionArt)releaseArt(root)}
+}
+function chooseHand(i){
+ if(hands.some(id=>id==null))return
+ function score(id){
+ const tool=activeStats(TOOLS[id])
+ let direct=0,extra=0
+ for(let k of digArea(i,tool.area)){
+ const t=tiles[k]
+ if(t.state!=='soil'&&t.state!=='mob')continue
+ const damage=t.state==='soil'?tool.power:tool.attack/(1+.06*t.mob.armor*(1-tool.pierce))
+ const expected=t.state==='soil'?Math.min(t.hp,damage):Math.min(t.hp,damage)*(1-tool.crit/100)+Math.min(t.hp,damage*tool.mult)*tool.crit/100
+ if(k===i)direct=expected*tool.hz
+ else extra+=expected*tool.hz
+ }
+ return [direct,extra]
+ }
+ const other=hands.find(id=>id!==selected)
+ if(other==null)return
+ const [a,b]=score(selected),[c,d]=score(other)
+ if(c>a||c===a&&d>b){selected=other;drawPack()}
+}
+function hit(i,repeat){
+ let previous=tiles[i].state
+ tick(performance.now());if(camp||!player.hp||document.hidden)return stop()
+ if(repeat&&(tiles[i].state==='item'||previous==='soil'&&tiles[i].state==='mob'))return
+ if(tiles[i].state!=='item')chooseHand(i)
+ const t=tiles[i],e=board.children[i],tool=activeStats(TOOLS[selected]??bareHands),cfg=LEVELS[level]
+ const targets=digArea(i,tool.area).filter(k=>tiles[k].state==='soil'||tiles[k].state==='mob')
+ if(t.state==='done'&&!targets.length){
+ let now=performance.now()
+ if(now>=airReady){
+ airReady=now+1000/tool.hz
+ playAction(tool,e,true)
+ tone(tool.type==='武器'?155:tool.type==='空手'?275:330)
+ }
+ if(repeat&&held!=null)repeatAt(airReady)
+ return
+ }
+ if(t.state==='item'){stop();if(!receive(t.drop)){$('#hint').textContent='空间不足，物品留在原地 · 可放弃并进入下一层';return}drawPack();loot++;t.state='done';tone(1200);pop(e,'+1');stop()}
+ else{
+ let now=performance.now()
+ if(now<ready){if(repeat)repeatAt(ready);return}
+ ready=now+1000/tool.hz
+ playAction(tool,e)
+ shake(targets.some(k=>tiles[k].state==='mob')?2:1)
+ let revealed=false,broken=false
+ for(let k of targets){
+ let prior=tiles[k].state
+ strike(k,tool,cfg,now)
+ if(tiles[k].state!==prior){
+ broken=true
+ if(prior==='soil'&&tiles[k].state!=='done')revealed=true
+ }
+ }
+ tone(broken?430:210-selected%3*45)
+ if(revealed){clearTimeout(timer);if(actionArt)actionArt.released=true}
+ else if(repeat&&held!=null){
+ if(t.state==='done')airReady=ready
+ repeatAt(ready)
+ }
+ status();return
+ }
+ paint(t,i);status()
+}
+function digArea(i,area){
+ let n=LEVELS[level].size
+ if(area==='单格'||!area)return [i]
+ let y=Math.max(0,Math.floor(i/n)-1),x=i%n
+ if(area==='竖2')return [y*n+x,(y+1)*n+x]
+ let a=y*n+Math.max(0,x-1)
+ return [a,a+1,a+n,a+n+1]
+}
+let fixedDrops=[],encounters=[]
+// 分层洗牌，固定奖励不占随机格。首关取最近整数，其余关随机取整。
+function deal(cfg,n){
+ let offset=cfg.key==='1-1'?.5:Math.random(),m=Math.floor(n*cfg.mob+offset),k=Math.floor(n*(cfg.mob+cfg.item)+offset)
+ let deck=Array(n).fill('done').fill('item',m,k).fill('mob',0,m)
+ for(let i=n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ return deck
+}
+function layerRewards(){
+ let ordered=catalog.filter(t=>t.at===level+1)
+ const cfg=LEVELS[level]
+ if(cfg.depth===Math.ceil(cfg.count/2)){
+ let med=catalog.find(t=>+t.key===599+2*cfg.stage&&t.type==='药品')
+ if(med)ordered.push(med)
+ }
+ if(level!==0){
+ if(cfg.depth===1)for(let type of ['武器','工具'])if(![...hands,...bag].some(id=>TOOLS[id]?.type===type)){
+ let options=catalog.filter(t=>t.type===type&&t.rank<cfg.stage)
+ ordered.unshift(options.sort((a,b)=>b.rank-a.rank)[0])
+ }
+ return ordered
+ }
+ let first=['武器','工具'].map(type=>{
+ let match=ordered.findIndex(t=>t.type===type&&t.rank===0)
+ if(match>=0)return ordered.splice(match,1)[0]
+ let pool=catalog.filter(t=>t.type===type&&t.rank===0)
+ return weightedPick(pool,t=>t.weight)||pool[0]
+ })
+ return first.concat(ordered)
+}
+function strike(i,tool,cfg,now){
+ const t=tiles[i],e=board.children[i]
+ let enemy=t.state==='mob',critical=enemy&&Math.random()*100<tool.crit
+ let n=Math.min(t.hp,enemy?tool.attack*(critical?tool.mult:1)/(1+.06*t.mob.armor*(1-tool.pierce)):tool.power)
+ t.hp=Math.max(0,t.hp-n);if(t.hp<1e-8)t.hp=0
+ if(enemy&&tool.leech){let gain=Math.min(player.max-player.hp,n*tool.leech,player.recovery);player.hp+=gain;player.recovery-=gain;showStats()}
+ pop(e,(tool.pet?tool.pet+' −':critical?'暴击 −':'−')+Number(n.toFixed(2)))
+ burst(e,t.state==='mob'?'血':t.kind,!t.hp)
+ if(!reduced&&e.animate)e.animate([{transform:'translate(0)'},{transform:'translate(-3px,2px) rotate(-3deg) scale(.94)'},{transform:'translate(3px,-2px) rotate(2deg)'},{transform:'translate(-2px,1px)'},{transform:'translate(0)'}],140)
+ if(!t.hp){
+ let fixed=t.state==='soil'?fixedDrops[tiles.filter(x=>x.state!=='soil').length]:null
+ t.state=t.state==='mob'?'done':fixed?'item':encounters.pop()
+ if(t.state==='mob')spawn(t,now);else if(t.state==='item')t.drop=fixed?instance(fixed):randomDrop()
+ }
+ paint(t,i)
+}
+function start(retry=false){
+ fixedDrops=layerRewards();encounters=deal(LEVELS[level],Math.max(0,LEVELS[level].size**2-fixedDrops.length))
+ homePet();clearFX()
+ if(!level&&!retry)resetPlayer()
+ if(LEVELS[level].depth===1){
+ pets.forEach(p=>p.reset());for(let t of TOOLS)delete t.cooldown;syncPet(performance.now())
+ player={effects:[],...PLAYER,hp:PLAYER.max,healAt:performance.now()+1000}
+ showStats();player.hp=player.max;showStats();saveEntry()
+ }
+ board.dataset.size=LEVELS[level].size
+ stop();ready=airReady=0;const cfg=LEVELS[level];board.innerHTML='';board.style.gridTemplateColumns='repeat('+cfg.map[0].length+',1fr)'
+ tiles=cfg.map.join('').split('').map((kind,i)=>{
+ const e=document.createElement('button');e.className='tile';e.dataset.index=i;board.append(e)
+ e.onpointerdown=ev=>{if(drag||ev.button!==0||held!=null)return;ev.preventDefault()
+ if(tiles[i].state==='item')return beginDrag(ev,i)
+ heldIndex=i;held=ev.pointerId;e.setPointerCapture(held);trackAim(ev);hit(i,true)}
+ e.onclick=ev=>{if(ev.detail===0)hit(i,false)}
+ const block=rollTerrain(cfg,kind)
+ return {blockId:block.id,blockName:block.name,kind:block.kind,state:'soil',hp:block.hp,max:block.hp}
+ });tiles.forEach(paint);status()
+}
+for(let event of ['pointerup','pointercancel','lostpointercapture'])addEventListener(event,ev=>{if(ev.pointerId===held)stop()})
+addEventListener('blur',stop);document.addEventListener('visibilitychange',stop)
+board.oncontextmenu=e=>e.preventDefault()
+
+
+function ownedGear(){return [...new Set([...hands,...wear,...bag])].filter(id=>id!=null&&gearTypes.includes(TOOLS[id].type))}
+function usableGems(t){return [...new Set(bag)].filter(id=>id!=null&&TOOLS[id].type==='宝石'&&TOOLS[id].allowed.includes(t.type))}
+function quote(t,kind){
+ let r=smithRules[t.type],n=t.plus||0,k=t.sockets?.length||0
+ if(kind==='drill')return k>=r.holes?null:r.base+k*r.extra
+ return n>=r.cap?null:r.cost+n*r.step
+}
+function boostTotal(r,n){
+ return r.effect==='攻击加成'?Math.round(r.gain*n*(n+3)/10):n*r.gain
+}
+function breakRisk(n){return [1,2,3,5,8,12,17,23,30,40][n]??40}
+function forgeDo(op,id,arg,slot=0){
+ if(camp?.npc!=='smith')return '请先进入补给站的铁匠铺'
+ if(op==='buy'){
+ let gem=stoneList[arg]
+ if(!gem)return '请选择宝石'
+ if(diamonds<gem.price)return '钻石不足'
+ if(!receive({...gem}))return '物品栏已满，未扣款'
+ diamonds-=gem.price;drawPack();tone(1050);return '已购买'+gem.name
+ }
+ if(!ownedGear().includes(id))return '请选择一件装备'
+ let t=TOOLS[id],holes=t.sockets||[]
+ if(op==='drill'||op==='boost'){
+ let cost=quote(t,op)
+ if(cost==null)return '已达上限'
+ if(diamonds<cost)return '钻石不足，还差 '+(cost-diamonds)+' 钻'
+ if(op==='boost'){
+ let reason=discardReason(id)
+ if(reason)return reason
+ if(Math.random()*100<breakRisk(t.plus||0)){
+ if(!discardItem({id,floor:-1}))return discardReason(id)
+ diamonds-=cost;smithId=null;chosenHole=0;tone(125)
+ let packed=0,stored=0,lost=0
+ for(let gem of holes){
+ if(!gem)continue
+ if(receive(gem)){packed++;continue}
+ let i=storage.indexOf(null)
+ if(i<0){lost++;continue}
+ storage[i]=gem;stored++
+ }
+ holes.fill(null)
+ if(packed)drawPack()
+ let result=[packed&&'背包 '+packed,stored&&'仓库 '+stored,lost&&'消失 '+lost].filter(Boolean).join('，')
+ return t.name+' 已碎裂 · 消耗 '+cost+' 钻'+(result?' · 宝石：'+result:'')
+ }
+ }
+ diamonds-=cost
+ if(op==='drill'){t.sockets=[...holes,null];chosenHole=holes.length}
+ else{t.baseName??=t.name;t.plus=(t.plus||0)+1;t.name=t.baseName+' +'+t.plus}
+ }else if(op==='insert'||op==='out'){
+ if(!Number.isInteger(slot)||slot<0||slot>=holes.length)return '请先开孔'
+ if(op==='insert'){
+ if(holes[slot])return '请先拆下原宝石'
+ if(!usableGems(t).includes(arg))return '请选择可用宝石'
+ holes[slot]=TOOLS[arg];bag[bag.indexOf(arg)]=null
+ }else{
+ if(!holes[slot])return '当前是空孔'
+ if(!receive(holes[slot]))return '物品栏已满，宝石仍保留在孔中'
+ holes[slot]=null
+ }
+ }else return '操作无效'
+ drawPack();tone(op==='boost'?680:410)
+ return ({drill:'开孔成功，切换到镶嵌即可使用',boost:'强化成功 · '+t.name,insert:'宝石已镶嵌，装备时生效',out:'宝石已放回物品栏'})[op]
+}
+function forgeRender(message=''){
+ let parent=$('#smithBody')
+ $('#smithWallet').textContent='◆ '+diamonds+' 钻'
+ Array.from($('#smithTabs').children).forEach((b,i)=>b.classList.toggle('chosen',i===smithPage))
+ $('#smithNote').textContent=message||['购买后放入物品栏，每颗占 1 格。','点选孔位。镶嵌与拆卸免费，出售装备前请先拆下宝石。','每次开一个孔，不会改变原有词条。','碎裂后宝石先回背包，放不下转入仓库，两处都满才消失。'][smithPage]
+ if(smithPage===0){
+ parent.innerHTML='<div id="stoneShop">'+stoneList.map((g,i)=>'<button data-buy="'+i+'">'+gemArt(g)+'<strong style="color:'+g.color+'">'+g.name+'</strong><br>'+gemText(g)+'<small>'+g.allowed.join(' · ')+'</small><b>购买 · '+g.price+' 钻</b></button>').join('')+'</div>'
+ stoneList.forEach((g,i)=>bindPreview(parent.querySelector?.('[data-buy="'+i+'"]'),g))
+ return
+ }
+ let ids=ownedGear()
+ if(!ids.includes(smithId)){smithId=ids[0];chosenHole=0}
+ if(!ids.length){parent.innerHTML='<div class="emptyForge">还没有可加工的装备。<br>可以先到旅行商人处选购。</div>';return}
+ let t=TOOLS[smithId],r=smithRules[t.type],holes=t.sockets||[],plus=t.plus||0
+ let label=id=>hands.includes(id)?'手持':wear.includes(id)?'穿戴':'物品栏'
+ let content='<select id="forgeSelect" aria-label="选择装备">'+ids.map(id=>'<option value="'+id+'" '+(id===smithId?'selected':'')+'>'+label(id)+' · '+TOOLS[id].grade+'色 '+TOOLS[id].name+' · 编号 '+(id+1)+'</option>').join('')+'</select>'
+ content+='<div class="smithItem">'+picture(t)+'<div><b style="color:'+t.color+'">'+t.name+'</b><small>强化 '+plus+'/'+r.cap+'　孔位 '+holes.length+'/'+r.holes+'</small><small>'+effectText(r.effect,upgradeValue(t,r.effect))+'（锻造总加成）</small></div></div>'
+ if(chosenHole>=holes.length)chosenHole=0
+ content+='<div class="holes">'+(holes.length?holes.map((g,i)=>'<button data-hole="'+i+'" class="'+(chosenHole===i?'chosen ':'')+(g?'filled':'')+'" aria-label="第'+(i+1)+'孔">'+(g?gemArt(g):'＋')+'</button>').join(''):'尚未开孔')+'</div>'
+ let gem=holes[chosenHole]
+ if(smithPage===1){
+ let pool=usableGems(t)
+ if(!holes.length)content+='<button class="act" data-page="2">前往开孔</button>'
+ else if(gem)content+='<div class="stoneLine">'+gemArt(gem)+'<div>'+gem.name+'<br>'+gemText(gem)+'</div><button class="act" data-op="out">拆下</button></div>'
+ else if(!pool.length)content+='<p>没有适合此装备的宝石</p><button class="act" data-page="0">购买宝石</button>'
+ else content+='<div class="stoneLine"><select id="gemSelect" aria-label="选择宝石">'+pool.map(id=>'<option value="'+id+'">'+TOOLS[id].name+' · '+gemText(TOOLS[id])+'</option>').join('')+'</select><button class="act" data-op="insert">镶嵌</button></div>'
+ }else{
+ let drill=smithPage===2,op=drill?'drill':'boost',cost=quote(t,op)
+ let detail=drill?'打造第 '+(holes.length+1)+' 个孔位':'+'+(plus+1)+' '+effectText(r.effect,boostTotal(r,plus+1)-boostTotal(r,plus))+'<br><span style="color:#ff8878">碎裂 '+breakRisk(plus)+'% · 宝石先回背包，再入仓库，满则消失</span>'
+ content+='<div class="forgeRow"><strong>'+(cost==null?'已达上限':detail)+'</strong><button class="act" data-op="'+op+'" '+(cost==null?'disabled':'')+'>'+(cost==null?'已满':(drill?'开孔':'强化')+' · '+cost+' 钻')+'</button></div>'
+ }
+ parent.innerHTML=content
+ bindPreview(parent.querySelector?.('.smithItem'),t)
+ holes.forEach((g,i)=>bindPreview(parent.querySelector?.('[data-hole="'+i+'"]'),g))
+ $('#forgeSelect').onchange=e=>{smithId=Number(e.target.value);chosenHole=0;forgeRender()}
+}
+$('#smithTabs').onclick=e=>{
+ let idx=Array.from($('#smithTabs').children).indexOf(e.target)
+ if(idx>=0){smithPage=idx;forgeRender()}
+}
+$('#smithBody').onclick=e=>{
+ let b=e.target.closest('button')
+ if(!b||b.disabled||b.suppressClick&&e.detail!==0)return
+ let {buy,hole,page,op}=b.dataset
+ if(buy!=null)return forgeRender(forgeDo('buy',null,+buy))
+ if(page!=null){smithPage=+page;return forgeRender()}
+ if(hole!=null){chosenHole=+hole;smithPage=1;return forgeRender()}
+ if(op)forgeRender(forgeDo(op,smithId,op==='insert'?Number($('#gemSelect').value):null,chosenHole))
+}
+
+function renderStation(message){
+ const npc=camp.npc
+ for(let [name,panel] of [['smith','forge'],['merchant','tradePanel'],['keeper','warehouse'],['leader','routes']]){
+ $('#'+panel).hidden=npc!==name
+ $('#'+name).classList.toggle('active',npc===name)
+ }
+ if(npc==='smith')forgeRender(message)
+ else if(npc==='leader')renderRoutes()
+ else if(npc==='keeper')renderStorage(message)
+ else tradeView(message)
+}
+for(let name of ['smith','merchant','keeper','leader'])$('#'+name).onclick=()=>{
+ if(!camp||drag)return
+ camp.npc=name
+ if(name==='smith'){smithPage=0;smithId=selected;chosenHole=0}
+ if(name==='merchant'){camp.page=0;camp.tab='buy'}
+ renderStation()
+}
+
+function offersFor(stage){
+ let {guaranteed,pool,count,min,max}=markets[stage-1],remaining=pool.slice(),keys=guaranteed.slice()
+ for(let j=0;j<count;j++){
+ let chosen=weightedPick(remaining,x=>x.w)
+ keys.push(chosen.key);remaining.splice(remaining.indexOf(chosen),1)
+ }
+ return keys.map((key,i)=>{
+ let t=catalog.find(x=>String(x.key)===key)
+ let item=instance(t)
+ let pct=min+Math.floor(Math.random()*(max-min+1))
+ return {item,price:Math.max(Math.ceil(item.price*min/100),Math.min(Math.floor(item.price*max/100),Math.round(item.price*pct/100))),fixed:i<guaranteed.length,sold:false}
+ })
+}
+function resale(t){return Math.max(1,Math.floor(t.price*.15))}
+function tradeRows(){
+ if(camp.tab==='buy')return camp.stock
+ return [...new Set([...bag,...hands,...wear])].filter(id=>id!=null).map(id=>({id,item:TOOLS[id],price:resale(TOOLS[id])}))
+}
+function tradeInfo(t){
+ let count=t.sockets?.filter(Boolean).length
+ if(count)return '含 '+count+' 颗宝石 · 售出将一并失去'
+ if(t.type==='宝石')return gemText(t)
+ if(t.skill)return petText(t)
+ if(t.hz)return '攻击 '+t.attack+' · 挖掘 '+t.power+' · '+t.hz+'次/秒'
+ if(t.type==='药品')return describe(t)
+ return (t.slots?'扩容 '+t.slots+' 格 · ':'')+mainStat(t)+' +'+total([t],mainStat(t))
+}
+function tradeView(message=''){
+ let buying=camp.tab==='buy'
+ $('#wallet').textContent='◆ '+diamonds+' 钻石'
+ $('#space').textContent='物品栏 '+bag.filter(x=>x!=null).length+' / '+opened.length
+ $('#buyTab').classList.toggle('active',buying);$('#sellTab').classList.toggle('active',!buying)
+ $('#tradeMsg').textContent=message||(buying?'每件限购一次，标价已含商人加价。':'按原价的15%回收（最低1钻），装备中的物品也可出售。')
+ let parent=$('#wares');parent.innerHTML=''
+ let goods=tradeRows(),pages=Math.max(1,Math.ceil(goods.length/2))
+ camp.page=Math.max(0,Math.min(camp.page||0,pages-1))
+ $('#pageNo').textContent=(camp.page+1)+' / '+pages
+ $('#prevPage').disabled=camp.page===0
+ $('#nextPage').disabled=camp.page===pages-1
+ for(let p of goods.slice(camp.page*2,camp.page*2+2)){
+ let t=p.item,e=document.createElement('div'),label=buying?(p.fixed?'必卖':'随机'):hands.includes(p.id)?'手持':wear.includes(p.id)?'装备':'背包'
+ e.className='product'
+ e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+'">'+picture(t)+badge(t)+'</div><div><strong>'+t.name+'</strong> <small class="tag">'+label+'</small><small>'+tradeInfo(t)+'</small><small>'+t.cells.length+' 格 · 原价 '+t.price+' 钻</small></div>'
+ if(e.querySelector)bindPreview(e.querySelector('.shopIcon'),t)
+ let btn=document.createElement('button');btn.className='buy';btn.disabled=!!p.sold
+ btn.textContent=p.sold?'已售罄':(buying?'买 ':'卖 ')+p.price+' 钻'
+ btn.onclick=()=>{
+ if(!camp)return
+ if(buying){tradeView(buyOffer(p));return}
+ let reason=discardReason(p.id)
+ if(reason){tradeView(reason);return}
+ tradeView(sellOwned(p.id))
+ }
+ e.append(btn);parent.append(e)
+ }
+}
+function buyOffer(p){
+ if(!camp||!camp.stock.includes(p)||p.sold)return '已售罄'
+ if(diamonds<p.price)return '钻石不足'
+ if(!receive(p.item))return '没有合适的空格，请先整理物品栏'
+ p.sold=true;diamonds-=p.price;drawPack();tone(890)
+ return '已购买 '+p.item.name+'，花费 '+p.price+' 钻石'
+}
+function sellOwned(id){
+ if(!camp||id==null||![...bag,...hands,...wear].includes(id))return '物品不存在'
+ let t=TOOLS[id]
+ if(!discardItem({id,floor:-1}))return discardReason(id)
+ diamonds+=resale(t);tone(1040)
+ return '已售出 '+t.name+'，获得 '+resale(t)+' 钻石'
+}
+function routes(){return LEVELS.filter(l=>l.depth===1)}
+function updateDeparture(){
+ const t=camp.target
+ $('#depart').textContent=t?'出发 · '+t.key+' 关'+' · '+t.count+' 层（'+t.difficulty+'）':'完成远征'
+}
+function renderRoutes(){
+ const list=$('#routeList'),tabs=$('#chapterTabs'),all=routes()
+ list.innerHTML='';tabs.innerHTML=''
+ $('#routeCount').textContent='已通关 '+cleared.size+' / '+all.length+' 关'
+ for(let i=1;i<=5;i++){
+ const group=all.filter(t=>t.stage===i),button=document.createElement('button')
+ button.textContent='第 '+i+' 章'+(group.every(t=>cleared.has(t.key))?' ✓':'')
+ button.classList.toggle('active',camp.chapter===i)
+ button.onclick=()=>{if(!camp||drag)return;camp.chapter=i;renderRoutes()}
+ tabs.append(button)
+ }
+ const group=all.filter(t=>t.stage===camp.chapter),first=group[0]
+ const color=['#87e9ac','#85d9ff','#ccabff','#ffb455','#ff7478'][difficulties.indexOf(first.difficulty)]
+ $('#chapterInfo').innerHTML=first.name+' · <b style="color:'+color+'">'+first.difficulty+'</b><small>'+first.hint+' · '+group.length+' 关</small>'
+ for(const route of group){
+ const b=document.createElement('button'),active=route===camp.target
+ b.classList.toggle('active',active)
+ b.setAttribute('aria-pressed',String(active))
+ b.innerHTML=route.key+' 关 · 遇怪 '+ +(route.mob*100).toFixed(1)+'%'+(cleared.has(route.key)?' ✓':'')+'<small>'+route.count+' 层 · '+route.size+'×'+route.size+' · 挖 '+route.target+'–'+LEVELS[route.first+route.count-1].target+'</small>'
+ b.onclick=()=>{
+ if(!camp||drag)return
+ camp.target=active&&cleared.size===all.length?null:route
+ updateDeparture();renderRoutes()
+ }
+ list.append(b)
+ }
+}
+function enterCamp(){
+ homePet();stop();clearFX()
+ const cfg=LEVELS[level]
+ cleared.add(cfg.key)
+ const remaining=routes().filter(l=>!cleared.has(l.key))
+ const target=remaining.find(l=>l.first>level)||remaining[0]||null
+ camp={target,chapter:target?.stage??cfg.stage,npc:'merchant',stage:cfg.stage,stock:offersFor(cfg.market),tab:'buy'}
+ document.body.classList.toggle('camping',true)
+ $('#campTitle').textContent=cfg.name+' · '+cfg.key+' 关'+' · '+cfg.difficulty+' 已通关'
+ updateDeparture()
+ renderStation('旅行商人：刚到的新货，看看有没有合用的。')
+}
+function closeCamp(){
+ camp=null;document.body.classList.toggle('camping',false);scene()
+ 
+}
+$('#prevPage').onclick=()=>{camp.page--;tradeView()}
+$('#nextPage').onclick=()=>{camp.page++;tradeView()}
+$('#buyTab').onclick=()=>{camp.page=0;camp.tab='buy';tradeView()}
+$('#sellTab').onclick=()=>{camp.page=0;camp.tab='sell';tradeView()}
+
+$('#depart').onclick=()=>{
+ if(!camp||drag)return
+ if(!camp.target){if(cleared.size===routes().length)$('#victory').showModal();return}
+ level=camp.target.first
+ closeCamp();drawPack();start(true)
+}
+function advance(){
+ if(!player.hp||drag||next.disabled)return
+ if(camp)return
+ diamonds+=4+LEVELS[level].stage;tone(880)
+ if(LEVELS[level].depth===LEVELS[level].count)return enterCamp()
+ level++;drawPack();start()
+}
+next.onclick=()=>{
+ if(!player.hp||drag||next.disabled)return
+ if(!tiles.some(t=>t.state==='item'))return advance()
+ $('#abandon').textContent=LEVELS[level].depth===LEVELS[level].count?'放弃并进站':'放弃并进入'
+ $('#prompt').textContent=LEVELS[level].depth===LEVELS[level].count?'有物品未领取，确定放弃并前往补给站吗？':'有物品未领取，确定放弃并进入下一层吗？'
+ $('#skip').showModal()
+}
+$('#newRun').onclick=()=>{$('#victory').close();restartGame()}
+$('#victory').oncancel=e=>e.preventDefault()
+$('#stay').onclick=()=>$('#skip').close()
+$('#abandon').onclick=()=>{$('#skip').close();advance()}
+start()
+setInterval(()=>tick(performance.now()),50)
+</script></html>
