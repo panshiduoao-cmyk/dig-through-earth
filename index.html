@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>挖穿地球</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -1023,7 +1023,7 @@ function trackAim(ev){
  }
 }
 
-function canRepeat(){return selected==null||gifts.auto.owned}
+function canRepeat(){return gifts.auto.owned&&selected!=null}
 function slideAim(ev){
  if(!canRepeat())return
  if(held==null||ev.pointerId!==held)return
@@ -1784,7 +1784,7 @@ function status(){
  $('#progress').textContent='清理 '+(count('done')+items)+'/'+tiles.length
  $('#loot').innerHTML=icon(3)+diamonds
  next.disabled=!!(left+mobs)
- $('#hint').textContent=items?'还有 '+items+' 件物品 · 点击拾取 · 长按查看 · 拖动装备':mobs||left?(canRepeat()?'按住滑动可连续挖掘或攻击':'单击挖掘或攻击 · 氪点金可解锁连点'):'本层已清空'
+ $('#hint').textContent=items?'还有 '+items+' 件物品 · 点击拾取 · 长按查看 · 拖动装备':mobs||left?(canRepeat()?'按住滑动可连续挖掘或攻击':gifts.auto.owned?'装备武器或工具后可长按':'单击挖掘或攻击 · 氪点金可解锁连点'):'本层已清空'
  next.textContent=next.disabled?'↓  清空本层后继续':cfg.depth===cfg.count?'通关 · 前往补给站':'↓  进入下一层'
 }
 
