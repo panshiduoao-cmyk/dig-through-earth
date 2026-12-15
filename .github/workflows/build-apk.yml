@@ -1,0 +1,151 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['index.html']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+
+      - name: Install Android platform
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      - name: Generate Android project
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          mkdir -p app/src/main/java/com/dobest/digearth \
+                   app/src/main/res/values \
+                   app/src/main/res/values-v27 \
+                   app/src/main/res/drawable \
+                   app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+
+          cat > AndroidManifest.xml <<'X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <application android:label="挖穿地球" android:icon="@drawable/ic_launcher"
+                android:allowBackup="true" android:theme="@style/AppTheme">
+              <activity android:name=".MainActivity" android:exported="true"
+                  android:screenOrientation="portrait"
+                  android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN"/>
+                  <category android:name="android.intent.category.LAUNCHER"/>
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          X
+          cat > app/src/main/java/com/dobest/digearth/MainActivity.java <<'X'
+          package com.dobest.digearth;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+              @Override protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  web = new WebView(this);
+                  web.setKeepScreenOn(true);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);      // 游戏存档（localStorage）
+                  s.setAllowFileAccess(true);
+                  s.setAllowContentAccess(false);
+                  web.setBackgroundColor(0xFF442738);
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/index.html");
+              }
+              @Override protected void onPause() {
+                  super.onPause();
+                  if (web != null) web.onPause();    // 暂停 JS 定时器，避免后台耗电
+              }
+              @Override protected void onResume() {
+                  super.onResume();
+                  if (web != null) web.onResume();
+              }
+          }
+          X
+          cat > app/src/main/res/values/styles.xml <<'X'
+          <resources>
+            <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
+              <item name="android:windowBackground">#442738</item>
+            </style>
+          </resources>
+          X
+          cat > app/src/main/res/values-v27/styles.xml <<'X'
+          <resources>
+            <style name="AppTheme" parent="android:Theme.Material.NoActionBar.Fullscreen">
+              <item name="android:windowBackground">#442738</item>
+              <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+            </style>
+          </resources>
+          X
+          cat > settings.gradle <<'X'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = 'digearth'
+          include ':app'
+          X
+          cat > build.gradle <<'X'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          X
+          cat > app/build.gradle <<EOF
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.dobest.digearth'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.dobest.digearth'
+                  minSdk 21
+                  targetSdk 34
+                  versionCode ${RUN_NUMBER}
+                  versionName '1.0'
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+
+          printf '%s' 'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADZklEQVR4nO3dIW5UUQCG0RmCBByG1DegcJBgu4YSkiJYBsHUlC0gEWDoAlBNUAhcMTRoqhEUDxsAcckM7735ztEvpIIvd8Sfe9cH+w9/rSDq2tR/AExJAKQJgDQBkCYA0q6vdtTlzx+rJdu7cWvqPyHBCUCaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGk7uwUadfH1zVb//Xef10PfHx8ezWo7dLnlbdVU2ycnAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApK2Xcjv03O75Wfp2aNTFh3tD338/+zb0/aOTq0m2Q04A0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRAmgBIW8wWaOnbpNHt0OgWaNTj2y9nte0ZZQsEG+AnEGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIM0bYf9pi3J3/+mstkNPXj0Y+v789Msi3vwa5QQgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYA09wLN9R6hwTe5Vneez+reoePBN8um2g45AUgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIM29QDPd9oy/yTWve4fuHz4b+v789PXQ994Igw3wE4g0AZAmANIEQJoASBMAaQIgTQCkCYA0AZBmCzTbbc/V0Pf8GycAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCk7ewWaOnbnm2/mXV3f+weoePTt6td5AQgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkCYC0xWyBbHs2a3RrdHx4NKvt0KbeFHMCkCYA0gRAmgBIEwBpAiBNAKQJgDQBkCYA0gRA2mRbINse5sAJQJoASBMAaQIgTQCkCYA0AZAmANIEQJoASBMAaRvbAtn27La9Ld8jdP/w2WoKTgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEhbH+w//LWJbc/HFzdX2/To5Gqr2xWmNfr/bZQ3wuAP/AQiTQCkCYA0AZAmANIEQJoASBMAaQIgTQCkbexeoPdnY1uOk0/roe9te3bb3kTbLScAaQIgTQCkCYA0AZAmANIEQJoASBMAaQIgTQCk/fVeoG3f62Lbwxw4AUgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIG1j9wLZ9rBETgDSBECaAEgTAGkCYFX2G+27l5dSfZtgAAAAAElFTkSuQmCC' | base64 -d > app/src/main/res/drawable/ic_launcher.png
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon -q
+
+      - name: Collect artifact
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk dig-earth.apk
+          ls -la dig-earth.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dig-apk
+          path: dig-earth.apk
+          retention-days: 90
