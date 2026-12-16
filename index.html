@@ -89,8 +89,6 @@ header{height:80px}header i{max-width:54px}
 .tile:has(.drop){background:color-mix(in srgb,var(--q) 28%,#141222)!important;box-shadow:inset 0 0 0 2px var(--q)!important}
 #cave svg,.slot svg,.shopIcon svg,.storeCell svg,#portrait svg{shape-rendering:crispEdges}
 
-
-
 #bag .over{box-shadow:inset 0 0 0 3px #70ffbf;outline:none}
 #bag .bad{box-shadow:inset 0 0 0 3px #ff6857}
 #bag .source{opacity:.6}
@@ -443,7 +441,7 @@ html,body,body.camping{width:100%;height:100%;min-height:0;overflow:hidden;overs
 #camp #forge .holes button{width:34px;height:34px}
 #camp #forge .stoneLine,#camp #forge .forgeRow{margin:4px 0;padding:3px;min-height:36px}
 #storeTip{margin:5px 0;font-size:12px;color:#ffdc92;line-height:17px}
-#storageGrid{height:242px;width:316px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:57px;gap:3px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#201623;border:4px solid #201623;border-radius:8px;scrollbar-color:#cd9457 #201623;scrollbar-width:thin}
+#storageGrid{height:242px;width:316px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);grid-auto-rows:56px;gap:3px;overflow:hidden;overscroll-behavior:contain;touch-action:none;background:#201623;border:4px solid #201623;border-radius:8px;scrollbar-color:#cd9457 #201623;scrollbar-width:thin}
 .storeCell{position:relative;background:#533646;border:1px solid #875946;border-radius:5px;color:#af8063;touch-action:pan-y;font-size:11px;line-height:12px;overflow:hidden}
 .storeCell svg{display:block;width:32px;height:32px;margin:auto}
 .storeCell.over{background:#297361}.storeCell.bad{background:#903847}
@@ -513,6 +511,21 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 #offer{background:linear-gradient(#ffe395,#ed9d44);border-radius:8px;color:#41262a;font-size:15px;font-weight:bold;padding:8px;width:85%;margin:6px auto}
 #offer:disabled{filter:grayscale(.8);opacity:.7}
 #prayer{font-size:12px;color:#e8c2a3}
+
+.storeCell,.gearTray [data-gear]{touch-action:none}
+#warehouse .counter button{touch-action:manipulation}
+#warehouse .counter button,#sortBag{font-size:12px;background:#67412e;color:#ffe3a4;border:1px solid #af754b;padding:1px 5px;border-radius:4px}
+#warehouse .counter button{min-width:25px;height:24px}
+#camp #wares{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr;gap:7px}
+#camp #wares .product{display:flex;flex-direction:column;text-align:center;justify-content:space-between;gap:1px;padding:6px;min-width:0;border:1px solid #855843}
+#wares .buy{width:100%}
+.gemChip{display:inline-flex;align-items:center;gap:2px;margin:3px;font-size:11px}
+.gemChip svg{width:18px;height:18px}
+.gearTray{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr)) 30px;gap:4px;padding:3px}.gearTray button[data-step]{min-width:0;color:#ffc875;font-size:21px;grid-column:1}.gearTray button[data-step="1"]{grid-column:5}.gearTray button:disabled{opacity:.35}
+.gearTray button,.floatItem{background:#261b2a;border:1px solid currentColor;flex:none;font-size:11px;min-width:66px;border-radius:6px}
+.gearTray svg,.floatItem svg{display:block;width:28px;height:28px;margin:auto}
+.floatItem{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:99999}
+#smithBody:has(.gearTray) .smithItem{border:1px dashed #ffc875;margin:1px;padding:3px}
 </style>
 <canvas></canvas><div id="fx" aria-hidden="true"><div id="hurt"></div></div><div id="viewport"><div id="portraitUI"><main><div class="petWalker" hidden aria-hidden="true"></div>
 <section id="camp"><p id="campTitle"></p><div id="cave">
@@ -528,36 +541,7 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <g fill="#ffd778"><path class="coalSpark" d="M86 68h2v2h-2z"/><path class="coalSpark" style="animation-delay:-.9s" d="M94 64h2v2h-2z"/></g>
 <g id="traderArt"></g>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <g id="traderArt"></g>
-
-
-
 
 <path fill="#412033" d="M140 74H209V90H140Z"/><path fill="#b2643c" d="M141 75H208V79H141ZM143 81H206V87H143Z"/>
 <path fill="#ffbf66" d="M141 75H208V76H141ZM149 84H151V86H149ZM197 84H199V86H197Z"/>
@@ -565,18 +549,7 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 
 <g id="anvilScene">
 
-
-
-
-
-
 <g id="smithArt"></g>
-
-
-
-
-
-
 
 <g id="mallet"><path fill="#412334" d="M79 68V48H83V68Z"/><path fill="#211c2d" d="M74 45H89V54H74Z"/><path fill="#8799a3" d="M75 46H88V51H75Z"/><path fill="#cfe5eb" d="M75 46H88V48H75Z"/></g>
 <path fill="#ffb161" d="M77 64H84V70H77Z"/>
@@ -585,20 +558,6 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <path fill="#ffb040" d="M62 72H74V74H62Z"/>
 </g>
 <g id="keeperArt"></g><g id="captainArt">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 </g></svg><button id="leader"><span>领队</span></button><button id="keeper"><span>库管</span></button><button id="smith"><span>铁匠</span></button><button id="merchant"><span>旅行商人</span></button></div>
 <div id="altar" hidden>
@@ -611,17 +570,17 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <p id="tradeMsg" role="status"></p><div id="wares"></div><div id="pager"><button id="prevPage">‹ 上一页</button><span id="pageNo"></span><button id="nextPage">下一页 ›</button></div>
 </div><div id="forge" hidden>
 <div class="smithHead"><b>铁匠铺</b><b id="smithWallet"></b></div>
-<div id="smithTabs"><button>买宝石</button><button>镶嵌</button><button>开孔</button><button>强化</button><button>合成</button></div>
+<div id="smithTabs"><button>镶嵌</button><button>开孔</button><button>强化</button></div>
 <div id="smithBody"></div><div id="smithNote" role="status"></div>
 </div>
 
 <div id="routes" hidden><div class="counter"><b>领队 · 选择关卡</b><span id="routeCount"></span></div><div id="chapterTabs"></div><div id="chapterInfo"></div><div id="routeList"></div></div>
-<div id="warehouse" hidden><div class="counter"><b>营地仓库 · 5 × 8</b><span id="stored"></span></div>
+<div id="warehouse" hidden><div class="counter"><b>仓库 <button id="sortStore">自动整理</button> <button id="prevStore">‹</button><span id="storePage"></span><button id="nextStore">›</button></b><span id="stored"></span></div>
 <p id="storeTip" role="status"></p><div id="storageGrid" aria-label="营地仓库"></div></div>
 <button id="depart" class="act">出发</button></section>
 <header><i></i><h1>挖穿地球</h1><button id="openSettings" aria-label="游戏设置">⚙</button><button id="sound" aria-label="音效"></button><button class="act" id="giftBtn">氪点金</button><button id="shopBtn">小卖部</button></header>
 <dialog id="inspect"><h2 id="itemName"></h2><div id="portrait"></div><div id="layout"></div><div id="traits"></div><div id="affixes"></div><div id="socketList"></div><p id="explain"></p>
-<button class="act" id="backItem">关闭</button> <button class="act" id="transfer" hidden>存入</button> <button class="act" id="useItem">使用</button> <button class="act warn" id="discard">丢弃</button></dialog>
+<button class="act" id="backItem">关闭</button> <button class="act" id="combine" hidden>合成</button> <button class="act" id="transfer" hidden>存入</button> <button class="act" id="useItem">使用</button> <button class="act warn" id="discard">丢弃</button></dialog>
 
 <dialog id="bundles"><h2>氪点金 · 礼包</h2>
 <div id="cashLine">💵 钞票 <b id="cash">0</b>　每秒 +1</div>
@@ -635,7 +594,7 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <dialog id="death"><h2>体力耗尽</h2><p id="result"></p><button id="again">重试本关</button></dialog>
 <dialog id="victory"><h2>挖穿地球！</h2><p>全部 5 章已通关</p><button class="act" id="newRun">重新挑战</button></dialog><div id="region"></div><div class="play"><aside class="gear" aria-label="护甲、帽子、宠物"></aside><section class="frame"><div class="row"><strong id="floor"></strong><span id="progress"></span><span id="loot"></span></div><div id="board"></div></section><aside class="tools" aria-label="工具、武器、背包"></aside></div><div id="info"></div>
 <div id="hint" role="status"></div>
-<section class="pack"><div class="label">物品栏 · 长按查看<span id="capacity"></span></div><div id="bag"></div><div class="bagTip">拖动 ＋ 到虚线格，调整布局</div></section><button id="next" disabled></button>
+<section class="pack"><div class="label">背包 <button id="sortBag">自动整理</button><span id="capacity"></span></div><div id="bag"></div><div class="bagTip">拖动 ＋ 到虚线格，调整布局</div></section><button id="next" disabled></button>
 
 <dialog id="settings"><h2>游戏设置</h2><button id="motion"></button><details><summary>配置表管理 · Excel / CSV</summary>
 <label>导入配置表<input hidden multiple type="file" accept=".xlsx,.csv" id="load"></label> <button id="resetTable">恢复默认</button>
@@ -726,7 +685,7 @@ function migrateStages(rows){
 const DEFAULT_CSV="编号,名称,类型,形状,图标,力度,每秒次数,扩展行数,获得层数\n101,铁铲,工具,格1/1,铁铲,3,5,0,0\n102,矿镐,工具,格11/01,矿镐,8,2,0,0\n103,重锤,工具,格11,重锤,18,1,0,0\n201,背包,背包,格1,背包,0,0,2,1\n301,护甲,护甲,格11/11,护甲,0,0,0,2\n401,帽子,帽子,格11/10,帽子,0,0,0,3";let TOOLS
 
 const $=s=>document.querySelector(s),board=$('#board'),next=$('#next')
-const DEFAULTS={"地块表":[["地块编号","地块名称","材质","挖掘度","简单权重","普通权重","困难权重","噩梦权重","地狱权重"],[1001,"苔藓草皮","草",5,76,47,38,32,23],[1002,"松散土层","土",6,84,50,40,33,23],[1003,"潮湿草根","草",8,95,56,42,34,24],[1004,"淤泥层","泥",10,100,62,44,35,24],[1005,"盐渍土","土",12,95,69,47,36,25],[1006,"碎石层","岩",15,76,80,51,38,26],[1007,"腐殖土","土",18,56,90,56,40,26],[1008,"黏泥层","泥",21,40,97,61,42,27],[1009,"灰砂岩","岩",24,29,100,67,44,28],[1010,"褐铁土","土",28,20,95,74,47,29],[1011,"沥青泥","泥",32,14,84,82,50,31],[1012,"页岩层","岩",36,11,69,89,54,32],[1013,"白盐晶","晶",40,8,56,95,57,34],[1014,"蓝泥岩","岩",45,6,42,99,62,36],[1015,"蛇纹岩","岩",50,5,32,100,67,38],[1016,"暗红晶","晶",56,4,24,95,74,41],[1017,"黄铁矿层","岩",62,3,18,86,81,44],[1018,"玄武岩","岩",68,2,14,74,87,47],[1019,"绿萤晶","晶",75,2,11,61,93,51],[1020,"致密岩","岩",82,2,9,50,98,56],[1021,"紫水晶","晶",90,1,7,40,100,61],[1022,"磁铁矿层","岩",100,1,5,30,98,69],[1023,"黑曜岩","岩",110,1,4,23,91,77],[1024,"深海晶","晶",120,1,3,18,81,85],[1025,"骨化岩","岩",130,1,3,15,70,91],[1026,"星纹晶","晶",142,1,2,12,57,98],[1027,"熔铸岩","岩",155,1,2,9,46,100],[1028,"血髓晶","晶",170,1,1,7,36,97],[1029,"陨铁岩","岩",185,1,1,6,28,88],[1030,"虚空晶核","晶",200,1,1,5,23,77]],"宝石表":[["宝石编号","宝石名称","效果","加成值","价格","颜色","适用装备"],[801,"赤焰石","攻击加成",9,48,"FF625B","武器|工具"],[802,"黄晶石","挖掘加成",15,34,"FFBD46","工具|武器"],[803,"紫星石","暴击率",6,40,"C793FF","工具|武器|护甲|帽子|背包"],[804,"碧心石","生命上限",10,46,"63E99D","护甲|帽子|背包"],[805,"冰蓝石","护甲",2,44,"56CDFF","护甲|帽子|背包"],[806,"风灵石","使用速度",8,50,"75F2EF","工具|武器|护甲|帽子|背包"]],"铁匠表":[["装备类型","强化效果","每级加成","强化上限","首级费用","每级递增费用","孔位上限","首孔费用","每孔递增费用"],["工具","挖掘加成",12,10,22,14,3,30,25],["武器","攻击加成",10,10,22,14,3,30,25],["护甲","护甲",2,10,22,14,3,30,25],["帽子","生命上限",5,10,22,14,3,30,25],["背包","生命上限",6,10,22,14,3,30,25]],"宠物表":[["宠物编号","宠物名称","能力","效果值","间隔秒数","触发血量百分比","品质","价格","掉落权重","图标"],[701,"赤尾狐","自动攻击",8,1.2,0,"蓝",98,15,"狐"],[702,"钻地鼹","自动挖掘",5,1,0,"绿",65,18,"鼹"],[703,"驮包龟","储物扩容",4,0,0,"绿",70,14,"龟"],[704,"月光兔","低血治疗",12,90,30,"紫",125,10,"兔"],[705,"寻宝鹊","自动拾取",1,0.8,0,"绿",48,20,"鹊"]],"词条表":[["词条编号","词条名称","效果","最小值","最大值","抽取权重","适用类型","单位说明"],[1,"精准","暴击率",5,15,18,"工具|武器|护甲|帽子|背包","百分点"],[2,"猛击","暴击伤害",15,40,10,"工具|武器|护甲|帽子","百分点，基础暴伤150%"],[3,"强攻","攻击加成",8,25,18,"工具|武器|帽子","百分比"],[4,"迅捷","使用速度",6,18,14,"工具|武器|帽子","百分比"],[5,"掘进","挖掘加成",10,30,16,"工具|武器|背包","百分比"],[6,"坚韧","生命上限",5,12,18,"背包|护甲|帽子","点"],[7,"厚甲","护甲",1,3,16,"背包|护甲|帽子","点"],[8,"再生","每秒回血",1,3,12,"背包|护甲|帽子","点/秒"],[9,"汲取","攻击吸血",1,2,8,"工具|武器|护甲","实际伤害百分比"],[10,"破防","忽略护甲",10,30,10,"工具|武器","百分比"],[11,"急救","立即回复",5,15,10,"药品","点"],[12,"滋养","持续回复",1,4,10,"药品","点/秒，至少持续3秒"],[13,"悠长","延长药效",2,5,10,"药品","秒，至少每秒回复1点"],[14,"浓缩","治疗加成",10,25,10,"药品","百分比"],[15,"焕新","额外治疗",3,8,10,"药品","使用时额外恢复生命上限百分比"]],"物品品质表":[["物品编号","物品名称","固定品质"],[101,"铁铲","白"],[102,"矿镐","白"],[103,"重锤","红"],[104,"园艺铲","绿"],[105,"铜镐","绿"],[106,"钢铲","蓝"],[107,"破岩锤","蓝"],[108,"晶石镐","紫"],[109,"动力钻","橙"],[110,"地心钻","红"],[201,"小背包","白"],[202,"中背包","绿"],[203,"大背包","蓝"],[204,"超大背包","紫"],[301,"护甲","蓝"],[401,"帽子","绿"],[501,"M1911","白"],[502,"Glock 17","白"],[503,"MP5","绿"],[504,"AK-47","绿"],[505,"M4A1","蓝"],[506,"沙漠之鹰","蓝"],[507,"P90","紫"],[508,"SCAR-L","紫"],[509,"AUG","橙"],[510,"AWM","红"]],"商人表":[["关卡编号","必卖编号（竖线分隔）","随机件数","随机池（编号:权重）","最低售价百分比","最高售价百分比"],[1,"201|502|601|105",2,"102:15|104:15|202:10|301:15|401:15|602:20|603:10",105,115],[2,"202|503|603|106",3,"104:15|105:15|106:10|301:15|401:15|604:20|605:10",105,115],[3,"203|505|605|108",3,"106:15|107:15|301:10|401:10|506:15|507:10|606:15|607:10",105,115],[4,"204|508|607|109",4,"107:15|108:15|109:10|301:10|401:10|509:15|608:20|609:5",105,115],[5,"204|510|610|110",4,"108:15|109:15|110:10|508:10|509:10|607:15|608:15|609:10",105,115]],"物品价格表":[["物品编号","物品名称","基础原价（钻石）"],[101,"铁铲",14],[102,"矿镐",20],[103,"重锤",90],[104,"园艺铲",19],[105,"铜镐",28],[106,"钢铲",34],[107,"破岩锤",40],[108,"晶石镐",48],[109,"动力钻",56],[110,"地心钻",72],[201,"小背包",22],[202,"中背包",32],[203,"大背包",42],[204,"超大背包",55],[301,"护甲",42],[401,"帽子",28],[501,"M1911",22],[502,"Glock 17",28],[503,"MP5",35],[504,"AK-47",40],[505,"M4A1",46],[506,"沙漠之鹰",50],[507,"P90",58],[508,"SCAR-L",62],[509,"AUG",70],[510,"AWM",85]],"关卡表":[["章节编号","章节名称","难度","难度提示","关卡编号","层数","边长","物品概率","怪物概率","分层布局（斜杠换行，竖线分层，循环使用）","商人配置编号","首层目标挖掘度","末层目标挖掘度","挖掘度浮动范围","布局同材质权重倍率","怪物生命倍率","怪物伤害倍率"],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",1,3,3,0.16,0.12,"草土草/土岩土/草土草|土草土/岩土岩/土岩草",1,6,10,6,2,1,2.7],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",2,4,4,0.16,0.129,"土泥泥土/岩土土岩/岩土土岩/土泥泥土|泥岩岩泥/土土泥土/土泥土土/泥岩岩泥|草泥土草/泥土岩土/土岩土泥/草土泥草",1,11,15,6,2,1.189,1.07],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",1,4,5,0.115,0.138,"土泥岩泥土/泥土岩土泥/岩岩晶岩岩/泥土岩土泥/土泥岩泥土|岩土泥土岩/土岩泥岩土/泥泥晶泥泥/土岩泥岩土/岩土泥土岩|岩岩土岩岩/泥土泥土泥/土泥晶泥土/泥土泥土泥/岩岩土岩岩",2,16,21,12,2,1.396,0.97],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",2,4,5,0.115,0.147,"泥岩岩岩泥/岩晶土晶岩/岩土晶土岩/岩晶土晶岩/泥岩岩岩泥|岩泥晶泥岩/泥岩泥岩泥/晶泥晶泥晶/泥岩泥岩泥/岩泥晶泥岩",2,22,27,12,2,1.621,0.875],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",3,5,5,0.115,0.156,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",2,28,33,12,2,1.864,0.615],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",1,4,5,0.1,0.165,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,34,40,20,2,2.125,1.04],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",2,5,5,0.1,0.174,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",3,41,47,20,2,2.404,0.75],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",3,5,5,0.1,0.183,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",3,48,54,20,2,2.701,0.705],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",4,6,5,0.1,0.192,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,55,61,20,2,3.016,0.53],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",1,5,5,0.09,0.201,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,62,69,32,2,3.349,0.94],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",2,5,5,0.09,0.21,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,70,77,32,2,3.7,0.9],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",3,6,5,0.09,0.219,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,78,85,32,2,4.069,0.68],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",4,6,5,0.09,0.228,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,86,93,32,2,4.456,0.64],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",5,7,5,0.09,0.237,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,94,101,32,2,4.861,0.51],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",6,8,5,0.09,0.246,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,102,109,32,2,5.284,0.42],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",1,6,5,0.08,0.255,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,110,120,48,2,5.725,0.81],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",2,6,5,0.08,0.264,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,121,131,48,2,6.184,0.78],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",3,7,5,0.08,0.273,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,132,142,48,2,6.661,0.635],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",4,7,5,0.08,0.282,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,143,153,48,2,7.156,0.595],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",5,8,5,0.08,0.291,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,154,164,48,2,7.669,0.49],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",6,8,5,0.08,0.3,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,165,175,48,2,8.2,0.47],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",7,9,5,0.08,0.309,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,176,186,48,2,8.749,0.39],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",8,10,5,0.08,0.318,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,187,197,48,2,9.316,0.33]],"药品表":[["编号","药品名称","一次性回血","每秒回血","持续秒数","价格","稀有度","掉落权重"],[601,"小血药",16,0,0,18,"白",40],[602,"草药汤",0,3,7,20,"白",32],[603,"中血药",23,0,0,26,"绿",22],[604,"活力露",8,3,6,29,"绿",18],[605,"大血药",30,0,0,38,"蓝",12],[606,"回春液",10,4,6,42,"蓝",10],[607,"紫晶露",22,3,6,54,"紫",6],[608,"生命泉",16,5,6,60,"紫",4],[609,"晨曦灵药",30,5,6,82,"橙",2],[610,"凤凰圣水",45,6,6,110,"红",1]],"怪物配置表":[["编号","名称","血量","单次伤害","每秒攻击次数","出现权重","体型","护甲"],[1,"小怪",16,8,0.85,52,"小",0],[2,"中怪",22,9,0.85,33,"中",3],[3,"大怪",29,10,0.85,15,"大",6]],"背包表":[["编号","名称","形状","扩容格数","掉落权重","获得层数"],[201,"小背包","格1",2,55,1],[202,"中背包","格11",4,28,-1],[203,"大背包","格11/10",6,13,-1],[204,"超大背包","格11/11",8,4,-1]],"挖掘工具表":[["编号","名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","挖掘范围"],[101,"铁铲","格1/1",3,1,5,20,-1,"铁铲","单格"],[102,"矿镐","格11/01",8,3,2,18,-1,"矿镐","竖2"],[103,"重锤","格11",18,6,1,15,-1,"重锤","方4"],[104,"园艺铲","格1",4,1,4,14,-1,"铁铲","单格"],[105,"铜镐","格11",7,2,3,12,-1,"矿镐","竖2"],[106,"钢铲","格1/1",6,2,4,10,-1,"铁铲","单格"],[107,"破岩锤","格11/10",25,7,1,7,-1,"重锤","方4"],[108,"晶石镐","格111/010",14,4,2,5,-1,"矿镐","竖2"],[109,"动力钻","格11/01",8,2,4,3,-1,"矿镐","单格"],[110,"地心钻","格11/11",12,3,3,1,-1,"重锤","方4"]],"武器表":[["编号","武器名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","作用范围"],[501,"M1911","格1/1",1,6,3,20,1,"枪械","单格"],[502,"Glock 17","格1",2,5,4,18,-1,"枪械","单格"],[503,"MP5","格11/01",3,12,2,15,-1,"枪械","单格"],[504,"AK-47","格111",1,9,3,14,-1,"枪械","单格"],[505,"M4A1","格1/1",2,10,3,12,-1,"枪械","单格"],[506,"沙漠之鹰","格11",3,18,2,10,-1,"枪械","单格"],[507,"P90","格11",1,8,5,7,-1,"枪械","单格"],[508,"SCAR-L","格11/10",2,20,2,5,-1,"枪械","单格"],[509,"AUG","格111",3,12,4,3,-1,"枪械","单格"],[510,"AWM","格1/1/1",1,16,4,1,-1,"枪械","单格"]],"稀有度表":[["品质","怪物权重","物品权重","血量倍率","伤害倍率","攻速倍率","怪物额外护甲","攻挖倍率","穿戴额外护甲","词条数"],["白",55,55,1,1,1,0,1,0,0],["绿",25,25,1.1400000000000001,1.09,1.05,1,1.25,2,0],["蓝",12,12,1.28,1.18,1.1,2,1.55,4,1],["紫",5,5,1.42,1.27,1.15,3,2,6,2],["橙",2,2,1.56,1.3599999999999999,1.2,4,2.6,8,3],["红",1,1,1.7000000000000002,1.45,1.25,5,3.5,10,4]]},DEFAULT_MOBS=DEFAULTS.怪物配置表
+const DEFAULTS={"地块表":[["地块编号","地块名称","材质","挖掘度","简单权重","普通权重","困难权重","噩梦权重","地狱权重"],[1001,"苔藓草皮","草",5,76,47,38,32,23],[1002,"松散土层","土",6,84,50,40,33,23],[1003,"潮湿草根","草",8,95,56,42,34,24],[1004,"淤泥层","泥",10,100,62,44,35,24],[1005,"盐渍土","土",12,95,69,47,36,25],[1006,"碎石层","岩",15,76,80,51,38,26],[1007,"腐殖土","土",18,56,90,56,40,26],[1008,"黏泥层","泥",21,40,97,61,42,27],[1009,"灰砂岩","岩",24,29,100,67,44,28],[1010,"褐铁土","土",28,20,95,74,47,29],[1011,"沥青泥","泥",32,14,84,82,50,31],[1012,"页岩层","岩",36,11,69,89,54,32],[1013,"白盐晶","晶",40,8,56,95,57,34],[1014,"蓝泥岩","岩",45,6,42,99,62,36],[1015,"蛇纹岩","岩",50,5,32,100,67,38],[1016,"暗红晶","晶",56,4,24,95,74,41],[1017,"黄铁矿层","岩",62,3,18,86,81,44],[1018,"玄武岩","岩",68,2,14,74,87,47],[1019,"绿萤晶","晶",75,2,11,61,93,51],[1020,"致密岩","岩",82,2,9,50,98,56],[1021,"紫水晶","晶",90,1,7,40,100,61],[1022,"磁铁矿层","岩",100,1,5,30,98,69],[1023,"黑曜岩","岩",110,1,4,23,91,77],[1024,"深海晶","晶",120,1,3,18,81,85],[1025,"骨化岩","岩",130,1,3,15,70,91],[1026,"星纹晶","晶",142,1,2,12,57,98],[1027,"熔铸岩","岩",155,1,2,9,46,100],[1028,"血髓晶","晶",170,1,1,7,36,97],[1029,"陨铁岩","岩",185,1,1,6,28,88],[1030,"虚空晶核","晶",200,1,1,5,23,77]],"宝石表":[["宝石编号","宝石名称","效果","加成值","价格","颜色","适用装备"],[801,"赤焰石","攻击加成",9,48,"FF625B","武器|工具"],[802,"黄晶石","挖掘加成",15,34,"FFBD46","工具|武器"],[803,"紫星石","暴击率",6,40,"C793FF","工具|武器|护甲|帽子|背包"],[804,"碧心石","生命上限",10,46,"63E99D","护甲|帽子|背包"],[805,"冰蓝石","护甲",2,44,"56CDFF","护甲|帽子|背包"],[806,"风灵石","使用速度",8,50,"75F2EF","工具|武器|护甲|帽子|背包"]],"铁匠表":[["装备类型","强化效果","每级加成","强化上限","首级费用","每级递增费用","孔位上限","首孔费用","每孔递增费用"],["工具","挖掘加成",12,10,22,14,3,30,25],["武器","攻击加成",10,10,22,14,3,30,25],["护甲","护甲",2,10,22,14,3,30,25],["帽子","生命上限",5,10,22,14,3,30,25],["背包","生命上限",6,10,22,14,3,30,25]],"宠物表":[["宠物编号","宠物名称","能力","效果值","间隔秒数","触发血量百分比","品质","价格","掉落权重","图标"],[701,"赤尾狐","自动攻击",8,1.2,0,"蓝",98,15,"狐"],[702,"钻地鼹","自动挖掘",5,1,0,"绿",65,18,"鼹"],[703,"驮包龟","储物扩容",4,0,0,"绿",70,14,"龟"],[704,"月光兔","低血治疗",12,90,30,"紫",125,10,"兔"]],"词条表":[["词条编号","词条名称","效果","最小值","最大值","抽取权重","适用类型","单位说明"],[1,"精准","暴击率",5,15,18,"工具|武器|护甲|帽子|背包","百分点"],[2,"猛击","暴击伤害",15,40,10,"工具|武器|护甲|帽子","百分点，基础暴伤150%"],[3,"强攻","攻击加成",8,25,18,"工具|武器|帽子","百分比"],[4,"迅捷","使用速度",6,18,14,"工具|武器|帽子","百分比"],[5,"掘进","挖掘加成",10,30,16,"工具|武器|背包","百分比"],[6,"坚韧","生命上限",5,12,18,"背包|护甲|帽子","点"],[7,"厚甲","护甲",1,3,16,"背包|护甲|帽子","点"],[8,"再生","每秒回血",1,3,12,"背包|护甲|帽子","点/秒"],[9,"汲取","攻击吸血",1,2,8,"工具|武器|护甲","实际伤害百分比"],[10,"破防","忽略护甲",10,30,10,"工具|武器","百分比"],[11,"急救","立即回复",5,15,10,"药品","点"],[12,"滋养","持续回复",1,4,10,"药品","点/秒，至少持续3秒"],[13,"悠长","延长药效",2,5,10,"药品","秒，至少每秒回复1点"],[14,"浓缩","治疗加成",10,25,10,"药品","百分比"],[15,"焕新","额外治疗",3,8,10,"药品","使用时额外恢复生命上限百分比"]],"物品品质表":[["物品编号","物品名称","固定品质"],[101,"铁铲","白"],[102,"矿镐","白"],[103,"重锤","红"],[104,"园艺铲","绿"],[105,"铜镐","绿"],[106,"钢铲","蓝"],[107,"破岩锤","蓝"],[108,"晶石镐","紫"],[109,"动力钻","橙"],[110,"地心钻","红"],[201,"小背包","白"],[202,"中背包","绿"],[203,"大背包","蓝"],[204,"超大背包","紫"],[301,"护甲","蓝"],[401,"帽子","绿"],[501,"M1911","白"],[502,"Glock 17","白"],[503,"MP5","绿"],[504,"AK-47","绿"],[505,"M4A1","蓝"],[506,"沙漠之鹰","蓝"],[507,"P90","紫"],[508,"SCAR-L","紫"],[509,"AUG","橙"],[510,"AWM","红"]],"商人表":[["关卡编号","必卖编号（竖线分隔）","随机件数","随机池（编号:权重）","最低售价百分比","最高售价百分比"],[1,"201|502|601|105",2,"102:15|104:15|202:10|301:15|401:15|602:20|603:10",105,115],[2,"202|503|603|106",3,"104:15|105:15|106:10|301:15|401:15|604:20|605:10",105,115],[3,"203|505|605|108",3,"106:15|107:15|301:10|401:10|506:15|507:10|606:15|607:10",105,115],[4,"204|508|607|109",4,"107:15|108:15|109:10|301:10|401:10|509:15|608:20|609:5",105,115],[5,"204|510|610|110",4,"108:15|109:15|110:10|508:10|509:10|607:15|608:15|609:10",105,115]],"物品价格表":[["物品编号","物品名称","基础原价（钻石）"],[101,"铁铲",14],[102,"矿镐",20],[103,"重锤",90],[104,"园艺铲",19],[105,"铜镐",28],[106,"钢铲",34],[107,"破岩锤",40],[108,"晶石镐",48],[109,"动力钻",56],[110,"地心钻",72],[201,"小背包",22],[202,"中背包",32],[203,"大背包",42],[204,"超大背包",55],[301,"护甲",42],[401,"帽子",28],[501,"M1911",22],[502,"Glock 17",28],[503,"MP5",35],[504,"AK-47",40],[505,"M4A1",46],[506,"沙漠之鹰",50],[507,"P90",58],[508,"SCAR-L",62],[509,"AUG",70],[510,"AWM",85]],"关卡表":[["章节编号","章节名称","难度","难度提示","关卡编号","层数","边长","物品概率","怪物概率","分层布局（斜杠换行，竖线分层，循环使用）","商人配置编号","首层目标挖掘度","末层目标挖掘度","挖掘度浮动范围","布局同材质权重倍率","怪物生命倍率","怪物伤害倍率"],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",1,3,3,0.16,0.12,"草土草/土岩土/草土草|土草土/岩土岩/土岩草",1,6,10,6,2,1,2.7],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",2,4,4,0.16,0.129,"土泥泥土/岩土土岩/岩土土岩/土泥泥土|泥岩岩泥/土土泥土/土泥土土/泥岩岩泥|草泥土草/泥土岩土/土岩土泥/草土泥草",1,11,15,6,2,1.189,1.07],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",1,4,5,0.115,0.138,"土泥岩泥土/泥土岩土泥/岩岩晶岩岩/泥土岩土泥/土泥岩泥土|岩土泥土岩/土岩泥岩土/泥泥晶泥泥/土岩泥岩土/岩土泥土岩|岩岩土岩岩/泥土泥土泥/土泥晶泥土/泥土泥土泥/岩岩土岩岩",2,16,21,12,2,1.396,0.97],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",2,4,5,0.115,0.147,"泥岩岩岩泥/岩晶土晶岩/岩土晶土岩/岩晶土晶岩/泥岩岩岩泥|岩泥晶泥岩/泥岩泥岩泥/晶泥晶泥晶/泥岩泥岩泥/岩泥晶泥岩",2,22,27,12,2,1.621,0.875],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",3,5,5,0.115,0.156,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",2,28,33,12,2,1.864,0.615],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",1,4,5,0.1,0.165,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,34,40,20,2,2.125,1.04],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",2,5,5,0.1,0.174,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",3,41,47,20,2,2.404,0.75],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",3,5,5,0.1,0.183,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",3,48,54,20,2,2.701,0.705],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",4,6,5,0.1,0.192,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,55,61,20,2,3.016,0.53],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",1,5,5,0.09,0.201,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,62,69,32,2,3.349,0.94],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",2,5,5,0.09,0.21,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,70,77,32,2,3.7,0.9],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",3,6,5,0.09,0.219,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,78,85,32,2,4.069,0.68],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",4,6,5,0.09,0.228,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,86,93,32,2,4.456,0.64],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",5,7,5,0.09,0.237,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,94,101,32,2,4.861,0.51],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",6,8,5,0.09,0.246,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,102,109,32,2,5.284,0.42],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",1,6,5,0.08,0.255,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,110,120,48,2,5.725,0.81],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",2,6,5,0.08,0.264,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,121,131,48,2,6.184,0.78],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",3,7,5,0.08,0.273,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,132,142,48,2,6.661,0.635],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",4,7,5,0.08,0.282,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,143,153,48,2,7.156,0.595],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",5,8,5,0.08,0.291,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,154,164,48,2,7.669,0.49],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",6,8,5,0.08,0.3,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,165,175,48,2,8.2,0.47],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",7,9,5,0.08,0.309,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,176,186,48,2,8.749,0.39],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",8,10,5,0.08,0.318,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,187,197,48,2,9.316,0.33]],"药品表":[["编号","药品名称","一次性回血","每秒回血","持续秒数","价格","稀有度","掉落权重"],[601,"小血药",16,0,0,18,"白",40],[602,"草药汤",0,3,7,20,"白",32],[603,"中血药",23,0,0,26,"绿",22],[604,"活力露",8,3,6,29,"绿",18],[605,"大血药",30,0,0,38,"蓝",12],[606,"回春液",10,4,6,42,"蓝",10],[607,"紫晶露",22,3,6,54,"紫",6],[608,"生命泉",16,5,6,60,"紫",4],[609,"晨曦灵药",30,5,6,82,"橙",2],[610,"凤凰圣水",45,6,6,110,"红",1]],"怪物配置表":[["编号","名称","血量","单次伤害","每秒攻击次数","出现权重","体型","护甲"],[1,"小怪",16,8,0.85,52,"小",0],[2,"中怪",22,9,0.85,33,"中",3],[3,"大怪",29,10,0.85,15,"大",6]],"背包表":[["编号","名称","形状","扩容格数","掉落权重","获得层数"],[201,"小背包","格1",2,55,1],[202,"中背包","格11",4,28,-1],[203,"大背包","格11/10",6,13,-1],[204,"超大背包","格11/11",8,4,-1]],"挖掘工具表":[["编号","名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","挖掘范围"],[101,"铁铲","格1/1",3,1,5,20,-1,"铁铲","单格"],[102,"矿镐","格11/01",8,3,2,18,-1,"矿镐","竖2"],[103,"重锤","格11",18,6,1,15,-1,"重锤","方4"],[104,"园艺铲","格1",4,1,4,14,-1,"铁铲","单格"],[105,"铜镐","格11",7,2,3,12,-1,"矿镐","竖2"],[106,"钢铲","格1/1",6,2,4,10,-1,"铁铲","单格"],[107,"破岩锤","格11/10",25,7,1,7,-1,"重锤","方4"],[108,"晶石镐","格111/010",14,4,2,5,-1,"矿镐","竖2"],[109,"动力钻","格11/01",8,2,4,3,-1,"矿镐","单格"],[110,"地心钻","格11/11",12,3,3,1,-1,"重锤","方4"]],"武器表":[["编号","武器名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","作用范围"],[501,"M1911","格1/1",1,6,3,20,1,"枪械","单格"],[502,"Glock 17","格1",2,5,4,18,-1,"枪械","单格"],[503,"MP5","格11/01",3,12,2,15,-1,"枪械","单格"],[504,"AK-47","格111",1,9,3,14,-1,"枪械","单格"],[505,"M4A1","格1/1",2,10,3,12,-1,"枪械","单格"],[506,"沙漠之鹰","格11",3,18,2,10,-1,"枪械","单格"],[507,"P90","格11",1,8,5,7,-1,"枪械","单格"],[508,"SCAR-L","格11/10",2,20,2,5,-1,"枪械","单格"],[509,"AUG","格111",3,12,4,3,-1,"枪械","单格"],[510,"AWM","格1/1/1",1,16,4,1,-1,"枪械","单格"]],"稀有度表":[["品质","怪物权重","物品权重","血量倍率","伤害倍率","攻速倍率","怪物额外护甲","攻挖倍率","穿戴额外护甲","词条数"],["白",55,55,1,1,1,0,1,0,0],["绿",25,25,1.1400000000000001,1.09,1.05,1,1.25,2,0],["蓝",12,12,1.28,1.18,1.1,2,1.55,4,1],["紫",5,5,1.42,1.27,1.15,3,2,6,2],["橙",2,2,1.56,1.3599999999999999,1.2,4,2.6,8,3],["红",1,1,1.7000000000000002,1.45,1.25,5,3.5,10,4]]},DEFAULT_MOBS=DEFAULTS.怪物配置表
 const PLAYER={max:100,regen:0,recovery:18,fieldMed:false,armor:0}
 const blessings=[
  ['磐石','生命上限',5,''],['烈焰','攻击加成',3,'%'],['破岩','挖掘加成',4,'%'],
@@ -965,18 +924,7 @@ function petWork(now){
  if(t.skill==='低血治疗'){petHeal(now);return}
  if(['#bundles','#shop','#inspect','#skip','#settings','#medicine'].some(s=>$(s).open)){if(walker)walkTo(t,-1,now);return}
  let index=-1
- if(t.skill==='自动拾取'){
- if(now<petClock)return
- let amount=0
- for(let i=0;i<tiles.length&&amount<t.value;i++){
- let cell=tiles[i]
- if(cell.state!=='item'||!pickupDrop(cell.drop))continue
- cell.state='done';delete cell.drop;loot++;amount++;paint(cell,i);pop(board.children[i],'鹊 +1')
- }
- if(amount){petCue(t,now);drawPack();status()}
- else petClock=now+300
- return
- }
+
  let fighting=t.skill==='自动攻击'
  if(!fighting&&tiles.some(x=>x.state==='mob')){walkTo(t,-1,now);return}
  for(let i=0;i<tiles.length;i++){
@@ -1277,8 +1225,6 @@ function place(arr,id,i,mask=opened){
  cells.forEach(k=>arr[k]=id);return true
 }
 
-
-
 const petIcons={
  狐:'k...........k/kok.......kok/ko ok.....kook/kowokkk kkowok/k oooooooooo k/k oykookoyoo k/kowkkookkwwok/.kwwwwkwww wk/..kwwwkwwwk/...kkwwwkk/....koook/....kk.kk',
  鼹:'....kkkkk/...kddssdk/..kdsssd ddk/.kdsdddddddk/.kddkkddkkdk/.kddwwrrwwdk/..kdwwwwwdk/.kkkdddd dkkk/kwwwkdddkwwwk/kkkkkkkkkkkkk',
@@ -1291,7 +1237,7 @@ function petImage(key){
  return svg(pixel(lines.join('/'),Math.floor((16-width)/2),Math.floor((16-lines.length)/2)),16)
 }
 function loadPets(rows){
- return rows.slice(1).map(([key,name,skill,value,seconds,threshold,grade,price,weight,face],i)=>{
+ return rows.slice(1).filter(r=>r[2]!=='自动拾取').map(([key,name,skill,value,seconds,threshold,grade,price,weight,face],i)=>{
  let rank=[...'白绿蓝紫橙红'].indexOf(grade)
  if(!key||!name||/[<>&]/.test(name)||!Object.hasOwn(petIcons,face)||rank<0||!['自动攻击','自动挖掘','储物扩容','低血治疗','自动拾取'].includes(skill)||[value,seconds,threshold,price,weight].some(v=>!Number.isFinite(+v)||v<0)||!Number.isInteger(+value)||value<1||!Number.isInteger(+price)||price<1||threshold>100||skill==='低血治疗'&&threshold<1||skill!=='储物扩容'&&seconds<.1||skill==='储物扩容'&&value>16)throw Error('宠物表第 '+(i+2)+' 行参数错误')
  return {key:String(key),name,skill,face,value:+value,interval:+seconds*1000,threshold:+threshold,type:'宠物',rank,price:+price,weight:+weight,slots:skill==='储物扩容'?+value:0,grid:['1'],offset:0,cells:[0],power:0,attack:0,hz:0,at:-1,pic:9}
@@ -1304,7 +1250,7 @@ function petText(t){
  case '自动挖掘':return period+'挖一格，力度 '+t.value
  case '储物扩容':return '额外开放 '+t.slots+' 格，可与背包叠加'
  case '低血治疗':return '血量≤'+t.threshold+'% 回复 '+t.value+'，冷却 '+t.interval/1000+' 秒'
- case '自动拾取':return period+'自动拾取 '+t.value+' 件物品'
+
  }
 }
 function capacity(w){return Math.min(25,initialSlots.length+(gifts.safe.owned?4:0)+(TOOLS[w[0]]?.slots||0)+(TOOLS[w[3]]?.slots||0)+(TOOLS[w[4]]?.slots||0))}
@@ -1397,18 +1343,18 @@ function randomDrop(){
  let pool=all.filter(t=>t.rank<=stage&&t.type!=='药品'&&t.type!=='宠物')
  if(!pool.length)pool=all
  let category=Math.random()
- if(category>=.055&&category<.205){
+ if(category>=.060&&category<.210){
  let tier=0
  while(tier<Math.min(3,stage)&&Math.random()<.15+.04*stage)tier++
  return dropGem(tier)
  }
  let special=all.filter(t=>t.rank<=stage&&t.type===(category<.025?'药品':'宠物'))
- if(category<.055&&special.length)pool=special
+ if(category<.060&&special.length)pool=special
  let q=weightedPick(quality.filter((q,i)=>q[2]&&pool.some(t=>t.rank===i)),x=>x[2]*Math.pow(1+stage*.55,quality.indexOf(x)))
  return instance(weightedPick(pool.filter(t=>t.rank===quality.indexOf(q)),t=>t.weight))
 }
 
-let smithRules,stoneList,smithPage=0,smithId=null,chosenHole=0
+let smithRules,stoneList,smithPage=1,smithId=null,chosenHole=0
 const gearTypes=['工具','武器','护甲','帽子','背包']
 function forgeConfig(c,list){
  const rules={},ids=new Set(list.map(t=>String(t.key)))
@@ -1568,17 +1514,91 @@ function blaster(t){
  return svg(pixel(rows,1,Math.floor((n-h.length)/2)),n)
 }
 
-
-
-
-
-
-
-
 const storage=Array(40).fill(null)
+let storePage=0
+function storeId(t){
+ let id=TOOLS.indexOf(t)
+ return id<0?TOOLS.push(t)-1:id
+}
+function storedIds(){return [...new Set(storage.filter(Boolean))].map(storeId)}
+function removeStored(t){storage.forEach((x,i)=>{if(x===t)storage[i]=null})}
+function samePage(cells){return cells&&cells.every(i=>Math.floor(i/20)===Math.floor(cells[0]/20))}
+function organize(store){
+ const list=store?storage:bag,locked=gifts.safe.owned?opened.slice(0,4):[]
+ const ids=store?storedIds():[...new Set(bag.filter(id=>id!=null))]
+ const fixed=store?[]:ids.filter(id=>locked.some(i=>bag[i]===id))
+ const out=list.map(x=>fixed.includes(x)?x:null)
+ const mask=store?storage.map((_,i)=>i):opened.filter(i=>!locked.includes(i)).sort((a,b)=>a-b)
+ ids.sort((a,b)=>TOOLS[b].cells.length-TOOLS[a].cells.length||TOOLS[a].type.localeCompare(TOOLS[b].type,'zh')||TOOLS[b].rank-TOOLS[a].rank||TOOLS[a].name.localeCompare(TOOLS[b].name,'zh'))
+ for(const id of ids){
+ if(fixed.includes(id))continue
+ if(!mask.some(i=>(!store||samePage(footprint(id,i,40)))&&place(out,id,i,mask)))return false
+ }
+ list.splice(0,list.length,...out.map(x=>store&&x!=null?TOOLS[x]:x))
+ return true
+}
+$('#sortBag').onclick=()=>{
+ if(drag)return
+ let ok=organize(false);drawPack()
+ let b=$('#sortBag');b.textContent=ok?'已整理':'保留原位';setTimeout(()=>b.textContent='自动整理',1100)
+}
+$('#sortStore').onclick=()=>{storePage=0;renderStorage(organize(true)?'仓库已整理':'空间受限，已保留原位')}
+$('#prevStore').onclick=()=>{storePage=0;renderStorage()}
+$('#nextStore').onclick=()=>{storePage=1;renderStorage()}
+function dragCard(e,finish){
+ const start=e.onpointerdown
+ e.onpointerdown=ev=>{
+ if(!ev.isPrimary||ev.button!==0||drag)return
+ start?.(ev)
+ e.setPointerCapture(ev.pointerId)
+ let ghost
+ e.onpointermove=v=>{
+ if(!ghost&&Math.hypot(v.clientX-ev.clientX,v.clientY-ev.clientY)>7){
+ cancelPreview();ghost=e.cloneNode(true);ghost.className='floatItem';document.body.append(ghost)
+ }
+ if(ghost){ghost.style.left=v.clientX+'px';ghost.style.top=v.clientY+'px'}
+ }
+ e.onpointercancel=e.onpointerup=v=>{
+ e.onpointermove=e.onpointercancel=e.onpointerup=null
+ ghost?.remove()
+ if(v.type==='pointerup'&&!e.suppressClick)finish(document.elementFromPoint(v.clientX,v.clientY),!!ghost)
+ }
+ }
+}
+function moveStored(t,i,target){
+ if(storage[i]!==t)return
+ const pageButton=target?.closest('#nextStore,#prevStore')
+ if(pageButton&&!pageButton.disabled){
+ const page=pageButton.id==='nextStore'?1:0
+ const id=storeId(t)
+ for(let k=page*20;k<page*20+20;k++){
+ const cells=freeStorage(id,k)
+ if(!cells)continue
+ removeStored(t);cells.forEach(n=>storage[n]=t);storePage=page
+ return renderStorage('已移至第 '+(page+1)+' 页')
+ }
+ return renderStorage('另一页没有合适的空位')
+ }
+ const j=Number(target?.closest('.storeCell')?.dataset.pos)
+ if(!Number.isInteger(j))return
+ const id=storeId(t),delta=i-storage.indexOf(t)
+ const cells=footprint(id,j-delta,40)
+ if(!samePage(cells)||!cells.includes(j))return renderStorage('目标位置放不下')
+ const other=storage[j]
+ if(other&&other!==t){
+ const back=footprint(storeId(other),i-(j-storage.indexOf(other)),40)
+ if(!samePage(back)||!back.includes(i)||back.some(k=>cells.includes(k)||storage[k]&&storage[k]!==t&&storage[k]!==other)||
+ cells.some(k=>storage[k]&&storage[k]!==t&&storage[k]!==other))return renderStorage('两个物品无法互换位置')
+ removeStored(t);removeStored(other)
+ back.forEach(k=>storage[k]=other);cells.forEach(k=>storage[k]=t)
+ return renderStorage('已交换位置')
+ }
+ if(cells.some(k=>storage[k]&&storage[k]!==t))return renderStorage('目标位置放不下')
+ removeStored(t);cells.forEach(k=>storage[k]=t);renderStorage('已移动 '+t.name)
+}
 function freeStorage(id,index){
  let cells=footprint(id,index,storage.length)
- return cells&&cells.every(i=>!storage[i])?cells:null
+ return samePage(cells)&&cells.every(i=>!storage[i])?cells:null
 }
 function deposit(id,index=null){
  if(camp?.npc!=='keeper'||id==null||![...hands,...wear,...bag].includes(id))return '物品不存在'
@@ -1591,7 +1611,7 @@ function deposit(id,index=null){
  if(reason)return reason
  if(!discardItem({id,floor:-1}))return '无法存入'
  for(let i of cells)storage[i]=t
- renderStorage('已存入 '+t.name+' · 仓库物品死亡保留')
+ storePage=Math.floor(cells[0]/20);renderStorage('已存入 '+t.name+' · 仓库物品死亡保留')
  return ''
 }
 function withdraw(t){
@@ -1602,11 +1622,13 @@ function withdraw(t){
  return ''
 }
 function renderStorage(message){
- let grid=$('#storageGrid'),offset=grid.scrollTop
+ let grid=$('#storageGrid')
+ $('#prevStore').disabled=!storePage;$('#nextStore').disabled=!!storePage
+ $('#storePage').textContent=' '+(storePage+1)+'/2 '
  $('#stored').textContent=storage.filter(Boolean).length+' / 40 格'
- $('#storeTip').textContent=message||'上下滑动 · 拖入或长按存取 · 死亡保留'
+ $('#storeTip').textContent=message||'拖动整理 · 拖到翻页键移页 · 长按存取或合成'
  grid.innerHTML=''
- storage.forEach((t,i)=>{
+ storage.forEach((t,i)=>{if(Math.floor(i/20)!==storePage)return
  let e=document.createElement('button')
  e.className='storeCell';e.dataset.pos=i
  e.setAttribute('aria-label',t?t.name:'仓库空格 '+(i+1))
@@ -1615,11 +1637,11 @@ function renderStorage(message){
 
  e.style.color='#fff4cd'
  if(storage.indexOf(t)===i)e.innerHTML=picture(t)+t.name+badge(t)
- bindPreview(e,t)
+ bindPreview(e,t);dragCard(e,(target,moved)=>{if(moved)moveStored(t,i,target)})
  }else e.textContent='·'
  grid.append(e)
  })
- grid.scrollTop=offset||0
+
 }
 let viewing=null
 function inspect(id,floor=-1,preview=null){
@@ -1630,9 +1652,9 @@ function inspect(id,floor=-1,preview=null){
  $('#portrait').innerHTML=picture(t)
  $('#layout').style.gridTemplateColumns='repeat('+t.grid[0].length+',14px)'
  $('#layout').innerHTML=[...t.grid.join('')].map(v=>'<i class="'+(v==='0'?'gap':'')+'"></i>').join('')
- let stats=[['类型',t.type==='武器'?'枪械':t.type],['品质',t.grade],['占用',t.cells.length+' 格'],['编号',t.key]]
+ let stats=[['类型',t.type==='武器'?'枪械':t.type],['占用',t.cells.length+' 格']]
  if(t.hz)stats.push(['作用范围',t.area==='竖2'?'向上 2 格':t.area==='方4'?'左上 2×2':'单格'])
- if(t.hz){let v=activeStats(t);stats.push(['攻击',v.attack],['挖掘',v.power],['每秒次数',v.hz],['暴击率',v.crit+'%'],['暴击伤害',Math.round(v.mult*100)+'%'])}
+ if(t.hz){let v=activeStats(t);stats.push(t.type==='武器'?['秒伤',+(v.attack*v.hz).toFixed(2)]:['每秒挖掘',+(v.power*v.hz).toFixed(2)]);stats.push(['攻击',v.attack],['挖掘',v.power],['每秒次数',v.hz],['暴击率',v.crit+'%'],['暴击伤害',Math.round(v.mult*100)+'%'])}
  if(t.type==='宝石')stats.push(['效果',gemText(t)]);if(t.skill)stats.push(['特长',t.skill]);if(t.slots)stats.push(['扩容','+'+t.slots+' 格'])
  if(['护甲','帽子','背包'].includes(t.type))stats.push([mainStat(t),'+'+total([t],mainStat(t))])
  if(t.type==='药品')stats.push(['立即回血',t.instant],['每秒回血',t.rate],['持续',t.duration+' 秒'],['价格',t.price+' 钻'])
@@ -1644,13 +1666,32 @@ function inspect(id,floor=-1,preview=null){
  $('#affixes').style.color=t.color
  let rule=smithRules[t.type],slots=t.sockets||[]
  $('#socketList').textContent=rule?('强化 +'+(t.plus||0)+' · 孔位 '+slots.length+'/'+rule.holes+(t.plus?' · '+effectText(rule.effect,boostTotal(rule,t.plus)):'')+' '+slots.map(g=>g?g.name+' '+gemText(g):'◇空孔').join(' / ')):t.type==='宝石'?'适用：'+t.allowed.join('、'):''
- if(t.type==='宝石')$('#affixes').innerHTML='在补给站找铁匠镶嵌'
+ if(rule&&slots.length){
+ $('#socketList').textContent='强化 +'+(t.plus||0)+' · 孔位 '+slots.length+'/'+rule.holes
+ for(let g of slots)$('#socketList').insertAdjacentHTML('beforeend','<span class="gemChip">'+(g?gemArt(g)+gemText(g):'◇ 空孔')+'</span>')
+ }
+ if(t.type==='宝石')$('#affixes').innerHTML=gemTiers.map((s,i)=>'<span class="gemChip" style="opacity:'+(i===t.tier?1:.42)+'">'+gemArt(t)+s.slice(0,-1)+'</span>').join('')
  $('#discard').hidden=!!preview
  $('#explain').textContent=t.sockets?.some(Boolean)&&!preview?'丢弃将同时失去已镶嵌的宝石':t.skill?petText(t)+' · 装备后自动生效':preview?'商品预览 · 手持属性含当前穿戴加成':floor>=0?'地面掉落':hands.includes(id)?'手持栏':wear.includes(id)?'已穿戴':'物品栏'
  if(!preview&&floor<0&&gifts.safe.owned)$('#explain').textContent+=insured(id)?' · 已保险，死亡保留':' · 未保险，死亡丢失'
  const stored=!!preview&&storage.includes(t)
  $('#transfer').hidden=camp?.npc!=='keeper'||(!stored&&(preview||floor>=0))
  $('#transfer').textContent=stored?'取出':'存入'
+ const merge=$('#combine')
+ merge.hidden=t.type!=='宝石'||!(stored||(!preview&&floor<0&&bag.includes(id)))
+ if(!merge.hidden){
+ const group=gemGroups(stored).find(x=>x.ids.includes(stored?storeId(t):id))
+ merge.disabled=!group?.next||group.ids.length<2
+ merge.textContent=!group?.next?'已满级':merge.disabled?'差 1 颗':'合成 ×2'
+ merge.onclick=()=>{
+ const key=stored?storeId(t):id
+ const msg=mergeGem(key,stored)
+ if(camp)renderStation(msg)
+ $('#inspect').close()
+ inspect(stored?null:id,-1,stored?TOOLS[key]:null)
+ $('#explain').textContent=msg
+ }
+ }
  if(stored)$('#explain').textContent='营地仓库 · 死亡保留'
  $('#inspect').showModal()
 }
@@ -1659,6 +1700,7 @@ function discardReason(id){
  return ''
 }
 function discardItem({id,floor}){
+ if(floor<0&&storage.includes(TOOLS[id])){removeStored(TOOLS[id]);return true}
  if(floor>=0){tiles[floor].state='done';paint(tiles[floor],floor);status();return true}
  if(discardReason(id))return false
  if(TOOLS[id].slots)resizeSlots(opened,bag,capacity(wear.map(x=>x===id?null:x)))
@@ -1791,7 +1833,7 @@ function moveDrag(ev){
  let cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.storeCell')
  if(cell){
  let a=d.e.gameSlot,cells=freeStorage(a.id,+cell.dataset.pos-a.delta)
- if(cells)cells.forEach(i=>$('#storageGrid').children[i].classList.add('over'))
+ if(cells)cells.forEach(i=>$('#storageGrid').children[i%20].classList.add('over'))
  else cell.classList.add('bad')
  return
  }
@@ -1831,6 +1873,12 @@ function finishDrag(ev){
  return
  }
  if(ev.type==='pointerup'){
+ if(d.ghost&&camp?.npc==='smith'&&smithPage===2&&document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.smithItem')){
+ const id=d.e.gameSlot.id
+ if(ownedGear().includes(id)){smithId=id;chosenHole=0;forgeRender()}
+ else forgeRender('请拖入可开孔装备')
+ d.ghost.remove();drawPack();return
+ }
  if(d.ghost&&camp?.npc==='keeper'){
  let cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.storeCell')
  if(cell){
@@ -1863,7 +1911,7 @@ function rawPicture(t){if(t.type==='工具'&&/动力钻|地心钻/.test(t.name))
  return svg(pixel('........kkkkkk/.......kwwttttk/......kwttttvtk/.....kkkkkkkkkk/....ksskyyokddk/...kwwwskookddk/..kssddwskkkkk/.kwwssddskkoo k/.kssddsk..kbok/kwwssk....kbbk/ksdk......kkkk/kk'.replace('oo k','ook'),0,2).replaceAll('4eeded',core?'ff4436':'52dfff').replaceAll('713da5',core?'ffac38':'3175bf'),16)
  }if(t.type==="宝石")return gemArt(t);if(t.type==="宠物")return petImage(t.face);if(t.pic===8)return svg(pixel('.....kkkkkk/.....kooyyk/.....kkkkkk/.....kwssk/.....kwssk/....kwwsssk/...kwwsssssk/..kwwsssssssk/..kwrrrrrrrrk/..kwrrrwwrrrk/..krrrwwwwrrk/..krrrrwwrrrk/...krrrrrrrk/....kkkkkkk'),16);return t.pic===7?blaster(t):t.pic===6?icon(3):t.pic<3?icon(t.pic):gearIcons[t.pic-3]}
 function badge(t){
- return '<span class="grade" aria-hidden="true" style="background:'+t.color+'">'+(t.type==='宝石'?(t.tier??0)+1:t.grade)+'</span>'
+ return ''
 }
 function frameCell(e,list,i,t){
  const same=j=>list[j]===list[i]
@@ -1901,7 +1949,7 @@ function drawPack(){
  if(!empty){
  let t=TOOLS[id]
  e.style.color='#fff2cd';e.style.setProperty('--q',t.color);if(type!==2)e.dataset.quality=t.grade
- e.setAttribute('aria-label',t.name+'，'+t.grade+'色品质');e.title=t.name+' · '+t.grade+'色品质 · '+t.cells.length+' 格'+(t.hz?' · 挖 '+t.power+' 攻 '+t.attack+' 每秒 '+t.hz+' 次':' · '+mainStat(t)+' +'+total([t],mainStat(t)))+(t.slots?' · 扩容 '+t.slots+' 格':'')
+ e.setAttribute('aria-label',t.name);e.title=t.name+' · '+t.cells.length+' 格 · '+tradeInfo(t)
  if(t.type==='宝石')e.title=t.name+' · '+gemText(t)
  if(type===2){
  delta=i-bag.indexOf(id)
@@ -2327,8 +2375,8 @@ addEventListener('blur',stop);document.addEventListener('visibilitychange',stop)
 board.oncontextmenu=e=>e.preventDefault()
 
 
-function ownedGear(){return [...new Set([...hands,...wear,...bag])].filter(id=>id!=null&&gearTypes.includes(TOOLS[id].type))}
-function usableGems(t){return [...new Set(bag)].filter(id=>id!=null&&TOOLS[id].type==='宝石'&&TOOLS[id].allowed.includes(t.type))}
+function ownedGear(){return [...new Set([...hands,...wear,...bag,...storedIds()])].filter(id=>id!=null&&gearTypes.includes(TOOLS[id].type))}
+function usableGems(t){return [...new Set([...bag,...storedIds()])].filter(id=>id!=null&&TOOLS[id].type==='宝石'&&TOOLS[id].allowed.includes(t.type))}
 function quote(t,kind){
  let r=smithRules[t.type],n=t.plus||0,k=t.sockets?.length||0
  if(kind==='drill')return k>=r.holes?null:r.base+k*r.extra
@@ -2340,13 +2388,7 @@ function boostTotal(r,n){
 function breakRisk(n){return [1,2,3,5,8,12,17,23,30,40][n]??40}
 function forgeDo(op,id,arg,slot=0){
  if(camp?.npc!=='smith')return '请先进入补给站的铁匠铺'
- if(op==='buy'){
- let gem=stoneList[arg]&&makeGem(stoneList[arg],0)
- if(!gem)return '请选择宝石'
- if(diamonds<gem.price)return '钻石不足'
- if(!receive({...gem}))return '物品栏已满，未扣款'
- diamonds-=gem.price;drawPack();tone(1050);return '已购买'+gem.name
- }
+
  if(!ownedGear().includes(id))return '请选择一件装备'
  let t=TOOLS[id],holes=t.sockets||[]
  if(op==='drill'||op==='boost'){
@@ -2381,19 +2423,20 @@ function forgeDo(op,id,arg,slot=0){
  if(op==='insert'){
  if(holes[slot])return '请先拆下原宝石'
  if(!usableGems(t).includes(arg))return '请选择可用宝石'
- holes[slot]=TOOLS[arg];bag[bag.indexOf(arg)]=null
+ holes[slot]=TOOLS[arg];if(storage.includes(TOOLS[arg]))removeStored(TOOLS[arg]);else bag[bag.indexOf(arg)]=null
  }else{
  if(!holes[slot])return '当前是空孔'
- if(!receive(holes[slot]))return '物品栏已满，宝石仍保留在孔中'
+ if(storage.includes(t)&&storage.includes(null))storage[storage.indexOf(null)]=holes[slot]
+ else if(!receive(holes[slot]))return '物品栏已满，宝石仍保留在孔中'
  holes[slot]=null
  }
  }else return '操作无效'
  drawPack();tone(op==='boost'?680:410)
- return ({drill:'开孔成功，切换到镶嵌即可使用',boost:'强化成功 · '+t.name,insert:'宝石已镶嵌，装备时生效',out:'宝石已放回物品栏'})[op]
+ return ({drill:'开孔成功，切换到镶嵌即可使用',boost:'强化成功 · '+t.name,insert:'宝石已镶嵌，装备时生效',out:'宝石已取下'})[op]
 }
-function gemGroups(){
+function gemGroups(stored){
  const groups=new Map()
- for(const id of new Set(bag)){
+ for(const id of new Set(stored?storedIds():bag)){
  const g=TOOLS[id]
  if(g?.type!=='宝石')continue
  const tier=g.tier??0,base=stoneList.find(b=>b.key===g.key)
@@ -2404,38 +2447,33 @@ function gemGroups(){
  }
  return [...groups.values()]
 }
-function mergeGem(id){
- if(camp?.npc!=='smith')return '请先进入铁匠铺'
- const group=gemGroups().find(x=>x.ids.includes(id))
+function mergeGem(id,stored){
+ const group=gemGroups(stored).find(x=>x.ids.includes(id))
+
+
  if(!group?.next||group.ids.length<2)return '需要两颗同种同级的宝石'
- const [a,b]=group.ids
+ const a=id,b=group.ids.find(i=>i!==id)
+ if(stored){removeStored(TOOLS[b]);storage[storage.indexOf(TOOLS[a])]=group.next}
+ else bag[bag.indexOf(b)]=null
  TOOLS[a]=group.next
- bag[bag.indexOf(b)]=null
+
+
  drawPack();tone(1000)
  return '合成成功 · '+group.next.name+' · '+gemText(group.next)
 }
+let trayPage=0
 function forgeRender(message=''){
  let parent=$('#smithBody')
  $('#smithWallet').textContent='◆ '+diamonds+' 钻'
- Array.from($('#smithTabs').children).forEach((b,i)=>b.classList.toggle('chosen',i===smithPage))
- $('#smithNote').textContent=message||['购买后放入物品栏，每颗占 1 格。','点选孔位。镶嵌与拆卸免费，出售装备前请先拆下宝石。','每次开一个孔，不会改变原有词条。','碎裂后宝石先回背包，放不下转入仓库，两处都满才消失。','背包内同种同级宝石 2 合 1，免费。镶嵌中的宝石请先拆下。'][smithPage]
- if(smithPage===4){
- const groups=gemGroups()
- parent.innerHTML='<p>渣粉 → 碎片 → 裂开 → 完整 → 无暇</p>'+(groups.map(({ids,gem,next})=>
- '<div class="stoneLine">'+gemArt(gem)+'<div class="mergeInfo"><strong>'+gem.name+' × '+ids.length+'</strong><small>'+gemText(gem)+(next?' → +'+next.value+(['护甲','生命上限'].includes(next.effect)?'':'%'):'')+'</small></div><button class="act" data-merge="'+ids[0]+'" '+(!next||ids.length<2?'disabled':'')+'>'+(!next?'满级':ids.length<2?'差1颗':'合成')+'</button></div>').join('')||'<div class="emptyForge">背包内暂无宝石<br>挖掘地块、击败怪物或在铁匠铺购买</div>')
- return
- }
- if(smithPage===0){
- parent.innerHTML='<div id="stoneShop">'+stoneList.map(g=>makeGem(g,0)).map((g,i)=>'<button data-buy="'+i+'">'+gemArt(g)+'<strong style="color:'+g.color+'">'+g.name+'</strong><br>'+gemText(g)+'<small>'+g.allowed.join(' · ')+'</small><b>购买 · '+g.price+' 钻</b></button>').join('')+'</div>'
- stoneList.forEach((g,i)=>bindPreview(parent.querySelector?.('[data-buy="'+i+'"]'),makeGem(g,0)))
- return
- }
+ Array.from($('#smithTabs').children).forEach((b,i)=>b.classList.toggle('chosen',i+1===smithPage))
+ $('#smithNote').textContent=message||['','点选孔位，可使用背包和仓库宝石','从下方拖入上方装备框，点击开孔','碎裂后宝石优先退回背包，其次仓库。'][smithPage]
+
  let ids=ownedGear()
  if(!ids.includes(smithId)){smithId=ids[0];chosenHole=0}
  if(!ids.length){parent.innerHTML='<div class="emptyForge">还没有可加工的装备。<br>可以先到旅行商人处选购。</div>';return}
  let t=TOOLS[smithId],r=smithRules[t.type],holes=t.sockets||[],plus=t.plus||0
- let label=id=>hands.includes(id)?'手持':wear.includes(id)?'穿戴':'物品栏'
- let content='<select id="forgeSelect" aria-label="选择装备">'+ids.map(id=>'<option value="'+id+'" '+(id===smithId?'selected':'')+'>'+label(id)+' · '+TOOLS[id].grade+'色 '+TOOLS[id].name+' · 编号 '+(id+1)+'</option>').join('')+'</select>'
+ let label=id=>hands.includes(id)?'手持':wear.includes(id)?'穿戴':storage.includes(TOOLS[id])?'仓库':'背包'
+ let content='<select id="forgeSelect" aria-label="选择装备">'+ids.map(id=>'<option value="'+id+'" '+(id===smithId?'selected':'')+'>'+label(id)+' · '+TOOLS[id].name+'</option>').join('')+'</select>'
  content+='<div class="smithItem">'+picture(t)+'<div><b style="color:'+t.color+'">'+t.name+'</b><small>强化 '+plus+'/'+r.cap+'　孔位 '+holes.length+'/'+r.holes+'</small><small>'+effectText(r.effect,upgradeValue(t,r.effect))+'（锻造总加成）</small></div></div>'
  if(chosenHole>=holes.length)chosenHole=0
  content+='<div class="holes">'+(holes.length?holes.map((g,i)=>'<button data-hole="'+i+'" class="'+(chosenHole===i?'chosen ':'')+(g?'filled':'')+'" aria-label="第'+(i+1)+'孔">'+(g?gemArt(g):'＋')+'</button>').join(''):'尚未开孔')+'</div>'
@@ -2444,28 +2482,38 @@ function forgeRender(message=''){
  let pool=usableGems(t)
  if(!holes.length)content+='<button class="act" data-page="2">前往开孔</button>'
  else if(gem)content+='<div class="stoneLine">'+gemArt(gem)+'<div>'+gem.name+'<br>'+gemText(gem)+'</div><button class="act" data-op="out">拆下</button></div>'
- else if(!pool.length)content+='<p>没有适合此装备的宝石</p><button class="act" data-page="0">购买宝石</button>'
- else content+='<div class="stoneLine"><select id="gemSelect" aria-label="选择宝石">'+pool.map(id=>'<option value="'+id+'">'+TOOLS[id].name+' · '+gemText(TOOLS[id])+'</option>').join('')+'</select><button class="act" data-op="insert">镶嵌</button></div>'
+ else if(!pool.length)content+='<p>背包和仓库暂无适用宝石</p>'
+ else content+='<div class="stoneLine"><select id="gemSelect" aria-label="选择宝石">'+pool.map(id=>'<option value="'+id+'">'+(storage.includes(TOOLS[id])?'仓库 · ':'背包 · ')+TOOLS[id].name+' · '+gemText(TOOLS[id])+'</option>').join('')+'</select><button class="act" data-op="insert">镶嵌</button></div>'
  }else{
  let drill=smithPage===2,op=drill?'drill':'boost',cost=quote(t,op)
  let detail=drill?'打造第 '+(holes.length+1)+' 个孔位':'+'+(plus+1)+' '+effectText(r.effect,boostTotal(r,plus+1)-boostTotal(r,plus))+'<br><span style="color:#ff8878">碎裂 '+breakRisk(plus)+'% · 宝石先回背包，再入仓库，满则消失</span>'
  content+='<div class="forgeRow"><strong>'+(cost==null?'已达上限':detail)+'</strong><button class="act" data-op="'+op+'" '+(cost==null?'disabled':'')+'>'+(cost==null?'已满':(drill?'开孔':'强化')+' · '+cost+' 钻')+'</button></div>'
  }
+ if(smithPage===2){
+ trayPage=Math.min(trayPage,Math.floor((ids.length-1)/3))
+ const arrows=step=>'<button data-step="'+step+'" '+((step<0?trayPage===0:(trayPage+1)*3>=ids.length)?'disabled':'')+'>'+(step<0?'‹':'›')+'</button>'
+ content=content.slice(content.indexOf('<div class="smithItem"')).replace('<div class="holes">','<div hidden>')+'<div class="gearTray">'+arrows(-1)+ids.slice(trayPage*3,trayPage*3+3).map(id=>'<button data-gear="'+id+'" style="color:'+TOOLS[id].color+'">'+picture(TOOLS[id])+label(id)+'<br>'+TOOLS[id].name+'</button>').join('')+arrows(1)+'</div>'
+ }
  parent.innerHTML=content
+ parent.querySelectorAll('[data-gear]').forEach(e=>dragCard(e,(target,moved)=>{
+ if(moved&&!target?.closest('.smithItem'))return
+ smithId=Number(e.dataset.gear);chosenHole=0;forgeRender()
+ }))
  bindPreview(parent.querySelector?.('.smithItem'),t)
  holes.forEach((g,i)=>bindPreview(parent.querySelector?.('[data-hole="'+i+'"]'),g))
- $('#forgeSelect').onchange=e=>{smithId=Number(e.target.value);chosenHole=0;forgeRender()}
+ if($('#forgeSelect'))$('#forgeSelect').onchange=e=>{smithId=Number(e.target.value);chosenHole=0;forgeRender()}
 }
 $('#smithTabs').onclick=e=>{
  let idx=Array.from($('#smithTabs').children).indexOf(e.target)
- if(idx>=0){smithPage=idx;forgeRender()}
+ if(idx>=0){smithPage=idx+1;forgeRender()}
 }
 $('#smithBody').onclick=e=>{
  let b=e.target.closest('button')
  if(!b||b.disabled||b.suppressClick&&e.detail!==0)return
- if(b.dataset.merge!=null)return forgeRender(mergeGem(+b.dataset.merge))
- let {buy,hole,page,op}=b.dataset
- if(buy!=null)return forgeRender(forgeDo('buy',null,+buy))
+
+ if(b.dataset.step){trayPage+=Number(b.dataset.step);return forgeRender()}
+ let {hole,page,op}=b.dataset
+
  if(page!=null){smithPage=+page;return forgeRender()}
  if(hole!=null){chosenHole=+hole;smithPage=1;return forgeRender()}
  if(op)forgeRender(forgeDo(op,smithId,op==='insert'?Number($('#gemSelect').value):null,chosenHole))
@@ -2519,7 +2567,7 @@ function renderStation(message){
 for(let name of ['shrine','smith','merchant','keeper','leader'])$('#'+name).onclick=()=>{
  if(!camp||drag)return
  camp.npc=name
- if(name==='smith'){smithPage=0;smithId=selected;chosenHole=0}
+ if(name==='smith'){trayPage=0;smithPage=1;smithId=selected;chosenHole=0}
  if(name==='merchant'){camp.page=0;camp.tab='buy'}
  renderStation()
 }
@@ -2540,14 +2588,15 @@ function offersFor(stage){
 function resale(t){return Math.max(1,Math.floor(t.price*.15))}
 function tradeRows(){
  if(camp.tab==='buy')return camp.stock
- return [...new Set([...bag,...hands,...wear])].filter(id=>id!=null).map(id=>({id,item:TOOLS[id],price:resale(TOOLS[id])}))
+ return [...new Set([...bag,...hands,...wear,...storedIds()])].filter(id=>id!=null).map(id=>({id,item:TOOLS[id],price:resale(TOOLS[id])}))
 }
+function perSecond(t){const v=activeStats(t);return t.type==='武器'?'秒伤 '+ +(v.attack*v.hz).toFixed(2):'每秒挖掘 '+ +(v.power*v.hz).toFixed(2)}
 function tradeInfo(t){
  let count=t.sockets?.filter(Boolean).length
- if(count)return '含 '+count+' 颗宝石 · 售出将一并失去'
+ if(count)return (t.hz?perSecond(t)+' · ':'')+'含 '+count+' 颗宝石，随装备出售'
  if(t.type==='宝石')return gemText(t)
  if(t.skill)return petText(t)
- if(t.hz)return '攻击 '+t.attack+' · 挖掘 '+t.power+' · '+t.hz+'次/秒'
+ if(t.hz)return perSecond(t)
  if(t.type==='药品')return describe(t)
  return (t.slots?'扩容 '+t.slots+' 格 · ':'')+mainStat(t)+' +'+total([t],mainStat(t))
 }
@@ -2564,7 +2613,7 @@ function tradeView(message=''){
  $('#prevPage').disabled=camp.page===0
  $('#nextPage').disabled=camp.page===pages-1
  for(let p of goods.slice(camp.page*2,camp.page*2+2)){
- let t=p.item,e=document.createElement('div'),label=buying?(p.fixed?'必卖':'随机'):hands.includes(p.id)?'手持':wear.includes(p.id)?'装备':'背包'
+ let t=p.item,e=document.createElement('div'),label=buying?(p.fixed?'必卖':'随机'):hands.includes(p.id)?'手持':wear.includes(p.id)?'装备':storage.includes(t)?'仓库':'背包'
  e.className='product'
  e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+';--q:'+t.color+'">'+picture(t)+badge(t)+'</div><div><strong>'+t.name+'</strong> <small class="tag">'+label+'</small><small>'+tradeInfo(t)+'</small><small>'+t.cells.length+' 格 · 原价 '+t.price+' 钻</small></div>'
  if(e.querySelector)bindPreview(e.querySelector('.shopIcon'),t)
@@ -2588,7 +2637,7 @@ function buyOffer(p){
  return '已购买 '+p.item.name+'，花费 '+p.price+' 钻石'
 }
 function sellOwned(id){
- if(!camp||id==null||![...bag,...hands,...wear].includes(id))return '物品不存在'
+ if(!camp||id==null||![...bag,...hands,...wear,...storedIds()].includes(id))return '物品不存在'
  let t=TOOLS[id]
  if(!discardItem({id,floor:-1}))return discardReason(id)
  diamonds+=resale(t);tone(1040)
@@ -2666,11 +2715,13 @@ function resumeCamp(){
  gifts.safe.owned=d.safe;gifts.auto.owned=d.auto
  TOOLS=d.tools;hands=d.hands;wear=d.wear;bag=d.bag;opened=d.opened;selected=d.selected
  d.grid.forEach((n,i)=>storage[i]=d.stored[n]??null)
- for(const item of [...TOOLS,...d.stored]){
+ for(const item of [...TOOLS,...d.stored,...d.stock.map(p=>p.item).filter(Boolean)]){
+ if(item.skill==='自动拾取')Object.assign(item,{key:'702',name:'钻地鼹',skill:'自动挖掘',face:'鼹',value:5,interval:1000,price:65})
  for(const g of [item,...(item.sockets||[])]){
  if(g?.type==='宝石'&&g.tier==null){g.tier=0;g.grade='渣粉';g.name='渣粉的'+g.name}
  }
  }
+ if(storage.some((t,i)=>t&&Math.floor(storage.indexOf(t)/20)!==Math.floor(i/20)))organize(true)
  for(const k of d.cleared)if(routes().some(t=>t.key===k))cleared.add(k)
  player.hp=d.hp;updateCash();drawPack();status();enterCamp(d)
  }catch{alert('无法读取本地存档，将从第一关开始。');restartGame(false)}
