@@ -20,11 +20,6 @@ svg{display:block;width:100%;shape-rendering:crispEdges;pointer-events:none}
 .row svg{width:24px}
 #board{display:grid;gap:5px;background:#301c26;padding:6px;border-radius:6px;touch-action:none}
 .tile{position:relative;aspect-ratio:1;min-width:0;container-type:inline-size;background:#251722;border-radius:5px;touch-action:none}
-.tile[data-range]{--mark:#ffda54}
-.tile[data-range="weapon"]{--mark:#ff745d}
-.tile[data-range]::after,.tile[data-center]::before{content:"";position:absolute;pointer-events:none;z-index:6;inset:2px;border-radius:4px}
-.tile[data-range]::after{border:2px solid var(--mark);background:color-mix(in srgb,var(--mark) 14%,transparent);box-shadow:0 0 0 1px #221329,inset 0 0 10px color-mix(in srgb,var(--mark) 50%,transparent)}
-.tile[data-center]::before{z-index:7;inset:5px;--line:linear-gradient(white,white);background:var(--line) left top,var(--line) left bottom,var(--line) right top,var(--line) right bottom,var(--line) left top,var(--line) left bottom,var(--line) right top,var(--line) right bottom;background-size:24% 3px,24% 3px,24% 3px,24% 3px,3px 24%,3px 24%,3px 24%,3px 24%;background-repeat:no-repeat;filter:drop-shadow(0 1px 1px #211426)}
 .tile svg{position:absolute;inset:0}
 .tile small{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);font:bold clamp(12px,14cqw,18px) monospace;text-shadow:2px 2px #321c24,-1px -1px #321c24,1px -1px #321c24,-1px 1px #321c24;white-space:nowrap}
 .tile b{position:absolute;bottom:6%;left:18%;width:64%;height:6%;background:#38212b;padding:2px;border-radius:3px}
@@ -85,8 +80,6 @@ header{height:80px}header i{max-width:54px}
 #bag,#storageGrid{gap:4px}
 #bag button.slot.piece,#storageGrid .storeCell.filled{background:none;border:0;box-shadow:none;isolation:isolate;overflow:visible;border-radius:0}
 .filled:before{content:"";position:absolute;inset:var(--edges);border:solid var(--q);border-width:var(--rim);background:var(--corners) color-mix(in srgb,var(--q) 29%,#10101d);z-index:-1;pointer-events:none}
-#bag .slot.safe.piece:after{content:"";position:absolute;bottom:3px;right:3px;background:#ffce47;width:5px;height:5px;box-shadow:0 0 0 1px #593518}
-#bag .filled.safe:not(.over):not(.bad){outline:none}
 #storageGrid .filled.over:before{background:#297361}
 #storageGrid .filled.bad:before{background:#903847}
 #portrait,.shopIcon,.slot.ghost,.slot[data-quality]{background:radial-gradient(ellipse,color-mix(in srgb,var(--q,currentColor) 42%,#141222),color-mix(in srgb,var(--q,currentColor) 16%,#141222))!important}
@@ -215,24 +208,20 @@ body.camping{background:radial-gradient(ellipse at top,#54334b,#191525 70%);min-
 #bag button.slot{width:100%;height:100%;min-height:0;aspect-ratio:auto;margin:0;line-height:1.1;gap:0;font-size:clamp(9px,3.6cqw,13px);padding:1px;overflow-wrap:anywhere;grid-template-rows:minmax(0,1fr) auto}
 #bag button.slot.empty{display:grid;grid-template-rows:1fr;font-size:clamp(14px,7cqw,24px)}
 #bag .closed{border:1px dashed #714c53;color:#765058;background:#291927;box-shadow:none;cursor:default}
-#bag .vacant,.slot.ghost.vacant{background:#563846;border:1px solid #ac7460;color:#efbe92;cursor:grab;box-shadow:inset 0 3px #66414c}
-#bag .vacant.source{opacity:.35}
-#bag .closed.target{outline:1px dashed #65d6c7;outline-offset:-2px;background:#254044}
-#bag .closed.over{background:#347968;outline:2px solid #70ffbf}
+#bag .vacant{background:#563846;border:1px solid #ac7460;color:#efbe92;cursor:default;box-shadow:inset 0 3px #66414c}
 #bag .piece svg{height:100%;width:76%;min-height:0;max-height:12cqw}
 #bag .piece .grade{top:1px;left:1px;font-size:9px;width:12px;height:12px}
 .bagTip{font-size:12px;color:#f6c89b;margin-top:6px}
 .pack{width:min(88vw,clamp(220px,34dvh,380px))}
 .camping .pack{width:94%;max-width:360px}
 .camping main{width:min(97vw,700px)}
-#bag .vacant:active{cursor:grabbing}
-#bag .closed{touch-action:pan-y}
+#bag .empty{touch-action:pan-y}
 
 /* Single portrait stage, scaled to the safe viewport. */
 html,body,body.camping{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
 #viewport{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden;touch-action:none}
 #portraitUI{position:absolute;left:50%;top:50%;width:420px;height:840px;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center}
-#portraitUI main{width:420px;height:840px;margin:0;padding:0 6px;display:grid;grid-template-columns:100%;grid-template-rows:72px 40px 24px 292px 24px 22px 318px 48px;align-items:center}
+#portraitUI main{width:420px;height:840px;margin:0;padding:0 6px;display:grid;grid-template-columns:100%;grid-template-rows:72px 40px 24px 342px 314px 48px;align-items:center}
 #portraitUI header{height:72px}
 #portraitUI h1{font-size:37px}
 #sound,#openSettings{width:34px;height:34px;position:absolute;left:43px;font-size:21px;background:#372335;border:2px solid #211729;box-shadow:inset 0 3px #654355,0 3px #201425;border-radius:8px}
@@ -241,9 +230,22 @@ html,body,body.camping{width:100%;height:100%;min-height:0;overflow:hidden;overs
 #stats{margin:0;width:100%;font-size:13px;padding:4px 8px}
 #region,#info,#hint{font-size:13px;line-height:20px;min-height:0;margin:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #region{color:#fff1c7;text-shadow:0 1px 3px #241626}
-/* 保持装备栏中心距顶部 296px，与原布局一致。 */
-body:not(.camping) .play>aside{position:relative;top:14px}
-#portraitUI .frame{width:68%;justify-self:center;padding:5px;border:3px solid #291b29}
+/* 探险时将手持槽置于背包下方，营地沿用纵向装备栏。 */
+body:not(.camping) .play{grid-template:286px 56px / 66px 1fr 1fr 84px;gap:0 8px}
+body:not(.camping) .play .pack{grid-column:2/4}
+body:not(.camping) .play .tools{display:contents}
+body:not(.camping) .tools .slot:last-child{grid-area:1/4;height:82px;align-self:start;margin-top:28px}
+body:not(.camping) #portraitUI .tools .slot:nth-child(-n+2){
+ grid-row:2;height:44px;grid-template-columns:40px 1fr;padding:2px 13px 2px 8px;font-size:12px;line-height:15px
+}
+body:not(.camping) .tools .slot:first-child{grid-column:2}
+body:not(.camping) .tools .slot:nth-child(2){grid-column:3}
+body:not(.camping) .tools .slot:nth-child(-n+2)>svg{width:36px;height:36px}
+.mapRow{display:grid;grid-template-columns:1fr 68% 1fr;align-items:center}
+.camping .mapRow{display:none}
+.mapRow #hint,.mapRow #info{white-space:pre-line;overflow-wrap:anywhere;text-wrap:pretty;font-size:12px;line-height:19px;margin:0 6px;text-shadow:0 1px 3px #211524}
+.mapRow #info{color:#ffdf91}
+#portraitUI .frame{width:100%;justify-self:center;padding:5px;border:3px solid #291b29}
 #portraitUI .row{line-height:20px;font-size:13px;padding:3px 2px 6px;gap:2px}
 #floor{font-size:14px}
 .row svg{width:19px}
@@ -267,6 +269,9 @@ body:not(.camping) .play>aside{position:relative;top:14px}
 #settings summary{text-align:center;padding:8px 0;color:#ffdb74}
 #motion{margin:0 0 8px}
 #settings .act{margin-top:10px}
+#clearSave{display:block;margin:12px auto 0;background:#572532;border:1px solid #db7864;color:#ffb79e;padding:8px 18px;border-radius:7px}
+#eraseDialog p{line-height:1.65;font-size:14px}
+#eraseError{color:#ffb79e}
 #portraitUI dialog{max-height:none;overflow:visible;width:380px;max-width:none;position:fixed;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%) scale(var(--popScale,1));transform-origin:center}
 #portraitUI .product{font-size:14px}
 #portraitUI #portrait svg{width:105px}
@@ -290,8 +295,15 @@ body:not(.camping) .play>aside{position:relative;top:14px}
 #pager button:disabled{opacity:.35}
 #depart{padding:6px;margin:0 auto 4px;font-size:15px}
 .camping #portraitUI .gear,.camping #portraitUI .tools{margin:24px 0 0}
-.camping #portraitUI .pack{align-self:start;margin-top:5px}
+.camping #portraitUI .pack{align-self:center;margin:auto}
 
+#fx .aimCircle{border:2px dashed var(--tint);border-radius:50%;background:radial-gradient(circle,#fff 0 2px,#281b2a 2px 3px,transparent 3px),linear-gradient(#fff1,#fff1);box-shadow:0 0 0 1px #25172499,inset 0 0 10px #25172488;transform:translate(-50%,-50%);z-index:4}
+#fx .magicShot{width:0;height:0;z-index:7;transform-origin:0 0}
+#fx .magicShot .trail{left:0;top:-.19em;height:.38em;width:var(--reach);transform-origin:left center;border-radius:50%;background:linear-gradient(90deg,transparent,var(--tint) 68%,white);filter:drop-shadow(0 0 2px var(--tint))}
+#fx .magicShot .orb{left:-.5em;top:-.5em;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 42% 40%,white 0 26%,var(--tint) 39% 62%,#fff 69%);box-shadow:0 0 0 1.5px #24142f,0 0 .6em .16em var(--tint)}
+#fx .magicShot .impact{left:calc(var(--reach) - .5em);top:-.5em;width:1em;height:1em;border:1px solid white;border-radius:50%;box-shadow:0 0 4px var(--tint),inset 0 0 3px var(--tint);opacity:0}
+#fx .bolt{width:9px;height:9px;background:white;border-radius:50%;box-shadow:0 0 0 2px var(--tint),0 0 9px 4px var(--tint);z-index:5}
+body.mapCursor,body.mapCursor *{cursor:none!important}
 #fx .action{z-index:3;width:0;height:0;pointer-events:none}
 #fx .action svg{width:100%;height:100%;inset:0;overflow:visible}
 #fx .heldArt{filter:drop-shadow(1px 3px 0 #200e2280);will-change:transform}
@@ -317,7 +329,7 @@ body:not(.camping) .play>aside{position:relative;top:14px}
 #goods .buy{padding:6px}
 #shop #feedback{margin:6px 0}
 @keyframes petHop{45%{transform:translateY(-5px) rotate(-7deg)}}
-.gear .helping svg{animation:petHop .28s}
+#petGrid .helping svg{animation:petHop .28s}
 
 #portraitUI main{position:relative}
 .petWalker{position:absolute;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none;will-change:transform}
@@ -338,8 +350,8 @@ body:not(.camping) .play>aside{position:relative;top:14px}
 .petWalker.digHit .petBody{animation:pDig .34s ease-in-out both}
 .petWalker.digHit .claw{animation:pScoop .34s steps(6) both}
 .petWalker.quiet *{animation:none!important}
-.gear .away>svg,.gear .away>.shape{visibility:hidden}
-.gear .away:after{content:'出动中';position:absolute;top:22px;left:0;right:0;font-size:11px;color:#ffd685}
+#petGrid .away>svg,#petGrid .away>.shape{visibility:hidden}
+#petGrid .away:after{content:'出动中';position:absolute;top:22px;left:0;right:0;font-size:11px;color:#ffd685}
 @keyframes pStep{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-3px)}}
 @keyframes pTail{from{transform:rotate(-13deg)}to{transform:rotate(14deg)}}
 @keyframes pFoot{0%,100%{transform:translate(-1.5px,0)}45%{transform:translate(1.5px,-1px)}70%{transform:translate(1px,0)}}
@@ -401,9 +413,6 @@ body:not(.camping) .play>aside{position:relative;top:14px}
 #bundles article p{font-size:14px;line-height:1.55;margin:6px 0 10px}
 #bundles article button{width:100%}
 #bundles button:disabled{opacity:.65}
-#bag .slot.safe{border:2px solid #ffce47;background-color:#71481f}
-#bag .slot.safe.vacant:not(.over):not(.bad){outline:1px solid #ffda5b;outline-offset:-2px}
-#bag .slot.safe.vacant{color:#ffdf76}
 
 
 .camping #portraitUI #camp{display:grid;grid-template:22px 315px 144px 38px / 100%;gap:3px;padding:3px 0 0}
@@ -411,7 +420,8 @@ body:not(.camping) .play>aside{position:relative;top:14px}
 #camp [hidden]{display:none!important}
 #camp #tradePanel,#camp #warehouse,#camp #forge{grid-row:2;grid-column:1;margin:0;padding:9px 12px;background:#362436;border:2px solid #865349;border-radius:12px;min-height:0;color:#ffedc8}
 #camp #cave{grid-row:3}
-#camp #depart{grid-row:4;width:82%;margin:0 auto}
+#camp #depart{grid-area:4/1;width:82%;margin:0 auto}
+#campSettings{grid-area:4/1;justify-self:start;width:34px;height:34px;align-self:center;background:#372335;color:#ffdb74;border:2px solid #865349;border-radius:8px;padding:0;font-size:21px}
 #cave>svg{height:100%}
 #cave button{display:flex;position:absolute;align-items:end;justify-content:center;bottom:3px;height:92%;width:30%}
 #cave #smith{left:7%;width:30%}#cave #keeper{left:37%;width:23%}#cave #merchant{left:60%;width:24%}#cave #leader{left:84%;width:16%}
@@ -519,7 +529,7 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 #offer:disabled{filter:grayscale(.8);opacity:.7}
 #prayer{font-size:12px;color:#e8c2a3}
 
-.storeCell,.gearTray [data-gear]{touch-action:none}
+.storeCell{touch-action:none}
 #warehouse .counter button{touch-action:manipulation}
 #warehouse .counter button,#sortBag{font-size:12px;background:#67412e;color:#ffe3a4;border:1px solid #af754b;padding:1px 5px;border-radius:4px}
 #warehouse .counter button{min-width:25px;height:24px}
@@ -538,14 +548,64 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 #wares.catalog .sold>:not(button){opacity:.55}
 .gemChip{display:inline-flex;align-items:center;gap:2px;margin:3px;font-size:11px}
 .gemChip svg{width:18px;height:18px}
-.gearTray{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr)) 30px;gap:4px;padding:3px}.gearTray button[data-step]{min-width:0;color:#ffc875;font-size:21px;grid-column:1}.gearTray button[data-step="1"]{grid-column:5}.gearTray button:disabled{opacity:.35}
-.gearTray button,.floatItem{background:#261b2a;border:1px solid currentColor;flex:none;font-size:11px;min-width:66px;border-radius:6px}
-.gearTray svg,.floatItem svg{display:block;width:28px;height:28px;margin:auto}
+.floatItem{background:#261b2a;border:1px solid currentColor;flex:none;font-size:11px;min-width:66px;border-radius:6px}
+.floatItem svg{display:block;width:28px;height:28px;margin:auto}
 .floatItem{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:99999}
-#smithBody:has(.gearTray) .smithItem{border:1px dashed #ffc875;margin:1px;padding:3px}
+
+#safeBox{grid-area:1/4;align-self:end;margin-bottom:23px;color:#ffdf83;font-size:13px;line-height:19px;text-shadow:0 2px #341922}
+#safeBox small{display:block;font-size:11px}
+#safeGrid{display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:4px;aspect-ratio:1;margin:4px 0;border:4px solid #392024;border-radius:7px;box-shadow:0 0 0 2px #da9f46;background:#392024}
+#portraitUI #safeGrid .slot{padding:0;min-width:0;min-height:0;border:1px solid #dba249;border-radius:4px;background:#6c4428;color:#ffe098;font-size:17px;line-height:1;box-shadow:inset 0 2px #ffda6926}
+#portraitUI #safeGrid .piece{background:none;border:0;box-shadow:none;isolation:isolate;grid-template-rows:minmax(0,1fr) auto;font-size:9px;line-height:10px;gap:0}
+#safeGrid .piece svg{width:80%;height:100%;max-height:23px;min-height:0}
+#safeGrid .over{outline:2px solid #70ffbf}
+#safeGrid .bad{outline:2px solid #ff6857}
+#safeGrid .source{opacity:.5}
+#safeBox.locked{filter:saturate(.4);opacity:.78}
+.camping #portraitUI main{grid-template-columns:66px 258px 84px}
+.camping #safeBox{grid-area:2/3;margin-bottom:5px}
+.camping #portraitUI .tools{grid-template-rows:repeat(3,47px);gap:5px;margin-top:5px}
+.camping #portraitUI .tools .slot{padding:1px;grid-template-rows:26px auto;font-size:10px;line-height:10px}
+.camping #portraitUI .tools svg{height:26px;width:26px}
+
+#portraitUI .gear{grid-template-rows:repeat(2,82px);align-self:start;margin-top:28px;gap:10px}
+#portraitUI .pack{position:relative;height:232px}
+.petPanel,#bagPopup{border:3px solid #291b29;border-radius:10px;background:#422937;box-shadow:inset 0 2px #805250,0 3px #211422;padding:3px 10px}
+.petPanel .label{font-size:14px;margin:0 2px 4px;line-height:16px}
+#petCount{color:#e3b88d;font-size:11px}
+#petGrid{display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:4px;width:200px;height:200px;margin:auto;background:#201621;border:4px solid #2b1722;border-radius:8px;box-shadow:0 0 0 2px #7f5044}
+#portraitUI #petGrid .slot{min-width:0;padding:0;height:100%;border-radius:4px;font-size:17px;color:#efbe92;border:1px solid #ac7460;background:#563846;box-shadow:inset 0 3px #66414c;touch-action:none}
+#portraitUI #petGrid .filled{border:0;background:none;box-shadow:none;isolation:isolate;overflow:visible;border-radius:0}
+#portraitUI #petGrid .closed{background:#291927;border:1px dashed #805962;color:#916867;box-shadow:none;cursor:default}
+#portraitUI #petGrid .vacant{cursor:grab}
+#portraitUI #petGrid .vacant:active{cursor:grabbing}
+#portraitUI #petGrid.moving .closed{background:#254044;border-color:#65d6c7}
+.slot.ghost.petSpace{width:36px;height:36px;font-size:20px;color:#efbe92;transform:translate(-50%,-65%)}
+#petGrid svg{width:94%;max-height:32px;pointer-events:none}
+#petGrid .petName{font-size:10px;color:#fff2cd;line-height:12px;pointer-events:none}
+#petGrid .away:after{top:10px;font-size:10px}
+#petGrid .over,#petGrid .bad{outline-offset:-2px;z-index:1}
+#petGrid .over{outline:2px solid #70ffbf;background:#2d7967!important}
+#petGrid .bad{background:#983641!important}
+#petGrid .over:before,#petGrid .bad:before{opacity:.4}
+#portraitUI .tools #bagBtn{grid-template-rows:minmax(0,1fr) auto auto;gap:1px;padding:3px 0;cursor:pointer;color:#ffdf97}
+#bagBtn svg{height:100%;max-height:39px;min-height:0}
+#capacity{color:#ffe398;font-size:11px;line-height:13px}
+.camping #portraitUI .tools #bagBtn{grid-template:1fr 1fr / 28px 1fr;padding:3px}
+.camping #bagBtn svg{grid-row:1/3}
+#bagShade{position:fixed;inset:calc(50% - 50vh / var(--fit,1)) calc(50% - 50vw / var(--fit,1));background:#12121a80;backdrop-filter:grayscale(1);z-index:11;touch-action:none}
+body:has(.slot.ghost) #bagShade{display:none}
+#bagBtn:hover,#bagBtn.over{filter:brightness(1.25)}
+#bagBtn.over{outline:2px solid #70ffbf}
+#bagBtn.bad,#petGrid .bad{outline:2px solid #ff6857}
+#bagPopup{position:absolute;z-index:12;inset:50% -7px auto;transform:translateY(-50%);padding:5px 7px;background:#392232;box-shadow:inset 0 2px #875756,0 5px 12px #160b18aa}
+#bagPopup .label{align-items:center;margin:0 2px 4px;height:23px}
+#closeBag{background:#67363a;color:#ffdeb1;border:1px solid #a66c56;border-radius:5px;font-size:18px;line-height:19px;width:24px;padding:0}
+#bagPopup.revealPets{opacity:0;pointer-events:none}
+#bagPopup .bagTip{margin:3px 0 0;font-size:11px}
 </style>
 <canvas></canvas><div id="fx" aria-hidden="true"><div id="hurt"></div></div><div id="viewport"><div id="portraitUI"><main><div class="petWalker" hidden aria-hidden="true"></div>
-<section id="camp"><p id="campTitle"></p><div id="cave">
+<section id="camp"><p id="campTitle"></p><button id="campSettings" aria-label="游戏设置">⚙</button><div id="cave">
 <svg viewBox="0 20 240 86" aria-label="洞穴营地中的神像、铁匠、库管、旅行商人和领队" shape-rendering="crispEdges">
 <defs>
 <radialGradient id="light"><stop stop-color="#ffbf59" stop-opacity=".72"/><stop offset="1" stop-color="#e14a23" stop-opacity="0"/></radialGradient>
@@ -587,7 +647,7 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 <p id="tradeMsg" role="status"></p><div id="wares"></div><div id="pager"><button id="prevPage">‹ 上一页</button><span id="pageNo"></span><button id="nextPage">下一页 ›</button></div>
 </div><div id="forge" hidden>
 <div class="smithHead"><b>铁匠铺</b><b id="smithWallet"></b></div>
-<div id="smithTabs"><button>镶嵌</button><button>开孔</button><button>强化</button></div>
+<div id="smithTabs"><button>镶嵌</button><button>强化</button></div>
 <div id="smithBody"></div><div id="smithNote" role="status"></div>
 </div>
 
@@ -601,21 +661,41 @@ body:not(.soft) svg:is([data-glow="3"],[data-glow="4"],[data-glow="5"]){animatio
 
 <dialog id="bundles"><h2>氪点金 · 礼包</h2>
 <div id="cashLine">💵 钞票 <b id="cash">0</b>　每秒 +1</div>
-<article><b>🔐 首充保险箱</b><p>新增 4 个金色格子，空格可拖动。死亡时，完全放入金格的物品会保留。</p><button class="act" id="buySafe"></button></article>
-<article><b>⚡ 连点器</b><p>按住即可连续使用工具和武器，滑动可切换目标。使用频率由装备决定。</p><button class="act" id="buyAuto"></button></article>
+<article><b>🔐 首充保险箱</b><p>解锁背包右侧独立的 2×2 保险箱。拖入其中的物品会在死亡时保留。</p><button class="act" id="buySafe"></button></article>
 <button class="act" id="closeBundles">返回</button></dialog>
 <dialog id="shop"><h2>小卖部</h2><div id="shelves"><button id="usual">物资</button><button id="animals">宠物</button></div><div id="balance"></div><div id="goods"></div><p id="feedback" role="status"></p><button class="act" id="leave">返回挖掘</button></dialog>
 <dialog id="skip"><p id="prompt">有物品未领取，确定放弃并进入下一层吗？</p><button class="act" id="stay">继续领取</button> <button class="act warn" id="abandon">放弃并进入</button></dialog>
 <dialog id="medicine"><h2 id="drugName"></h2><p id="effect"></p><button class="act" id="cancelDrug">取消</button> <button class="act" id="drink">使用</button></dialog>
 <div id="stats"><div id="health"><div id="life"></div><span id="value"></span></div><span id="heal"></span><span id="def"></span></div>
 <dialog id="death"><h2>体力耗尽</h2><p id="result"></p><button id="again">重试本关</button></dialog>
-<dialog id="victory"><h2>挖穿地球！</h2><p>全部 5 章已通关</p><button class="act" id="newRun">重新挑战</button></dialog><div id="region"></div><div class="play"><aside class="gear" aria-label="护甲、帽子、宠物"></aside><section class="pack"><div class="label">背包 <button id="sortBag">自动整理</button><span id="capacity"></span></div><div id="bag"></div><div class="bagTip">拖动 ＋ 到虚线格，调整布局</div></section><aside class="tools" aria-label="工具、武器、背包"></aside></div><div id="info"></div>
-<div id="hint" role="status"></div>
-<section class="frame"><div class="row"><strong id="floor"></strong><span id="progress"></span><span id="loot"></span></div><div id="board"></div></section><button id="next" disabled></button>
+<dialog id="victory"><h2>挖穿地球！</h2><p>全部 5 章已通关</p><button class="act" id="newRun">重新挑战</button></dialog><div id="region"></div><div class="play"><aside class="gear" aria-label="护甲、帽子"></aside><section class="pack">
+<div class="petPanel">
+<div class="label"><strong>宠物栏</strong><span id="petCount"></span></div>
+<div id="petGrid" aria-label="宠物栏，拖动加号到虚线格调整布局，拖入宠物出战，拖至背包按钮收回"></div>
 
-<dialog id="settings"><h2>游戏设置</h2><button id="motion"></button><details><summary>配置表管理 · Excel / CSV</summary>
+</div>
+<div id="bagShade" hidden></div>
+<div id="bagPopup" role="dialog" aria-modal="true" aria-label="背包" hidden>
+<div class="label"><strong>背包 <span id="bagCount"></span></strong><button id="sortBag">自动整理</button><button id="closeBag" aria-label="关闭背包">×</button></div>
+<div id="bag"></div><div class="bagTip"></div></div></section><aside class="tools" aria-label="工具、武器、背包"></aside>
+<section id="safeBox" aria-label="保险箱"><strong>保险箱</strong><div id="safeGrid"></div><small id="safeState"></small></section></div>
+<div class="mapRow">
+<div id="hint" role="status"></div>
+<section class="frame"><div class="row"><strong id="floor"></strong><span id="progress"></span><span id="loot"></span></div><div id="board"></div></section>
+<div id="info"></div></div>
+<button id="next" disabled></button>
+
+<dialog id="eraseDialog" aria-labelledby="eraseTitle" aria-describedby="eraseText">
+<h2 id="eraseTitle">确定清除存档？</h2>
+<p id="eraseText">将从第 1 关重新开始。当前进度、背包、仓库、货币、礼包和神像赐福都会清空，无法恢复。<br>保留导入的配置表和动效设置。</p>
+<p id="eraseError" role="alert"></p>
+<button class="act" id="cancelErase" autofocus>取消</button> <button class="act warn" id="confirmErase">确认清除</button>
+</dialog>
+<dialog id="settings"><h2>游戏设置</h2><button id="motion"></button>
+<button id="clearSave">一键清除存档</button>
+<details><summary>配置表管理 · Excel / CSV</summary>
 <label>导入配置表<input hidden multiple type="file" accept=".xlsx,.csv" id="load"></label> <button id="resetTable">恢复默认</button>
-<div id="notice"></div>铁匠表配置开孔和强化，宝石表配置价格及效果。宠物表配置能力、间隔和价格，宠物使用背包词条池。商人表每行一组，关卡表的商人配置编号对应商人表首列，可多关共用，必卖编号以 | 分隔，随机池填 编号:权重|编号:权重，同关不重复抽取。药品原价读药品表，其他物品读物品价格表并按品质倍率计价。Excel 按表头识别，可多选。获得层数填 −1 仅随机掉落，0 不发放初始物品，第一关第一层前两块依次保底白色武器、白色工具，其余固定掉落顺延。1 表示第一关第一层挖出，后续按累计层数计算。关卡表每行一关，五章各 1–8 关，每关 3–10 层，关卡编号每章从 1 开始，难度填简单、普通、困难、噩梦或地狱，难度提示显示在领队页。怪物概率按非保底地块计算，生命和伤害倍率在品质加成后相乘，1 为原值。地块表按材质和难度配置，权重 0 表示不出现。每层目标在首末层之间均匀变化，按目标上下浮动筛选地块，越接近目标权重越高。布局字符提高同材质权重，用 / 换行、| 分层，层数超过布局数量时循环。工具的挖掘范围和武器的作用范围填单格、竖2、方4。物品品质表按编号固定品质，药品品质读取药品表。词条表按权重抽取，适用类型用 | 分隔。形状以格开头，1 占格，0 留空，/ 换行。工具图标填铁铲、矿镐或重锤，武器填枪械。旧 CSV 继续配置护甲、帽子和普通道具。导入后重新开局。</details><button id="closeSettings" class="act">返回游戏</button></dialog></main></div></div>
+<div id="notice"></div>白、绿、蓝、紫、橙、红品质的武器和工具分别自带 0、0、1、2、3、4 个孔位。铁匠表配置强化，宝石仅限武器和工具，宝石表中精度为半径缩减百分比，散射为弹数翻倍时半径增加的百分比。帽子按白、绿、蓝、紫、橙、红品质为宠物栏增加 2、4、6、8、10、12 格。宠物表配置能力、间隔和价格，宠物使用背包词条池。商人表每行一组，关卡表的商人配置编号对应商人表首列，可多关共用，必卖编号以 | 分隔，随机池填 编号:权重|编号:权重，同关不重复抽取。药品原价读药品表，其他物品读物品价格表并按品质倍率计价。Excel 按表头识别，可多选。获得层数填 −1 仅随机掉落，0 不发放初始物品，开局直接装备白色武器和工具，首层不再重复保底掉落。1 表示第一关第一层挖出，后续按累计层数计算。关卡表每行一关，五章各 1–8 关，每关 3–10 层，每层固定 5×5 格。旧版 3×3 和 4×4 布局会自动扩展。关卡编号每章从 1 开始，难度填简单、普通、困难、噩梦或地狱，难度提示显示在领队页。怪物概率按非保底地块计算，生命和伤害倍率在品质加成后相乘，1 为原值。地块表按材质和难度配置，权重 0 表示不出现。每层目标在首末层之间均匀变化，按目标上下浮动筛选地块，越接近目标权重越高。布局字符提高同材质权重，用 / 换行、| 分层，层数超过布局数量时循环。工具和魔杖的攻击半径以格宽为单位，可填正小数。武器表的攻击点上移（格）以杖尖为起点，正数向上、负数向下，0 表示杖尖，留空默认上移半格。子弹速度按每秒飞行的格数填写，子弹大小按直径占格宽的比例填写，例如 0.2 表示直径为格宽的 20%，两项均填正数。每次在瞄准圈内随机命中一点，落在空地、物品或地图外会打空。物品品质表按编号固定品质，药品品质读取药品表。词条表按权重抽取，适用类型用 | 分隔。形状以格开头，1 占格，0 留空，/ 换行。工具图标填铁铲、矿镐或重锤，武器填魔杖。旧 CSV 继续配置护甲、帽子和普通道具。导入后重新开局。</details><button id="closeSettings" class="act">返回游戏</button></dialog></main></div></div>
 <script>
 // ===== 策划配置区：每行字符串对应地图的一行。hp 为各类土块的挖掘度，item 和 mob 为互斥概率，剩余概率为空。=====
 let LEVELS=[],checkpoint,camp=null,markets
@@ -661,15 +741,17 @@ function layers(rows,blocks){
  if(ch.parts.has(part))fail('关卡编号重复')
  ch.parts.add(part)
  if(![low,high,spread].every(x=>Number.isInteger(+x))||low<5||high>200||+low>+high||spread<0||!(bias>=1&&Number.isFinite(+bias)))fail('目标挖掘度填 5–200，末层不低于首层，浮动范围非负，同材质倍率至少为 1')
- if(![3,4,5].includes(size)||!Number.isInteger(+count)||count<3||count>10)fail('层数填 3–10，边长填 3、4 或 5')
+ if(size!==5||!Number.isInteger(+count)||count<3||count>10)fail('层数填 3–10，地图边长固定为 5，请检查分层布局')
  if(!(item>=0&&mob>=0&&+item+ +mob<=1))fail('请检查概率和挖掘度')
  if(!Number.isSafeInteger(+market)||market<1)fail('商人配置编号无效')
  const layouts=String(maps).split('|').map(x=>x.trim().split('/'))
  if(!layouts.every(a=>a.length===size&&a.every(s=>s.length===size&&/^[草土泥岩晶]+$/.test(s))))fail('布局必须为 '+size+'×'+size)
+ // 拖动换装和散射需要额外时间。表中保留基础倍率，选关和实际发牌共用调整后的概率。
+ const balance=dragBalance(stage,key)
  for(let j=0;j<count;j++){
  const target=Math.round(+low+(high-low)*j/(count-1))
  const pool=terrainPool(blocks,difficulty,target,+spread,key,j+1)
- levels.push({stage,part,key,hpScale:+hpScale,damageScale:+damageScale,market:+market,name,difficulty,hint,depth:j+1,count:+count,size,map:layouts[j%layouts.length],pool,target,bias:+bias,item:+item,mob:+mob})
+ levels.push({stage,part,key,hpScale:hpScale*balance.hp,damageScale:damageScale*balance.damage,windup:balance.windup,market:+market,name,difficulty,hint,depth:j+1,count:+count,size,map:layouts[j%layouts.length],pool,target,bias:+bias,item:+item,mob:mob*balance.frequency})
  }
  }
  if(chapters.size!==5)throw Error('关卡表需包含五章')
@@ -677,6 +759,22 @@ function layers(rows,blocks){
  levels.sort((a,b)=>a.stage-b.stage||a.part-b.part||a.depth-b.depth)
  levels.forEach((l,i)=>l.first=i-l.depth+1)
  return levels
+}
+// 保留旧表里的地形类型和分层顺序，新地图统一使用 5×5。
+function normalizeMaps(rows){
+ return rows.map((row,i)=>{
+ if(!i)return row
+ const data=row.slice(),n=+data[6]
+ if(data[3]==='区域扩大，留意同时出现的怪物')data[3]='留意同时出现的怪物'
+ if(n!==3&&n!==4)return data
+ const patterns=String(data[9]).split('|').map(x=>x.trim().split('/'))
+ if(!patterns.every(a=>a.length===n&&a.every(r=>r.length===n)))return data
+ // 三格图以原图为中心补边，四格图在中间插入一行一列。
+ const axis=n===3?[1,0,1,2,1]:[0,1,2,2,3]
+ data[6]=5
+ data[9]=patterns.map(a=>axis.map(y=>axis.map(x=>a[y][x]).join('')).join('/')).join('|')
+ return data
+ })
 }
 function migrateStages(rows){
  if([16,18].includes(rows[0].length))return rows.map((row,i)=>{
@@ -702,7 +800,7 @@ function migrateStages(rows){
 const DEFAULT_CSV="编号,名称,类型,形状,图标,力度,每秒次数,扩展行数,获得层数\n101,铁铲,工具,格1/1,铁铲,3,5,0,0\n102,矿镐,工具,格11/01,矿镐,8,2,0,0\n103,重锤,工具,格11,重锤,18,1,0,0\n201,背包,背包,格1,背包,0,0,2,1\n301,护甲,护甲,格11/11,护甲,0,0,0,2\n401,帽子,帽子,格11/10,帽子,0,0,0,3";let TOOLS
 
 const $=s=>document.querySelector(s),board=$('#board'),next=$('#next')
-const DEFAULTS={"地块表":[["地块编号","地块名称","材质","挖掘度","简单权重","普通权重","困难权重","噩梦权重","地狱权重"],[1001,"苔藓草皮","草",5,76,47,38,32,23],[1002,"松散土层","土",6,84,50,40,33,23],[1003,"潮湿草根","草",8,95,56,42,34,24],[1004,"淤泥层","泥",10,100,62,44,35,24],[1005,"盐渍土","土",12,95,69,47,36,25],[1006,"碎石层","岩",15,76,80,51,38,26],[1007,"腐殖土","土",18,56,90,56,40,26],[1008,"黏泥层","泥",21,40,97,61,42,27],[1009,"灰砂岩","岩",24,29,100,67,44,28],[1010,"褐铁土","土",28,20,95,74,47,29],[1011,"沥青泥","泥",32,14,84,82,50,31],[1012,"页岩层","岩",36,11,69,89,54,32],[1013,"白盐晶","晶",40,8,56,95,57,34],[1014,"蓝泥岩","岩",45,6,42,99,62,36],[1015,"蛇纹岩","岩",50,5,32,100,67,38],[1016,"暗红晶","晶",56,4,24,95,74,41],[1017,"黄铁矿层","岩",62,3,18,86,81,44],[1018,"玄武岩","岩",68,2,14,74,87,47],[1019,"绿萤晶","晶",75,2,11,61,93,51],[1020,"致密岩","岩",82,2,9,50,98,56],[1021,"紫水晶","晶",90,1,7,40,100,61],[1022,"磁铁矿层","岩",100,1,5,30,98,69],[1023,"黑曜岩","岩",110,1,4,23,91,77],[1024,"深海晶","晶",120,1,3,18,81,85],[1025,"骨化岩","岩",130,1,3,15,70,91],[1026,"星纹晶","晶",142,1,2,12,57,98],[1027,"熔铸岩","岩",155,1,2,9,46,100],[1028,"血髓晶","晶",170,1,1,7,36,97],[1029,"陨铁岩","岩",185,1,1,6,28,88],[1030,"虚空晶核","晶",200,1,1,5,23,77]],"宝石表":[["宝石编号","宝石名称","效果","加成值","价格","颜色","适用装备"],[801,"赤焰石","攻击加成",9,48,"FF625B","武器|工具"],[802,"黄晶石","挖掘加成",15,34,"FFBD46","工具|武器"],[803,"紫星石","暴击率",6,40,"C793FF","工具|武器|护甲|帽子|背包"],[804,"碧心石","生命上限",10,46,"63E99D","护甲|帽子|背包"],[805,"冰蓝石","护甲",2,44,"56CDFF","护甲|帽子|背包"],[806,"风灵石","使用速度",8,50,"75F2EF","工具|武器|护甲|帽子|背包"]],"铁匠表":[["装备类型","强化效果","每级加成","强化上限","首级费用","每级递增费用","孔位上限","首孔费用","每孔递增费用"],["工具","挖掘加成",12,10,22,14,3,30,25],["武器","攻击加成",10,10,22,14,3,30,25],["护甲","护甲",2,10,22,14,3,30,25],["帽子","生命上限",5,10,22,14,3,30,25],["背包","生命上限",6,10,22,14,3,30,25]],"宠物表":[["宠物编号","宠物名称","能力","效果值","间隔秒数","触发血量百分比","品质","价格","掉落权重","图标"],[701,"赤尾狐","自动攻击",8,1.2,0,"蓝",98,15,"狐"],[702,"钻地鼹","自动挖掘",5,1,0,"绿",65,18,"鼹"],[703,"驮包龟","储物扩容",4,0,0,"绿",70,14,"龟"],[704,"月光兔","低血治疗",12,90,30,"紫",125,10,"兔"]],"词条表":[["词条编号","词条名称","效果","最小值","最大值","抽取权重","适用类型","单位说明"],[1,"精准","暴击率",5,15,18,"工具|武器|护甲|帽子|背包","百分点"],[2,"猛击","暴击伤害",15,40,10,"工具|武器|护甲|帽子","百分点，基础暴伤150%"],[3,"强攻","攻击加成",8,25,18,"工具|武器|帽子","百分比"],[4,"迅捷","使用速度",6,18,14,"工具|武器|帽子","百分比"],[5,"掘进","挖掘加成",10,30,16,"工具|武器|背包","百分比"],[6,"坚韧","生命上限",5,12,18,"背包|护甲|帽子","点"],[7,"厚甲","护甲",1,3,16,"背包|护甲|帽子","点"],[8,"再生","每秒回血",1,3,12,"背包|护甲|帽子","点/秒"],[9,"汲取","攻击吸血",1,2,8,"工具|武器|护甲","实际伤害百分比"],[10,"破防","忽略护甲",10,30,10,"工具|武器","百分比"],[11,"急救","立即回复",5,15,10,"药品","点"],[12,"滋养","持续回复",1,4,10,"药品","点/秒，至少持续3秒"],[13,"悠长","延长药效",2,5,10,"药品","秒，至少每秒回复1点"],[14,"浓缩","治疗加成",10,25,10,"药品","百分比"],[15,"焕新","额外治疗",3,8,10,"药品","使用时额外恢复生命上限百分比"]],"物品品质表":[["物品编号","物品名称","固定品质"],[101,"铁铲","白"],[102,"矿镐","白"],[103,"重锤","红"],[104,"园艺铲","绿"],[105,"铜镐","绿"],[106,"钢铲","蓝"],[107,"破岩锤","蓝"],[108,"晶石镐","紫"],[109,"动力钻","橙"],[110,"地心钻","红"],[201,"小背包","白"],[202,"中背包","绿"],[203,"大背包","蓝"],[204,"超大背包","紫"],[301,"护甲","蓝"],[401,"帽子","绿"],[501,"M1911","白"],[502,"Glock 17","白"],[503,"MP5","绿"],[504,"AK-47","绿"],[505,"M4A1","蓝"],[506,"沙漠之鹰","蓝"],[507,"P90","紫"],[508,"SCAR-L","紫"],[509,"AUG","橙"],[510,"AWM","红"]],"商人表":[["关卡编号","必卖编号（竖线分隔）","随机件数","随机池（编号:权重）","最低售价百分比","最高售价百分比"],[1,"201|502|601|105",2,"102:15|104:15|202:10|301:15|401:15|602:20|603:10",105,115],[2,"202|503|603|106",3,"104:15|105:15|106:10|301:15|401:15|604:20|605:10",105,115],[3,"203|505|605|108",3,"106:15|107:15|301:10|401:10|506:15|507:10|606:15|607:10",105,115],[4,"204|508|607|109",4,"107:15|108:15|109:10|301:10|401:10|509:15|608:20|609:5",105,115],[5,"204|510|610|110",4,"108:15|109:15|110:10|508:10|509:10|607:15|608:15|609:10",105,115]],"物品价格表":[["物品编号","物品名称","基础原价（钻石）"],[101,"铁铲",14],[102,"矿镐",20],[103,"重锤",90],[104,"园艺铲",19],[105,"铜镐",28],[106,"钢铲",34],[107,"破岩锤",40],[108,"晶石镐",48],[109,"动力钻",56],[110,"地心钻",72],[201,"小背包",22],[202,"中背包",32],[203,"大背包",42],[204,"超大背包",55],[301,"护甲",42],[401,"帽子",28],[501,"M1911",22],[502,"Glock 17",28],[503,"MP5",35],[504,"AK-47",40],[505,"M4A1",46],[506,"沙漠之鹰",50],[507,"P90",58],[508,"SCAR-L",62],[509,"AUG",70],[510,"AWM",85]],"关卡表":[["章节编号","章节名称","难度","难度提示","关卡编号","层数","边长","物品概率","怪物概率","分层布局（斜杠换行，竖线分层，循环使用）","商人配置编号","首层目标挖掘度","末层目标挖掘度","挖掘度浮动范围","布局同材质权重倍率","怪物生命倍率","怪物伤害倍率"],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",1,3,3,0.16,0.12,"草土草/土岩土/草土草|土草土/岩土岩/土岩草",1,6,10,6,2,1,2.7],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",2,4,4,0.16,0.129,"土泥泥土/岩土土岩/岩土土岩/土泥泥土|泥岩岩泥/土土泥土/土泥土土/泥岩岩泥|草泥土草/泥土岩土/土岩土泥/草土泥草",1,11,15,6,2,1.189,1.07],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",1,4,5,0.115,0.138,"土泥岩泥土/泥土岩土泥/岩岩晶岩岩/泥土岩土泥/土泥岩泥土|岩土泥土岩/土岩泥岩土/泥泥晶泥泥/土岩泥岩土/岩土泥土岩|岩岩土岩岩/泥土泥土泥/土泥晶泥土/泥土泥土泥/岩岩土岩岩",2,16,21,12,2,1.396,0.97],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",2,4,5,0.115,0.147,"泥岩岩岩泥/岩晶土晶岩/岩土晶土岩/岩晶土晶岩/泥岩岩岩泥|岩泥晶泥岩/泥岩泥岩泥/晶泥晶泥晶/泥岩泥岩泥/岩泥晶泥岩",2,22,27,12,2,1.621,0.875],[2,"腥潮滤水厂","普通","区域扩大，留意同时出现的怪物",3,5,5,0.115,0.156,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",2,28,33,12,2,1.864,0.615],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",1,4,5,0.1,0.165,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,34,40,20,2,2.125,1.04],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",2,5,5,0.1,0.174,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",3,41,47,20,2,2.404,0.75],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",3,5,5,0.1,0.183,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",3,48,54,20,2,2.701,0.705],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",4,6,5,0.1,0.192,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,55,61,20,2,3.016,0.53],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",1,5,5,0.09,0.201,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,62,69,32,2,3.349,0.94],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",2,5,5,0.09,0.21,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,70,77,32,2,3.7,0.9],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",3,6,5,0.09,0.219,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,78,85,32,2,4.069,0.68],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",4,6,5,0.09,0.228,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,86,93,32,2,4.456,0.64],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",5,7,5,0.09,0.237,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,94,101,32,2,4.861,0.51],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",6,8,5,0.09,0.246,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,102,109,32,2,5.284,0.42],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",1,6,5,0.08,0.255,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,110,120,48,2,5.725,0.81],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",2,6,5,0.08,0.264,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,121,131,48,2,6.184,0.78],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",3,7,5,0.08,0.273,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,132,142,48,2,6.661,0.635],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",4,7,5,0.08,0.282,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,143,153,48,2,7.156,0.595],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",5,8,5,0.08,0.291,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,154,164,48,2,7.669,0.49],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",6,8,5,0.08,0.3,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,165,175,48,2,8.2,0.47],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",7,9,5,0.08,0.309,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,176,186,48,2,8.749,0.39],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",8,10,5,0.08,0.318,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,187,197,48,2,9.316,0.33]],"药品表":[["编号","药品名称","一次性回血","每秒回血","持续秒数","价格","稀有度","掉落权重"],[601,"小血药",16,0,0,18,"白",40],[602,"草药汤",0,3,7,20,"白",32],[603,"中血药",23,0,0,26,"绿",22],[604,"活力露",8,3,6,29,"绿",18],[605,"大血药",30,0,0,38,"蓝",12],[606,"回春液",10,4,6,42,"蓝",10],[607,"紫晶露",22,3,6,54,"紫",6],[608,"生命泉",16,5,6,60,"紫",4],[609,"晨曦灵药",30,5,6,82,"橙",2],[610,"凤凰圣水",45,6,6,110,"红",1]],"怪物配置表":[["编号","名称","血量","单次伤害","每秒攻击次数","出现权重","体型","护甲"],[1,"小怪",16,8,0.85,52,"小",0],[2,"中怪",22,9,0.85,33,"中",3],[3,"大怪",29,10,0.85,15,"大",6]],"背包表":[["编号","名称","形状","扩容格数","掉落权重","获得层数"],[201,"小背包","格1",2,55,1],[202,"中背包","格11",4,28,-1],[203,"大背包","格11/10",6,13,-1],[204,"超大背包","格11/11",8,4,-1]],"挖掘工具表":[["编号","名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","挖掘范围"],[101,"铁铲","格1/1",3,1,5,20,-1,"铁铲","单格"],[102,"矿镐","格11/01",8,3,2,18,-1,"矿镐","竖2"],[103,"重锤","格11",18,6,1,15,-1,"重锤","方4"],[104,"园艺铲","格1",4,1,4,14,-1,"铁铲","单格"],[105,"铜镐","格11",7,2,3,12,-1,"矿镐","竖2"],[106,"钢铲","格1/1",6,2,4,10,-1,"铁铲","单格"],[107,"破岩锤","格11/10",25,7,1,7,-1,"重锤","方4"],[108,"晶石镐","格111/010",14,4,2,5,-1,"矿镐","竖2"],[109,"动力钻","格11/01",8,2,4,3,-1,"矿镐","单格"],[110,"地心钻","格11/11",12,3,3,1,-1,"重锤","方4"]],"武器表":[["编号","武器名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","作用范围"],[501,"M1911","格1/1",1,6,3,20,1,"枪械","单格"],[502,"Glock 17","格1",2,5,4,18,-1,"枪械","单格"],[503,"MP5","格11/01",3,12,2,15,-1,"枪械","单格"],[504,"AK-47","格111",1,9,3,14,-1,"枪械","单格"],[505,"M4A1","格1/1",2,10,3,12,-1,"枪械","单格"],[506,"沙漠之鹰","格11",3,18,2,10,-1,"枪械","单格"],[507,"P90","格11",1,8,5,7,-1,"枪械","单格"],[508,"SCAR-L","格11/10",2,20,2,5,-1,"枪械","单格"],[509,"AUG","格111",3,12,4,3,-1,"枪械","单格"],[510,"AWM","格1/1/1",1,16,4,1,-1,"枪械","单格"]],"稀有度表":[["品质","怪物权重","物品权重","血量倍率","伤害倍率","攻速倍率","怪物额外护甲","攻挖倍率","穿戴额外护甲","词条数"],["白",55,55,1,1,1,0,1,0,0],["绿",25,25,1.1400000000000001,1.09,1.05,1,1.25,2,0],["蓝",12,12,1.28,1.18,1.1,2,1.55,4,1],["紫",5,5,1.42,1.27,1.15,3,2,6,2],["橙",2,2,1.56,1.3599999999999999,1.2,4,2.6,8,3],["红",1,1,1.7000000000000002,1.45,1.25,5,3.5,10,4]]},DEFAULT_MOBS=DEFAULTS.怪物配置表
+const DEFAULTS={"地块表":[["地块编号","地块名称","材质","挖掘度","简单权重","普通权重","困难权重","噩梦权重","地狱权重"],[1001,"苔藓草皮","草",5,76,47,38,32,23],[1002,"松散土层","土",6,84,50,40,33,23],[1003,"潮湿草根","草",8,95,56,42,34,24],[1004,"淤泥层","泥",10,100,62,44,35,24],[1005,"盐渍土","土",12,95,69,47,36,25],[1006,"碎石层","岩",15,76,80,51,38,26],[1007,"腐殖土","土",18,56,90,56,40,26],[1008,"黏泥层","泥",21,40,97,61,42,27],[1009,"灰砂岩","岩",24,29,100,67,44,28],[1010,"褐铁土","土",28,20,95,74,47,29],[1011,"沥青泥","泥",32,14,84,82,50,31],[1012,"页岩层","岩",36,11,69,89,54,32],[1013,"白盐晶","晶",40,8,56,95,57,34],[1014,"蓝泥岩","岩",45,6,42,99,62,36],[1015,"蛇纹岩","岩",50,5,32,100,67,38],[1016,"暗红晶","晶",56,4,24,95,74,41],[1017,"黄铁矿层","岩",62,3,18,86,81,44],[1018,"玄武岩","岩",68,2,14,74,87,47],[1019,"绿萤晶","晶",75,2,11,61,93,51],[1020,"致密岩","岩",82,2,9,50,98,56],[1021,"紫水晶","晶",90,1,7,40,100,61],[1022,"磁铁矿层","岩",100,1,5,30,98,69],[1023,"黑曜岩","岩",110,1,4,23,91,77],[1024,"深海晶","晶",120,1,3,18,81,85],[1025,"骨化岩","岩",130,1,3,15,70,91],[1026,"星纹晶","晶",142,1,2,12,57,98],[1027,"熔铸岩","岩",155,1,2,9,46,100],[1028,"血髓晶","晶",170,1,1,7,36,97],[1029,"陨铁岩","岩",185,1,1,6,28,88],[1030,"虚空晶核","晶",200,1,1,5,23,77]],"宝石表":[["宝石编号","宝石名称","效果","加成值","价格","颜色","适用装备"],[805,"聚焦石","精度",10,44,"56CDFF","武器|工具"],[802,"散射石","散射",50,34,"FFBD46","武器|工具"],[806,"疾风石","使用速度",8,50,"75F2EF","武器|工具"],[803,"紫星石","暴击率",6,40,"C793FF","武器|工具"],[801,"赤焰石","暴击伤害",15,48,"FF625B","武器|工具"]],"铁匠表":[["装备类型","强化效果","每级加成","强化上限","首级费用","每级递增费用"],["工具","挖掘加成",12,10,22,14],["武器","攻击加成",10,10,22,14],["护甲","护甲",2,10,22,14],["帽子","生命上限",5,10,22,14],["背包","生命上限",6,10,22,14]],"宠物表":[["宠物编号","宠物名称","能力","效果值","间隔秒数","触发血量百分比","品质","价格","掉落权重","图标"],[701,"赤尾狐","自动攻击",8,1.2,0,"蓝",98,15,"狐"],[702,"钻地鼹","自动挖掘",5,1,0,"绿",65,18,"鼹"],[703,"驮包龟","储物扩容",4,0,0,"绿",70,14,"龟"],[704,"月光兔","低血治疗",12,90,30,"紫",125,10,"兔"]],"词条表":[["词条编号","词条名称","效果","最小值","最大值","抽取权重","适用类型","单位说明"],[1,"精准","暴击率",5,15,18,"工具|武器|护甲|帽子|背包","百分点"],[2,"猛击","暴击伤害",15,40,10,"工具|武器|护甲|帽子","百分点，基础暴伤150%"],[3,"强攻","攻击加成",8,25,18,"工具|武器|帽子","百分比"],[4,"迅捷","使用速度",6,18,14,"工具|武器|帽子","百分比"],[5,"掘进","挖掘加成",10,30,16,"工具|武器|背包","百分比"],[6,"坚韧","生命上限",5,12,18,"背包|护甲|帽子","点"],[7,"厚甲","护甲",1,3,16,"背包|护甲|帽子","点"],[8,"再生","每秒回血",1,3,12,"背包|护甲|帽子","点/秒"],[9,"汲取","攻击吸血",1,2,8,"工具|武器|护甲","实际伤害百分比"],[10,"破防","忽略护甲",10,30,10,"工具|武器","百分比"],[11,"急救","立即回复",5,15,10,"药品","点"],[12,"滋养","持续回复",1,4,10,"药品","点/秒，至少持续3秒"],[13,"悠长","延长药效",2,5,10,"药品","秒，至少每秒回复1点"],[14,"浓缩","治疗加成",10,25,10,"药品","百分比"],[15,"焕新","额外治疗",3,8,10,"药品","使用时额外恢复生命上限百分比"]],"物品品质表":[["物品编号","物品名称","固定品质"],[101,"铁铲","白"],[102,"矿镐","白"],[103,"重锤","红"],[104,"园艺铲","绿"],[105,"铜镐","绿"],[106,"钢铲","蓝"],[107,"破岩锤","蓝"],[108,"晶石镐","紫"],[109,"动力钻","橙"],[110,"地心钻","红"],[201,"小背包","白"],[202,"中背包","绿"],[203,"大背包","蓝"],[204,"超大背包","紫"],[301,"护甲","蓝"],[401,"帽子","绿"],[501,"萌芽魔杖","白"],[503,"霜晶魔杖","绿"],[504,"赤焰魔杖","绿"],[510,"日曜魔杖","红"]],"商人表":[["关卡编号","必卖编号（竖线分隔）","随机件数","随机池（编号:权重）","最低售价百分比","最高售价百分比"],[1,"201|501|601|105",2,"102:15|104:15|202:10|301:15|401:15|602:20|603:10",105,115],[2,"202|503|603|106",3,"104:15|105:15|106:10|301:15|401:15|604:20|605:10",105,115],[3,"203|504|605|108",3,"106:15|107:15|301:10|401:10|606:15|607:10",105,115],[4,"204|504|607|109",4,"107:15|108:15|109:10|301:10|401:10|608:20|609:5",105,115],[5,"204|510|610|110",4,"108:15|109:15|110:10|607:15|608:15|609:10",105,115]],"物品价格表":[["物品编号","物品名称","基础原价（钻石）"],[101,"铁铲",14],[102,"矿镐",20],[103,"重锤",90],[104,"园艺铲",19],[105,"铜镐",28],[106,"钢铲",34],[107,"破岩锤",40],[108,"晶石镐",48],[109,"动力钻",56],[110,"地心钻",72],[201,"小背包",22],[202,"中背包",32],[203,"大背包",42],[204,"超大背包",55],[301,"护甲",42],[401,"帽子",28],[501,"萌芽魔杖",22],[503,"霜晶魔杖",35],[504,"赤焰魔杖",40],[510,"日曜魔杖",85]],"关卡表":[["章节编号","章节名称","难度","难度提示","关卡编号","层数","边长","物品概率","怪物概率","分层布局（斜杠换行，竖线分层，循环使用）","商人配置编号","首层目标挖掘度","末层目标挖掘度","挖掘度浮动范围","布局同材质权重倍率","怪物生命倍率","怪物伤害倍率"],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",1,3,5,0.16,0.12,"岩土岩土岩/土草土草土/岩土岩土岩/土草土草土/岩土岩土岩|土岩土岩土/草土草土草/土岩土岩土/岩土岩草岩/土岩土岩土",1,6,10,6,2,1,2.7],[1,"雾港地下泵站","简单","浅层土多，先收集基础装备",2,4,5,0.16,0.129,"土泥泥泥土/岩土土土岩/岩土土土岩/岩土土土岩/土泥泥泥土|泥岩岩岩泥/土土泥泥土/土泥土土土/土泥土土土/泥岩岩岩泥|草泥土土草/泥土岩岩土/土岩土土泥/土岩土土泥/草土泥泥草",1,11,15,6,2,1.189,1.07],[2,"腥潮滤水厂","普通","留意同时出现的怪物",1,4,5,0.115,0.138,"土泥岩泥土/泥土岩土泥/岩岩晶岩岩/泥土岩土泥/土泥岩泥土|岩土泥土岩/土岩泥岩土/泥泥晶泥泥/土岩泥岩土/岩土泥土岩|岩岩土岩岩/泥土泥土泥/土泥晶泥土/泥土泥土泥/岩岩土岩岩",2,16,21,12,2,1.396,0.97],[2,"腥潮滤水厂","普通","留意同时出现的怪物",2,4,5,0.115,0.147,"泥岩岩岩泥/岩晶土晶岩/岩土晶土岩/岩晶土晶岩/泥岩岩岩泥|岩泥晶泥岩/泥岩泥岩泥/晶泥晶泥晶/泥岩泥岩泥/岩泥晶泥岩",2,22,27,12,2,1.621,0.875],[2,"腥潮滤水厂","普通","留意同时出现的怪物",3,5,5,0.115,0.156,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",2,28,33,12,2,1.864,0.615],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",1,4,5,0.1,0.165,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,34,40,20,2,2.125,1.04],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",2,5,5,0.1,0.174,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",3,41,47,20,2,2.404,0.75],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",3,5,5,0.1,0.183,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",3,48,54,20,2,2.701,0.705],[3,"盲眼地震观测所","困难","岩层密集，建议携带多格工具",4,6,5,0.1,0.192,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",3,55,61,20,2,3.016,0.53],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",1,5,5,0.09,0.201,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,62,69,32,2,3.349,0.94],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",2,5,5,0.09,0.21,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,70,77,32,2,3.7,0.9],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",3,6,5,0.09,0.219,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,78,85,32,2,4.069,0.68],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",4,6,5,0.09,0.228,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",4,86,93,32,2,4.456,0.64],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",5,7,5,0.09,0.237,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",4,94,101,32,2,4.861,0.51],[4,"深潜者孵化舱","噩梦","晶层增厚，备好护甲和药品",6,8,5,0.09,0.246,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",4,102,109,32,2,5.284,0.42],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",1,6,5,0.08,0.255,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,110,120,48,2,5.725,0.81],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",2,6,5,0.08,0.264,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,121,131,48,2,6.184,0.78],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",3,7,5,0.08,0.273,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,132,142,48,2,6.661,0.635],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",4,7,5,0.08,0.282,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,143,153,48,2,7.156,0.595],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",5,8,5,0.08,0.291,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,154,164,48,2,7.669,0.49],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",6,8,5,0.08,0.3,"晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩",5,165,175,48,2,8.2,0.47],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",7,9,5,0.08,0.309,"晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶|岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶",5,176,186,48,2,8.749,0.39],[5,"旧日之心封印井","地狱","怪物频繁出没，建议强化装备后进入",8,10,5,0.08,0.318,"岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩/晶泥晶泥晶/岩晶岩晶岩|晶晶岩晶晶/晶岩泥岩晶/岩泥晶泥岩/晶岩泥岩晶/晶晶岩晶晶|晶岩泥岩晶/岩晶岩晶岩/泥岩晶岩泥/岩晶岩晶岩/晶岩泥岩晶",5,187,197,48,2,9.316,0.33]],"药品表":[["编号","药品名称","一次性回血","每秒回血","持续秒数","价格","稀有度","掉落权重"],[601,"小血药",16,0,0,18,"白",40],[602,"草药汤",0,3,7,20,"白",32],[603,"中血药",23,0,0,26,"绿",22],[604,"活力露",8,3,6,29,"绿",18],[605,"大血药",30,0,0,38,"蓝",12],[606,"回春液",10,4,6,42,"蓝",10],[607,"紫晶露",22,3,6,54,"紫",6],[608,"生命泉",16,5,6,60,"紫",4],[609,"晨曦灵药",30,5,6,82,"橙",2],[610,"凤凰圣水",45,6,6,110,"红",1]],"怪物配置表":[["编号","名称","血量","单次伤害","每秒攻击次数","出现权重","体型","护甲"],[1,"小怪",16,8,0.85,52,"小",0],[2,"中怪",22,9,0.85,33,"中",3],[3,"大怪",29,10,0.85,15,"大",6]],"背包表":[["编号","名称","形状","扩容格数","掉落权重","获得层数"],[201,"小背包","格1",2,55,1],[202,"中背包","格11",4,28,-1],[203,"大背包","格11/10",6,13,-1],[204,"超大背包","格11/11",8,4,-1]],"挖掘工具表":[["编号","名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","攻击半径"],[101,"铁铲","格1/1",3,1,5,20,-1,"铁铲",0.55],[102,"矿镐","格11/01",8,3,2,18,-1,"矿镐",0.68],[103,"重锤","格11",18,6,1,15,-1,"重锤",0.82],[104,"园艺铲","格1",4,1,4,14,-1,"铁铲",0.55],[105,"铜镐","格11",7,2,3,12,-1,"矿镐",0.68],[106,"钢铲","格1/1",6,2,4,10,-1,"铁铲",0.55],[107,"破岩锤","格11/10",25,7,1,7,-1,"重锤",0.82],[108,"晶石镐","格111/010",14,4,2,5,-1,"矿镐",0.68],[109,"动力钻","格11/01",8,2,4,3,-1,"矿镐",0.5],[110,"地心钻","格11/11",12,3,3,1,-1,"重锤",0.82]],"武器表":[["编号","武器名称","形状","挖掘","攻击","每秒次数","掉落权重","获得层数","图标","攻击半径","攻击点上移（格）","子弹速度（格/秒）","子弹直径（格）"],[501,"萌芽魔杖","格1/1",1,6,3,20,1,"魔杖",0.72,0.5,3.6,0.16],[503,"霜晶魔杖","格11/01",3,12,2,15,-1,"魔杖",0.62,0.5,4.8,0.13],[504,"赤焰魔杖","格111",1,9,3,14,-1,"魔杖",0.84,0.5,2.8,0.26],[510,"日曜魔杖","格1/1/1",1,16,4,1,-1,"魔杖",0.55,0.5,6,0.21]],"稀有度表":[["品质","怪物权重","物品权重","血量倍率","伤害倍率","攻速倍率","怪物额外护甲","攻挖倍率","穿戴额外护甲","词条数"],["白",55,55,1,1,1,0,1,0,0],["绿",25,25,1.1400000000000001,1.09,1.05,1,1.25,2,0],["蓝",12,12,1.28,1.18,1.1,2,1.55,4,1],["紫",5,5,1.42,1.27,1.15,3,2,6,2],["橙",2,2,1.56,1.3599999999999999,1.2,4,2.6,8,3],["红",1,1,1.7000000000000002,1.45,1.25,5,3.5,10,4]]},DEFAULT_MOBS=DEFAULTS.怪物配置表
 const PLAYER={max:100,regen:0,recovery:18,fieldMed:false,armor:0}
 const blessings=[
  ['磐石','生命上限',5,''],['烈焰','攻击加成',3,'%'],['破岩','挖掘加成',4,'%'],
@@ -765,11 +863,19 @@ function weightedPick(pool,weight){
  let sum=pool.reduce((v,t)=>v+weight(t),0),r=Math.random()*sum
  return pool.find(t=>(r-=weight(t))<0)||pool.filter(t=>weight(t)>0).at(-1)
 }
+function dragBalance(stage,key){
+ return {
+  windup:2700-100*stage,
+  hp:[.85,.8,.74,.65,.54][stage-1],
+  damage:key==='1-1' ? .26 : .55,
+  frequency:.78
+ }
+}
 function spawn(t,now){
  const {hpScale,damageScale}=LEVELS[level]
  let m=weightedPick(monsters,x=>x.weight),q=weightedPick(quality,x=>x[1])
  t.mob={...m,rank:quality.indexOf(q),name:q[0]+m.name,color:hues[quality.indexOf(q)],hp:Math.ceil(m.hp*q[3]*hpScale),damage:+(m.damage*q[4]*damageScale).toFixed(2),hz:m.hz*q[5],armor:m.armor+q[6]}
- t.hp=t.max=t.mob.hp;t.due=now+450;t.attacks=0
+ t.hp=t.max=t.mob.hp;t.due=now+LEVELS[level].windup;t.attacks=0
 }
 function monsterArt(m){
  let n=[36,31,27][m.size]
@@ -789,7 +895,7 @@ function showStats(){
  $('#heal').title='再生与吸血每关共享18点，剩余 '+Math.ceil(player.recovery);$('#heal').textContent='回血 +'+(+(player.regen+player.effects.reduce((n,x)=>n+x.rate,0)).toFixed(2))+'/秒'
  $('#def').textContent='护甲 '+player.armor+' · 减伤 '+Number((100*a/(1+a)).toFixed(1))+'%'
 }
-const gifts={safe:{price:75,owned:false,button:'#buySafe'},auto:{price:20,owned:false,button:'#buyAuto'}}
+const gifts={safe:{price:75,owned:false,button:'#buySafe'}}
 let cash=0,cashAt=performance.now()
 function updateCash(){
  const seconds=Math.floor((performance.now()-cashAt)/1000)
@@ -803,20 +909,40 @@ function updateCash(){
 }
 const initialSlots=[0,1,2,3,5,6,7,8]
 const slotOrder=[...initialSlots,4,9,...Array.from({length:15},(_,i)=>i+10)]
-function protectSlots(){
- const extra=slotOrder.filter(i=>!opened.includes(i)).slice(0,4)
- opened.unshift(...extra)
-}
-function insured(id){
- return gifts.safe.owned&&id!=null&&bag.includes(id)&&bag.every((x,i)=>x!==id||opened.slice(0,4).includes(i))
+// 与物品形状共用五列坐标，保险箱只开放下列四格，存档时分开写入。
+const safeCells=[25,26,30,31],packSize=32
+const bagCells=Array.from({length:25},(_,i)=>i)
+function bagUsed(){return opened.filter(i=>bag[i]!=null).length}
+function packCell(i){return i<25?$('#bag').children[i]:$('#safeGrid').children[safeCells.indexOf(i)]}
+function insured(id){return gifts.safe.owned&&id!=null&&safeCells.some(i=>bag[i]===id)}
+function restorePack(d){
+ bag=d.bag.concat(Array(packSize-25).fill(null))
+ if(!gifts.safe.owned)return
+ if(d.safeSlots){
+  safeCells.forEach((i,k)=>bag[i]=d.safeSlots[k])
+  return
+ }
+ // 旧金格可能分散在背包各处，优先迁移完整物品，跨区物品原地保留。
+ const gold=opened.slice(0,4)
+ const unmoved=[]
+ const ids=[...new Set(gold.map(i=>bag[i]).filter(id=>id!=null))]
+ ids.sort((a,b)=>TOOLS[b].cells.length-TOOLS[a].cells.length)
+ for(const id of ids){
+  if(bagCells.some(i=>bag[i]===id&&!gold.includes(i)))continue
+  if(!safeCells.some(i=>place(bag,id,i))){unmoved.push(TOOLS[id].name);continue}
+  for(const i of gold)if(bag[i]===id)bag[i]=null
+ }
+ if(unmoved.length)alert('旧保险箱中的 '+unmoved.join('、')+' 无法放入新的 2×2 保险箱，已留在普通背包中，死亡时会丢失。')
+ opened=opened.slice(4).concat(gold)
+ resizeSlots(opened,bag,Math.max(capacity(wear),bagUsed()))
 }
 function loseItems(){
- const keep=opened.slice(0,gifts.safe.owned?4:0),saved=new Map()
+ const keep=gifts.safe.owned?safeCells:[],saved=new Map()
  for(let i of keep)if(insured(bag[i]))saved.set(bag[i],TOOLS[bag[i]])
  const old=bag
  resetPack()
  if(keep.length){
- opened=keep;resizeSlots(opened,bag,capacity(wear))
+
  for(let [id,t] of saved){
  const next=TOOLS.push(t)-1
  for(let i of keep)if(old[i]===id)bag[i]=next
@@ -831,15 +957,15 @@ for(let g of Object.values(gifts))$(g.button).onclick=()=>{
  updateCash()
  if(!player.hp||g.owned||cash<g.price)return
  cash-=g.price;g.owned=true
- if(g===gifts.safe)protectSlots()
- updateCash();drawPack();status();tone(1100)
+
+ updateCash();drawPack();status();sfx('buy')
 }
 setInterval(updateCash,1000)
 function resetPlayer(){diamonds=32;player={effects:[],...PLAYER,hp:PLAYER.max,healAt:performance.now()+1000};showStats()}
 function restartGame(clearSave=true){
  if(clearSave)try{localStorage.setItem(saveKey,JSON.stringify({faith}))}catch{}
  cleared.clear()
- storage.fill(null)
+ storage.fill(null);pendingGems=[]
  if(camp)closeCamp()
  if($('#death').open)$('#death').close()
  level=loot=0;resetPack();drawPack();start()
@@ -877,7 +1003,7 @@ function walkingPet(t){
 }
 function homePet(){
  walker=null;actor.hidden=true;actor.innerHTML=''
- $('.gear').children[slotIndex]?.classList.toggle('away',false)
+ $('#petGrid').children[petPos[index-3]]?.classList.toggle('away',false)
 }
 function pointFor(el){
  const box=$('main').getBoundingClientRect(),r=el.getBoundingClientRect(),scale=420/box.width
@@ -887,7 +1013,7 @@ function walkTo(t,target,now){
  const home=target<0,fox=t.skill==='自动攻击'
  if(!walker&&home)return false
  if(!walker){
- let slot=$('.gear').children[slotIndex],origin=pointFor(slot)
+ let slot=$('#petGrid').children[petPos[index-3]],origin=pointFor(slot)
  walker={x:origin.x,y:origin.y-7,time:now,phase:'',index:-1,until:0}
  actor.innerHTML=walkingPet(t);actor.hidden=false
  slot.classList.toggle('away',true)
@@ -899,7 +1025,7 @@ function walkTo(t,target,now){
  }
  if(w.phase==='recover'&&now<w.until)return false
  if(w.index!==target){w.index=target;w.until=0;pose('walk')}
- let dest=pointFor(home?$('.gear').children[slotIndex]:board.children[target])
+ let dest=pointFor(home?$('#petGrid').children[petPos[index-3]]:board.children[target])
  let x=home?dest.x:dest.x-Math.min(33,dest.w*.49),y=home?dest.y-7:dest.y-8+(slotIndex===3?14:-6)
  let dx=x-w.x,dy=y-w.y,distance=Math.hypot(dx,dy),travel=elapsed*(home?.58:.49)
  let f=distance?Math.min(1,travel/distance):1
@@ -925,19 +1051,19 @@ function syncPet(now){
 }
 function petCue(t,now){
  petClock=now+t.interval;t.cooldown=petClock
- let slot=$('.gear').children[slotIndex]
+ let slot=$('#petGrid').children[petPos[index-3]]
  if(slot&&!walker&&!reduced){slot.classList.remove?.('helping');void slot.offsetWidth;slot.classList.add('helping')}
 }
 function petHeal(now){
  let t=TOOLS[wear[slotIndex+1]]
  if(!t||t.skill!=='低血治疗'||now<petClock||player.hp<=0||player.hp>=player.max||player.hp*100>player.max*t.threshold)return
  let amount=Math.min(t.value,player.max-player.hp)
- player.hp+=amount;petCue(t,now);pop($('#health'),'兔 +'+Number(amount.toFixed(1)));showStats()
+ player.hp+=amount;sfx('heal');petCue(t,now);pop($('#health'),'兔 +'+Number(amount.toFixed(1)));showStats()
 }
 function petWork(now){
  let t=TOOLS[wear[slotIndex+1]]
  if(!t||camp||!player.hp||t.skill==='储物扩容')return
- if(drag){if(walker)walkTo(t,-1,now);return}
+ if(drag&&!drag.aiming){if(walker)walkTo(t,-1,now);return}
  if(t.skill==='低血治疗'){petHeal(now);return}
  if(['#bundles','#shop','#inspect','#skip','#settings','#medicine'].some(s=>$(s).open)){if(walker)walkTo(t,-1,now);return}
  let index=-1
@@ -952,12 +1078,12 @@ function petWork(now){
  if(!walkTo(t,index,now))return
  petCue(t,now)
  strike(index,{attack:t.value,power:t.value,pierce:0,leech:0,crit:0,pet:t.face},LEVELS[level],now)
- if(index===heldIndex&&held!=null){if(tiles[index].state==='done')airReady=ready;else if(tiles[index].state==='item'||!fighting&&tiles[index].state==='mob')clearTimeout(timer)}
+ if(index===heldIndex&&held!=null&&!canAim(index))pauseAim()
  status()
 }
  return {home:homePet,sync:syncPet,heal:petHeal,work:petWork,
  pause(dt){petClock+=dt},reset(){petId=null},
- mark(){if(walker)$('.gear').children[slotIndex].classList.add('away')}}
+ mark(){if(walker)$('#petGrid').children[petPos[index-3]].classList.add('away')}}
 }
 function tick(now){
  if(descending||camp||!player||player.hp<=0||pausedAt!=null)return
@@ -983,14 +1109,14 @@ function tick(now){
  player.hp=Math.max(0,player.hp-damage)
  let e=board.children[tiles.indexOf(enemy)]
  e.style.animation='none';void e.offsetWidth;e.style.animation='hit .18s'
- if(damage){petHeal(due);wounded();pop($('#health'),'−'+Number(damage.toFixed(2)))}
+ if(damage){if(player.hp)sfx('hurt');petHeal(due);wounded();pop($('#health'),'−'+Number(damage.toFixed(2)))}
  if(!player.hp){
  homePet();stop();if(drag)finishDrag({type:'blur'})
  $('#result').textContent='第 '+LEVELS[level].stage+' 章 · 第 '+LEVELS[level].part+' 关 · 第 '+LEVELS[level].depth+' 层 · 被'+enemy.mob.name+'击败 · 收集 '+loot+' 件物品'
- for(let id of ['#bundles','#inspect','#shop','#medicine','#skip','#settings'])if($(id).open)$(id).close()
+ for(let id of ['#bundles','#inspect','#shop','#medicine','#skip','#eraseDialog','#settings'])if($(id).open)$(id).close()
  const count=loseItems()
  $('#result').textContent+=count?'。保险箱保留 '+count+' 件物品，其余物品已丢失。':'。所有物品已丢失。'
- $('#death').showModal();break
+ sfx('death');$('#death').showModal();break
  }
  }
  }
@@ -1026,7 +1152,7 @@ function fitUI(){
 }
 fitUI();addEventListener('resize',fitUI)
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitUI).observe($('#viewport'))
-$('#openSettings').onclick=()=>{if(!drag){stop();$('#settings').showModal()}}
+$('#campSettings').onclick=$('#openSettings').onclick=()=>{if(!drag){stop();$('#settings').showModal()}}
 $('#closeSettings').onclick=()=>$('#settings').close()
 const svg=(s,n=32)=>'<svg viewBox="0 0 '+n+' '+n+'">'+s+'</svg>'
 const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#'+c+'"/>'
@@ -1128,13 +1254,134 @@ function art(t,i){
 }
 let level=0,loot=0,selected=0,tiles=[],ready=0,timer,held,sound=true,ctx
 function toggle(){ $('#sound').innerHTML=svg(pixel('......k/.....kwk/....kwwk/.kkkwwwk/.kwwwwwk/.kwwwwwk/.kkkwwwk/....kwwk/.....kwk/......k',0,3)+pixel(sound?'..y/...y/y..y/.y..y/.y..y/y..y/...y/..y':'y...y/.y.y/..y/.y.y/y...y',9,sound?4:6),16);$('#sound').setAttribute('aria-pressed',sound)}
-$('#sound').onclick=()=>{sound=!sound;toggle()};toggle()
-function tone(f){
- if(!sound)return
- try{ctx??=new AudioContext();let o=ctx.createOscillator(),g=ctx.createGain(),a=ctx.currentTime;o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.54,a+.1);g.gain.value=.15;g.gain.exponentialRampToValueAtTime(.001,a+.13);o.connect(g).connect(ctx.destination);o.start();o.stop(a+.14)}catch{}
+// 共用噪声采样和总线。只在用户操作时启用音频，静音时取消所有尾音。
+let soundBus,grit
+const voices=new Set(),lastSound=new Map(),soundRandom=random(7819)
+function wakeAudio(){
+ if(!sound||document.hidden)return
+ try{
+  if(!ctx){
+   ctx=new (window.AudioContext||window.webkitAudioContext)()
+   soundBus=ctx.createGain()
+   soundBus.gain.value=.74
+   const limiter=ctx.createDynamicsCompressor()
+   limiter.threshold.value=-14;limiter.ratio.value=6;limiter.knee.value=8
+   soundBus.connect(limiter).connect(ctx.destination)
+   grit=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
+   const data=grit.getChannelData(0)
+   for(let i=0;i<data.length;i++)data[i]=soundRandom()*2-1
+  }
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})
+ }catch{}
+}
+function silence(){
+ for(const source of voices)source.stop()
+ voices.clear();lastSound.clear()
+}
+for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,wakeAudio,true)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+$('#sound').onclick=()=>{
+ sound=!sound;toggle()
+ if(sound){wakeAudio();sfx('on')}else silence()
+};toggle()
+
+// 基频、噪声中心频率、衰减时长
+const materialSound={草:[225,4200,.12],土:[160,1250,.11],泥:[105,580,.17],岩:[310,2500,.085],晶:[525,5400,.08]}
+// 音阶按事件编排，单位为 Hz 和秒
+const jingles={
+ on:[[523,784],.065],buy:[[988,659],.065],sell:[[784,1175,1568],.055],
+ pickup:[[659,988],.05],rare:[[784,988,1175,1568],.062],
+ heal:[[392,494,587,784],.085],boost:[[523,659,784,1047],.09],
+ insert:[[784,1175],.075],out:[[1175,784],.075],merge:[[659,988,1319],.1],
+ blessing:[[392,587,784,988,1175],.12],clear:[[523,659,784],.095],
+ reward:[[880,1175],.08],camp:[[523,659,784,1047,1319],.105],
+ depart:[[392,523],.12],death:[[330,294,247,165],.19],
+ victory:[[523,659,784,1047,784,1047,1568],.14]
+}
+function sfx(event,hit={}){
+ if(!sound||!soundBus||!grit||document.hidden)return
+ const now=ctx.currentTime,pet=hit.pet
+ const key=pet?'pet':event
+ if(now-lastSound.get(key)<(event==='hurt' ? .23 : pet ? .12 : .035))return
+ lastSound.set(key,now)
+ const pitch=.94+soundRandom()*.12
+ function play(type,f,end,duration,volume,delay=0){
+  if(voices.size>=40)return
+  const at=now+delay,g=ctx.createGain(),noise=type==='noise'
+  const source=noise?ctx.createBufferSource():ctx.createOscillator()
+  let node=source
+  if(noise){
+   source.buffer=grit
+   node=ctx.createBiquadFilter();node.type='bandpass';node.Q.value=.85
+   source.connect(node)
+  }else source.type=type
+  node.frequency.setValueAtTime(f,at)
+  node.frequency.exponentialRampToValueAtTime(end,at+duration)
+  g.gain.setValueAtTime(0,at)
+  g.gain.linearRampToValueAtTime(volume*(pet ? .45 : 1),at+.004)
+  g.gain.exponentialRampToValueAtTime(.0001,at+duration)
+  node.connect(g).connect(soundBus)
+  voices.add(source);source.onended=()=>voices.delete(source)
+  if(noise)source.start(at,soundRandom()*(1-duration))
+  else source.start(at)
+  source.stop(at+duration)
+ }
+ const note=(f,d=.16,v=.12,t=0,end=f)=>play('triangle',f,end,d,v,t)
+ const dust=(f,d,v,t=0,end=f*.42)=>play('noise',f,end,d,v,t)
+ const bell=(f,t=0,d=.32,v=.09)=>{
+  play('sine',f,f,d,v,t);play('sine',f*2.013,f*2.013,d*.46,v*.32,t)
+ }
+ const tune=jingles[event]
+ if(tune){
+  const [notes,step]=tune
+  notes.forEach((f,i)=>{
+   const t=i*step+(event==='clear' ? .23 : 0)
+   if(event==='death')note(f,.46,.14,t,f*.9)
+   else bell(f,t,step*3+.09,.105)
+  })
+  if(event==='heal')for(let i=0;i<3;i++)note(210+i*60,.09,.08,i*.06,500+i*90)
+ }
+ switch(event){
+ case 'strike':{
+  const {kind,enemy,broken,critical,spawned,found}=hit
+  const [f,h,d]=materialSound[kind]||materialSound.土
+  if(enemy){
+   dust(3100,.125,.29,0,420);note(critical?330:185,.17,.24,0,53)
+   if(critical)bell(1397,.025,.25,.14)
+   if(broken)note(390,.32,.15,.055,65)
+  }else{
+   note(f*pitch,d,.19,0,f*.38);dust(h*pitch,d,.29)
+   if(kind==='岩')note(892*pitch,.095,.075,.009,735)
+   if(kind==='晶')bell(1319*pitch,.008)
+   if(kind==='泥')note(123*pitch,.11,.14,.032,310)
+   if(kind==='草')dust(2700,.115,.14,.035,6300)
+   if(broken){
+    dust(h,.24,.26,.035,280)
+    for(let i=0;i<3;i++){
+     const t=.05+i*.038+soundRandom()*.02
+     if(kind==='晶')bell([1568,1175,1976][i],t,.25,.055)
+     else note(f*(1+soundRandom()),.075,.09,t,f*.65)
+    }
+   }
+  }
+  if(spawned){play('sawtooth',95,183,.29,.055,.075);note(137,.27,.16,.085,226)}
+  else if(found&&!enemy)bell(1047,.105,.26,.075)
+  break
+ }
+ case 'miss':dust(720,.16,.16,0,3700);break
+ case 'hurt':note(166,.22,.21,0,48);dust(810,.12,.25);break
+ case 'full':note(247,.11,.11);note(196,.13,.11,.085);break
+ case 'equip':dust(3300,.06,.17);note(476,.07,.1,.035,354);break
+ case 'boost':dust(4100,.17,.22);bell(932,0,.24);note(223,.15,.16,0,85);break
+ case 'shatter':dust(4600,.43,.33);note(430,.36,.18,0,67);bell(1470,.06);break
+ case 'fall':
+  dust(480,.85,.58,0,95);note(121,.79,.24,0,42)
+  for(let i=0;i<7;i++)dust(650+soundRandom()*1800,.19,.26,i*.085)
+  break
+ }
 }
 
-let aimPoint=null,actionArt=null,airReady=0
+let aimPoint=null,actionArt=null
 
 function releaseArt(root){
  if(!root||root.fading)return
@@ -1148,41 +1395,100 @@ function stop(){
  clearTimeout(timer);held=null;heldIndex=-1;aimPoint=null
  if(actionArt){actionArt.released=true;if(actionArt.settled)releaseArt(actionArt)}
 }
-function trackAim(ev){
- aimPoint={x:ev.clientX,y:ev.clientY,touch:ev.pointerType==='touch'}
+function trackAim(ev,targetY){
+ // The sprite and shot origin stay at the tip; targeting uses the shifted point.
+ aimPoint={x:ev.clientX,y:targetY,tipY:ev.clientY,touch:ev.pointerType==='touch'}
  if(actionArt){
  actionArt.style.left=ev.clientX+'px'
  actionArt.style.top=ev.clientY+'px'
+ if(actionArt.mapCursor)actionArt.style.transform='scaleX('+(aimPoint.x>actionArt.flipAt?-1:1)+')'
  }
 }
 
-function canRepeat(){return gifts.auto.owned&&selected!=null}
-function slideAim(ev){
- if(!canRepeat())return
+function canAim(index,tool=drag?.aiming?TOOLS[drag.useId]:null){
+ if(!tool)return false
+ const state=tiles[index]?.state
+ if(tool.type==='武器')return state==='mob'
+ if(tool.type==='工具')return state==='soil'
+ return !!tool.pet&&(state==='soil'||state==='mob')
+}
+function aimHint(t){
+ return t.type==='工具'?'工具只能挖地块':'武器只能打怪物'
+}
+function actionStat(t){
+ return t.type==='工具'?'挖掘 '+t.power:t.type==='武器'?'攻击 '+t.attack:'攻击 '+t.attack+' · 挖掘 '+t.power
+}
+function pauseAim(){
+ clearTimeout(timer)
+ clearRange()
+ if(drag?.aiming){
+  held=null
+  heldIndex=-1
+  drag.aiming=false
+  $('#info').textContent=aimHint(TOOLS[drag.useId])+'\n松手归位'
+ }else if(actionArt)releaseArt(actionArt)
+}
+// The map cursor persists across gaps, loot and targets that cannot be hit.
+function mapCursor(d,ev){
+ const rect=board.getBoundingClientRect()
+ const tool=TOOLS[d.useId]
+ const lift=tool.type==='武器'?tool.aimLift??0.5:0
+ const targetY=ev.clientY-(lift?boardGrid(rect).pitch*lift:0)
+ const within=y=>y>=rect.top&&y<rect.bottom
+ const inside=ev.clientX>=rect.left&&ev.clientX<rect.right&&(within(ev.clientY)||within(targetY))
+ if(!inside){
+  if(d.onMap)leaveMap(d)
+  return false
+ }
+ if(!d.onMap){
+  d.onMap=true
+  d.ghost.style.visibility='hidden'
+  document.body.classList.add('mapCursor')
+ }
+ trackAim(ev,targetY)
+ if(!actionArt?.mapCursor)playAction(activeStats(TOOLS[d.useId]),board.children[0],true)
+ return true
+}
+function leaveMap(d){
+ d.onMap=false
+ d.aiming=false
+ document.body.classList.remove('mapCursor')
+ d.ghost.style.visibility=''
+ if(actionArt?.mapCursor){
+  actionArt.remove()
+  actionArt=null
+ }
+ stop()
+}
+function aimTile(tool){
+ if(tool.type==='武器')return gridIndex(boardGrid(),aimPoint.x,aimPoint.y)
+ const tile=document.elementFromPoint(aimPoint.x,aimPoint.y)?.closest('.tile')
+ return tile?.parentElement===board?Number(tile.dataset.index):-1
+}
+function slideAim(ev,index){
  if(held==null||ev.pointerId!==held)return
- trackAim(ev)
- // Pointer capture keeps the original event target even after crossing tiles.
- const tile=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.tile')
- const index=tile?.parentElement===board?Number(tile.dataset.index):-1
- if(index===heldIndex)return
+ if(index===heldIndex){
+  if(circle.isConnected){circle.style.left=aimPoint.x+'px';circle.style.top=aimPoint.y+'px'}
+  return
+ }
  clearTimeout(timer)
  heldIndex=index
- clearRange();lastImpact=null
- if(index<0||tiles[index].state==='item'){
- if(actionArt)releaseArt(actionArt)
- return
+ clearRange()
+ if(!canAim(index)){
+  if(actionArt)releaseArt(actionArt)
+  return
  }
  hit(index,true)
 }
 function repeatAt(time){
- if(!canRepeat())return
+ if(held==null)return
  clearTimeout(timer)
  const pointer=held
  timer=setTimeout(()=>{
  if(held===pointer&&held!=null&&heldIndex>=0)hit(heldIndex,true)
  },Math.max(1,Math.ceil(time-performance.now())))
 }
-addEventListener('pointermove',slideAim)
+
 
 
 const equipment=['背包','护甲','帽子','宠物','宠物']
@@ -1205,31 +1511,28 @@ function parseTable(text){
  check(fields.length===9&&key&&name&&!seen.has(key)&&!/[<>&]/.test(name),'检查列数、物品名和唯一编号')
  seen.add(key)
  check(['工具',...equipment,'道具'].includes(type)&&pic>=0,'类型或图标无效')
- check(/^格[01]{1,5}(\/[01]{1,5}){0,4}$/.test(shape),'形状示例 格11/10，最多五行五列')
- let grid=shape.slice(1).split('/'),cells=[]
- check(grid.every(s=>s.length===grid[0].length&&s.includes('1')),'每行需等宽且至少有一个占格')
- grid.forEach((s,y)=>[...s].forEach((v,x)=>{if(v==='1')cells.push(y*5+x)}))
- let offset=cells[0];cells=cells.map(v=>v-offset)
+ // 兼容旧表的形状列，物品统一占一格。
+let grid=['1'],cells=[0],offset=0
  check(Number.isInteger(+rows)&&+rows>=0&&+rows<=9&&Number.isInteger(+at)&&+at>=0&&+at<=9999,'扩展行数 0–9，获得层数 0–9999')
  if(type==='工具')check(Number.isInteger(+power)&&power>0&&hz>0&&hz<=60,'工具需正整数力度和有效频率（最高 60）')
  return {key,name,type,pic,power:+power,hz:+hz,rows:+rows,at:+at,cells,offset,grid}
  })
- 
+
  return data
 }
 function footprint(id,i,size){
- let t=TOOLS[id],x=i%5-t.offset
- if(x<0||x+t.grid[0].length>5||i<0||i+t.cells.at(-1)>=size)return null
- return t.cells.map(v=>v+i)
+if(!TOOLS[id]||!Number.isInteger(i)||i<0||i>=size)return null
+if(size===packSize&&i>=25&&!safeCells.includes(i))return null
+return [i]
 }
 
 function fitsCapacity(items,mask,size){
- return items.reduce((n,id,i)=>n+Number(id!=null||gifts.safe.owned&&mask.slice(0,4).includes(i)),0)<=size
+ return mask.filter(i=>items[i]!=null).length<=size
 }
 function resizeSlots(mask,items,capacity){
  let size=Math.min(25,capacity)
  if(!fitsCapacity(items,mask,size))return false
- for(let j=mask.length-1;j>=(gifts.safe.owned?4:0)&&mask.length>size;j--){
+ for(let j=mask.length-1;j>=0&&mask.length>size;j--){
  if(items[mask[j]]==null)mask.splice(j,1)
  }
  for(let k of slotOrder){
@@ -1240,6 +1543,7 @@ function resizeSlots(mask,items,capacity){
 }
 function place(arr,id,i,mask=opened){
  let cells=footprint(id,i,arr.length)
+ if(arr.length===packSize&&i>=25)mask=gifts.safe.owned?safeCells:[]
  if(!cells||cells.some(k=>!mask.includes(k)||arr[k]!=null))return false
  cells.forEach(k=>arr[k]=id);return true
 }
@@ -1254,6 +1558,64 @@ const petIcons={
 function petImage(key){
  let lines=petIcons[key].replaceAll(' ','').split('/'),width=Math.max(...lines.map(x=>x.length))
  return svg(pixel(lines.join('/'),Math.floor((16-width)/2),Math.floor((16-lines.length)/2)),16)
+}
+// 出战形状独立于物品的单格收纳数据，左上角为定位格。
+const petShapes={鼹:['11'],兔:['11','10'],狐:['11','11'],龟:['111','111'],鹊:['111','101']}
+function petShape(t){return petShapes[t.face]||['11']}
+function petOffsets(t){
+return petShape(t).flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[5*y+x]:[]))
+}
+// 401 仍为旧表中的绿帽。其余档位沿用帽子模板，按品质结算属性与价格。
+const hatNames=['棉布帽','林地帽','冰晶盔','星巫帽','金羽冠','焰龙冠']
+function hatSpaces(t){return t?.type==='帽子'?2*(t.rank+1):0}
+function petCapacity(w){return initialPetSlots.length+hatSpaces(TOOLS[w[2]])}
+function hatLimitMessage(nextHat){
+ const limit=initialPetSlots.length+hatSpaces(nextHat)
+ const used=petBoard(wear,petPos).filter(id=>id!=null).length
+ return used>limit?'请先收回宠物，限 '+limit+' 格':''
+}
+function expandHats(list){
+ const base=list.find(t=>t.type==='帽子'&&+t.key===401)
+ if(!base)return
+ if(base.name==='帽子')base.name=hatNames[1]
+ hatNames.forEach((name,rank)=>{
+  const key=String(400+rank)
+  if(!list.some(t=>String(t.key)===key))list.push({...base,key,name,at:0,hatRank:rank})
+ })
+}
+const initialPetSlots=[0,1,2,3,5,6,7,8]
+let petSlots=initialPetSlots.slice(),petPos=[null,null]
+function petCells(t,anchor){
+if(!Number.isInteger(anchor)||anchor<0||anchor%5+petShape(t)[0].length>5)return null
+const cells=petOffsets(t).map(n=>anchor+n)
+return cells.every(n=>n<25)?cells:null
+}
+function petBoard(w,pos,skip=-1){
+const board=Array(25).fill(null)
+for(let i=3;i<=4;i++){
+if(i===skip||w[i]==null)continue
+const cells=petCells(TOOLS[w[i]],pos[i-3])
+if(!cells||cells.some(n=>!petSlots.includes(n)||board[n]!=null))return null
+for(const n of cells)board[n]=w[i]
+}
+return board
+}
+function firstPetSpace(t,board,slots=petSlots){
+return board.findIndex((_,i)=>petCells(t,i)?.every(n=>slots.includes(n)&&board[n]==null))
+}
+function restorePetPositions(saved,slots){
+petPos=[null,null]
+const board=Array(25).fill(null)
+wear.slice(3).forEach((id,k)=>{
+if(id==null)return
+const t=TOOLS[id],at=saved?.[k]
+petPos[k]=petCells(t,at)?.every(n=>board[n]==null)?at:firstPetSpace(t,board,bagCells)
+for(const n of petCells(t,petPos[k]))board[n]=id
+})
+// 旧存档优先保留出战位置，超出当前帽子容量的格子在腾空后收回。
+const occupied=bagCells.filter(n=>board[n]!=null)
+const valid=Array.isArray(slots)?slots.filter(n=>bagCells.includes(n)):[]
+petSlots=[...new Set([...occupied,...valid,...slotOrder])].slice(0,Math.max(petCapacity(wear),occupied.length))
 }
 function loadPets(rows){
  return rows.slice(1).filter(r=>r[2]!=='自动拾取').map(([key,name,skill,value,seconds,threshold,grade,price,weight,face],i)=>{
@@ -1272,7 +1634,7 @@ function petText(t){
 
  }
 }
-function capacity(w){return Math.min(25,initialSlots.length+(gifts.safe.owned?4:0)+(TOOLS[w[0]]?.slots||0)+(TOOLS[w[3]]?.slots||0)+(TOOLS[w[4]]?.slots||0))}
+function capacity(w){return Math.min(25,initialSlots.length+(TOOLS[w[0]]?.slots||0)+(TOOLS[w[3]]?.slots||0)+(TOOLS[w[4]]?.slots||0))}
 function marketConfig(c,list){
  let prices=new Map()
  for(let [id,name,p] of c.物品价格表.slice(1)){
@@ -1280,7 +1642,7 @@ function marketConfig(c,list){
  prices.set(String(id),+p)
  }
  let ids=new Map(list.map(t=>[String(t.key),t]))
- for(let t of list)if(!['药品','宠物'].includes(t.type))t.price=prices.get(String(t.key))??20
+ for(let t of list)if(!['药品','宠物'].includes(t.type))t.price=prices.get(String(t.key))??(t.hatRank!=null?prices.get('401'):null)??20
  let rows=c.商人表.slice(1)
  if(!rows.length)throw Error('请配置商人表')
  let parse=v=>String(v??'').trim().split(/[|｜]/).map(x=>x.trim()).filter(Boolean)
@@ -1313,7 +1675,7 @@ function assignGrades(c,list,q){
  }
  pools.宠物=pools.背包||[]
  for(let t of list){
- if(!['药品','宠物'].includes(t.type))t.rank=ranks.get(String(t.key))??0
+ if(!['药品','宠物'].includes(t.type))t.rank=ranks.get(String(t.key))??t.hatRank??0
  if(new Set((pools[t.type]||[]).map(x=>x.effect)).size<q[t.rank][9])throw Error(t.name+' 的可抽词条不足')
  }
  for(let type of ['武器','工具'])if(!list.some(t=>t.type===type&&t.rank===0))throw Error('开局保底需要至少一件白色'+type)
@@ -1335,13 +1697,25 @@ function total(items,key){
 }
 function activeStats(t){
  let sources=[t,...wear.map(i=>TOOLS[i])],v=k=>total(sources,k)+divine(k)
- return {...t,attack:+(t.attack*(1+v('攻击加成')/100)).toFixed(2),power:+(t.power*(1+v('挖掘加成')/100)).toFixed(2),hz:+(t.hz*(1+v('使用速度')/100)).toFixed(2),crit:Math.min(100,5+v('暴击率')),mult:(150+v('暴击伤害'))/100,leech:Math.min(100,v('攻击吸血'))/100,pierce:Math.min(100,v('忽略护甲'))/100}
+ let radius=t.radius,shots=1
+ if(canSocket(t))for(const g of t.sockets||[]){
+  if(g?.effect==='精度')radius*=1-g.value/100
+  if(g?.effect==='散射'){shots*=2;radius*=1+g.value/100}
+ }
+ return {...t,radius,shots,attack:+(t.attack*(1+v('攻击加成')/100)).toFixed(2),power:+(t.power*(1+v('挖掘加成')/100)).toFixed(2),hz:+(t.hz*(1+v('使用速度')/100)).toFixed(2),crit:Math.min(100,5+v('暴击率')),mult:(150+v('暴击伤害'))/100,leech:Math.min(100,v('攻击吸血'))/100,pierce:Math.min(100,v('忽略护甲'))/100}
 }
 const gemTiers=['渣粉的','碎片的','裂开的','完整的','无暇的']
 function makeGem(base,tier){
  const label=gemTiers[tier]
  return {...base,tier,name:label+base.name,grade:label.slice(0,-1),
- value:Math.round(base.value*[1,1.5,2.25,3.4,5][tier]),price:base.price*2**tier}
+ value:base.effect==="散射"?Math.max(1,Math.round(base.value*(5-tier)/5)):Math.round(base.value*[1,1.5,2.25,3.4,5][tier]),price:base.price*2**tier}
+}
+function restoreGem(g){
+ if(g?.type!=='宝石')return
+ const oldEffects={攻击加成:'暴击伤害',挖掘加成:'散射',生命上限:'精度',护甲:'精度'}
+ const effect=oldEffects[g.effect]||g.effect
+ const base=stoneList.find(b=>b.effect===effect)||stoneList.find(b=>b.key===g.key)||stoneList[0]
+ Object.assign(g,makeGem(base,g.tier??0))
 }
 function dropGem(tier){
  return makeGem(stoneList[Math.floor(Math.random()*stoneList.length)],tier)
@@ -1375,41 +1749,114 @@ function randomDrop(){
 
 let smithRules,stoneList,smithPage=1,smithId=null,chosenHole=0
 const gearTypes=['工具','武器','护甲','帽子','背包']
+function canSocket(t){return t.type==='武器'||t.type==='工具'}
+const socketCounts={白:0,绿:0,蓝:1,紫:2,橙:3,红:4}
+function gearSockets(grade){return Array(socketCounts[grade]??0).fill(null)}
+function restoreSockets(item){
+ if(!gearTypes.includes(item.type))return
+ const old=item.sockets||[],slots=canSocket(item)?gearSockets(item.grade):[]
+ old.forEach((gem,i)=>{if(i<slots.length)slots[i]=gem})
+ for(const gem of old.slice(slots.length)){
+ if(!gem)continue
+ const free=slots.indexOf(null)
+ if(free<0)pendingGems.push(gem)
+ else slots[free]=gem
+ }
+ item.sockets=slots
+}
+function returnGems(){
+ while(pendingGems.length){
+ const i=storage.indexOf(null)
+ if(i<0)break
+ storage[i]=pendingGems.pop()
+ }
+}
 function forgeConfig(c,list){
  const rules={},ids=new Set(list.map(t=>String(t.key)))
  for(let [type,effect,...raw] of c.铁匠表.slice(1)){
  if(type==='帽子'&&effect==='护甲'){effect='生命上限';raw[0]=Number(raw[0])*5}
- let [gain,cap,cost,step,holes,base,extra]=raw.map(Number)
- if(!gearTypes.includes(type)||rules[type]||!DEFAULTS.铁匠表.some(r=>r[0]===type&&r[1]===effect)||[gain,cap,cost,step,holes,base,extra].some(x=>!Number.isSafeInteger(x)||x<0)||!gain||cap>99||holes>5)throw Error('铁匠表：检查 '+type+' 的参数，孔位上限为 5')
- rules[type]={effect,gain,cap,cost,step,holes,base,extra}
+ let [gain,cap,cost,step]=raw.map(Number)
+ if(!gearTypes.includes(type)||rules[type]||!DEFAULTS.铁匠表.some(r=>r[0]===type&&r[1]===effect)||[gain,cap,cost,step].some(x=>!Number.isSafeInteger(x)||x<0)||!gain||cap>99)throw Error('铁匠表：检查 '+type+' 的参数')
+ rules[type]={effect,gain,cap,cost,step}
  }
  if(gearTypes.some(k=>!rules[k]))throw Error('铁匠表缺少装备类型')
  let gems=c.宝石表.slice(1).map(([id,name,effect,value,price,color,types],i)=>{
  let allowed=String(types).split(/[|｜]/).map(k=>k.trim())
- if(!id||ids.has(String(id))||!name||/[<>&]/.test(name)||!Number.isSafeInteger(+value)||value<=0||!Number.isSafeInteger(+price)||price<1||!/^[0-9a-fA-F]{6}$/.test(color)||!DEFAULTS.宝石表.slice(1).some(r=>r[2]===effect)||allowed.some(k=>!gearTypes.includes(k)||(['生命上限','护甲'].includes(effect)&&['武器','工具'].includes(k))))throw Error('宝石表第 '+(i+2)+' 行：检查编号、效果、颜色与装备类型')
+ if(!id||ids.has(String(id))||!name||/[<>&]/.test(name)||!Number.isSafeInteger(+value)||value<=0||!Number.isSafeInteger(+price)||price<1||!/^[0-9a-fA-F]{6}$/.test(color)||!DEFAULTS.宝石表.slice(1).some(r=>r[2]===effect)||allowed.length!==2||!allowed.includes('工具')||!allowed.includes('武器')||(effect==='精度'&&value>=20))throw Error('宝石表第 '+(i+2)+' 行：检查编号、效果、颜色与装备类型')
  ids.add(String(id))
  return {key:String(id),name,effect,value:+value,price:+price,color:'#'+color,allowed,type:'宝石',grade:'晶',grid:['1'],offset:0,cells:[0],affixes:[],attack:0,power:0,hz:0,bonus:0,slots:0}
  })
- if(gems.length<1||gems.length>6)throw Error('宝石表支持 1 至 6 种宝石')
+ if(gems.length!==5||new Set(gems.map(g=>g.effect)).size!==5)throw Error('宝石表应包含精度、散射、使用速度、暴击率和暴击伤害各一种')
  return {rules,gems}
 }
 function upgradeValue(t,key){
  if(!t)return 0
  let rule=smithRules?.[t.type]
  let base=rule?.effect===key?boostTotal(rule,t.plus||0):0
+ if(!canSocket(t))return base
  return base+(t.sockets||[]).reduce((sum,g)=>sum+(g?.effect===key?g.value:0),0)
 }
 function effectText(effect,value){return effect+' +'+value+(['生命上限','护甲'].includes(effect)?'':'%')}
-function gemText(g){return effectText(g.effect,g.value)}
+function gemText(g){
+ if(g.effect==='散射')return '弹数 ×2 · 半径 +'+g.value+'%'
+ if(g.effect==='精度')return '散射半径 −'+g.value+'%'
+ return effectText(g.effect==='使用速度'?'攻速':g.effect,g.value)
+}
 function gemArt(t){
  return svg(pixel('....kkkkkkkk/...kwwwwttttk/..kwtttttttuuk/.kwtttwwttttuuk/kwwwwwwwwwwuuukk/kwtttttttttttuuk/.kwtttttttttuuk/..kwtttttttuuk/...kwtttttuuk/....kwtttuuk/.....kwtuuk/......kuuk/.......kk',0,1).replaceAll('4eeded',t.color.slice(1)).replaceAll('3086bc','674765'),16)
 }
+const retiredWands={502:501,505:504,506:503,507:504,508:504,509:503}
+function trimWands(c){
+ for(const k of ['武器表','物品价格表','物品品质表'])c[k]=c[k].filter(r=>!retiredWands[+r[0]])
+ c.商人表=c.商人表.map((r,i)=>{
+  if(!i)return r
+  const row=r.slice()
+  const split=v=>String(v??'').split(/[|｜]/).map(x=>x.trim()).filter(Boolean)
+  row[1]=[...new Set(split(r[1]).map(k=>String(retiredWands[+k]||k)))].join('|')
+  const pool=split(r[3]),keep=pool.filter(x=>!retiredWands[+x.split(/[:：]/)[0]])
+  row[3]=keep.join('|')
+  if(keep.length<pool.length)row[2]=Math.min(+r[2],keep.filter(x=>!row[1].split('|').includes(x.split(/[:：]/)[0].trim())&&+x.split(/[:：]/)[1]>0).length)
+  return row
+ })
+}
+const oldWeapons={501:'M1911',503:'MP5',504:'AK-47',510:'AWM'}
+function wandName(id,name){
+ return oldWeapons[id]===name?DEFAULTS.武器表.find(r=>+r[0]===+id)?.[1]||name:name
+}
+function attackRadius(type,id,value,name){
+ const table=type==='工具'?DEFAULTS.挖掘工具表:DEFAULTS.武器表
+ if(value==null||['','单格','竖2','方4'].includes(value)){
+  return table.find(row=>+row[0]===+id)?.[9]??(type==='工具'?0.55:0.72)
+ }
+ if(!Number.isFinite(+value)||+value<=0)throw Error(name+' 的攻击半径请填正数')
+ return +value
+}
+function weaponLift(value,name){
+ if(value==null||String(value).trim()==='')return 0.5
+ if(!Number.isFinite(+value))throw Error(name+' 的攻击点上移请填数字')
+ return +value
+}
+function projectileStats(id,name,speed,size){
+ const row=DEFAULTS.武器表.find(r=>+r[0]===+id)||DEFAULTS.武器表[1]
+ function positive(value,col,label){
+  if(value==null||String(value).trim()==='')return row[col]
+  if(!Number.isFinite(+value)||+value<=0)throw Error(name+' 的'+label+'请填正数')
+  return +value
+ }
+ return {bulletSpeed:positive(speed,11,'子弹速度'),bulletSize:positive(size,12,'子弹大小')}
+}
 function build(c){
+ if(c.宝石表.slice(1).some(r=>['攻击加成','挖掘加成','生命上限','护甲'].includes(r[2])))c.宝石表=DEFAULTS.宝石表
+ trimWands(c)
+ for(const row of c.武器表.slice(1)){
+  if(row[8]==='剑')row[1]=DEFAULTS.武器表.find(r=>+r[0]===+row[0])?.[1]||row[1]
+  else row[1]=wandName(row[0],row[1])
+  if(['枪械','剑'].includes(row[8]))row[8]='魔杖'
+ }
  if(c.稀有度表[0].length===9)c.稀有度表=c.稀有度表.map((r,i)=>[...r,DEFAULTS.稀有度表[i][9]])
- c.关卡表=migrateStages(c.关卡表)
+ c.关卡表=normalizeMaps(migrateStages(c.关卡表))
  let levels=layers(c.关卡表,parseTerrain(c.地块表))
  if(levels.some(l=>l.market>=c.商人表.length))throw Error('关卡表引用了不存在的商人配置编号')
- if(c.挖掘工具表[0].length===9)c.挖掘工具表=c.挖掘工具表.map((r,i)=>[...r,i?(DEFAULTS.挖掘工具表.find(t=>+t[0]===+r[0])?.[9]||'单格'):'挖掘范围'])
  let q=c.稀有度表.slice(1).map(([name,...vals],i)=>{
  let a=Array.from({length:8},(_,k)=>Number(vals[k]))
  if(name!=='白绿蓝紫橙红'[i]||a.some((x,j)=>!Number.isFinite(x)||x<0||([2,3,4,6].includes(j)&&!x)))throw Error('稀有度表数值或品质顺序错误')
@@ -1422,12 +1869,13 @@ function build(c){
  for(let r of rows.slice(1)){
  let [id,name,shape,power,attack,hz,weight,at,pic]=r,slots=0
  if(type==='背包'){slots=+power;weight=attack;at=hz;power=attack=hz=0;pic='背包'}
- if(!id||!name||!shape||!Number.isInteger(+at)||at< -1||at>9999||!Number.isFinite(+weight)||weight<0||!Number.isInteger(slots)||slots<0||slots>16||type==='背包'&&!slots||type!=='背包'&&(!Number.isFinite(+attack)||attack<=0||!['铁铲','重锤','矿镐','枪械','剑'].includes(pic)))throw Error(type+'表请检查 '+id+' 的数值')
+ if(!id||!name||!shape||!Number.isInteger(+at)||at< -1||at>9999||!Number.isFinite(+weight)||weight<0||!Number.isInteger(slots)||slots<0||slots>16||type==='背包'&&!slots||type!=='背包'&&(!Number.isFinite(+attack)||attack<=0||!['铁铲','重锤','矿镐','魔杖'].includes(pic)))throw Error(type+'表请检查 '+id+' 的数值')
  let line=[id,name,type==='武器'?'工具':type,shape,type==='武器'?'铁铲':pic,power,hz,0,Math.max(0,at)].join(',')
  let t=parseTable(DEFAULT_CSV.split('\n')[0]+'\n'+line)[0]
- let area=type==='背包'?'单格':r[9]||'单格'
- if(!['单格','竖2','方4'].includes(area))throw Error(name+' 的挖掘范围请填单格、竖2或方4')
- list.push({...t,type,area,attack:+attack,weight:+weight,at:+at,slots,pic:type==='武器'?7:t.pic})
+ const radius=type==='背包'?undefined:attackRadius(type,id,r[9],name)
+ const aimLift=type==='武器'?weaponLift(r[10],name):0
+ if(type==='武器')Object.assign(t,projectileStats(id,name,r[11],r[12]))
+ list.push({...t,type,radius,aimLift,attack:+attack,weight:+weight,at:+at,slots,pic:type==='武器'?7:t.pic})
  }
  }
  if(new Set(list.map(x=>String(x.key))).size!==list.length||!list.some(x=>x.weight))throw Error('编号需唯一，并保留可掉落物品')
@@ -1439,6 +1887,7 @@ function build(c){
  })
  if(!meds.length||new Set([...list,...meds].map(t=>String(t.key))).size!==list.length+meds.length)throw Error('药品表为空或物品编号重复')
  list.push(...meds,...loadPets(c.宠物表))
+ expandHats(list)
  if(new Set(list.map(x=>String(x.key))).size!==list.length)throw Error("宠物编号重复")
  let m=parseMobs(c.怪物配置表)
  let fc=forgeConfig(c,list),pools=assignGrades(c,list,q);markets=marketConfig(c,list);smithRules=fc.rules;stoneList=fc.gems;affixPools=pools;LEVELS=levels;quality=q;monsters=m;catalog=list;config=c
@@ -1453,9 +1902,24 @@ function instance(t){
  t={...t,instant:Math.round((t.instant+v('立即回复'))*scale),rate:Math.round(rate*scale*100)/100,duration,extra:v('额外治疗')}
  }
  let rank=quality.indexOf(q),bonus=t.type==='帽子'?q[8]*5:['背包','护甲'].includes(t.type)?q[8]:0
+ if(canSocket(t))t={...t,sockets:gearSockets(q[0])}
  return {...t,affixes,price:Math.round(t.price*(['药品','宠物'].includes(t.type)?1:q[7])),grade:q[0],color:hues[rank],power:+(t.power*q[7]).toFixed(2),attack:+(t.attack*q[7]).toFixed(2),bonus}
 }
-const bareHands={name:'空手',type:'空手',power:1,attack:1,area:'单格',hz:3,affixes:[]}
+function starter(type){
+ const key=type==='武器'?501:101
+ const pool=catalog.filter(t=>t.type===type&&t.rank===0)
+ return pool.find(t=>+t.key===key)||pool[0]
+}
+function equipMissingStarters(){
+ let added=false
+ for(const [slot,type] of ['工具','武器'].entries()){
+  if([...hands,...bag].some(id=>TOOLS[id]?.type===type))continue
+  hands[slot]=TOOLS.push(instance(starter(type)))-1
+  added=true
+ }
+ if(selected==null)selected=hands[1]??hands[0]
+ return added
+}
 function pickupDrop(t){
  const id=TOOLS.push(t)-1
  for(const [type,slots] of [hands,wear].entries()){
@@ -1463,7 +1927,7 @@ function pickupDrop(t){
  if(i<0)continue
  const p=plan({type:3,id},{type,i,id:null})
  if(!p)continue
- hands=p.H;wear=p.W;opened=p.M;bag=p.B
+ hands=p.H;wear=p.W;petPos=p.P;opened=p.M;bag=p.B
  selected=selected??p.S
  return true
  }
@@ -1472,68 +1936,94 @@ function pickupDrop(t){
 }
 function receive(t){
  let id=TOOLS.push(t)-1
- if(!opened.slice(gifts.safe.owned?4:0).some(i=>place(bag,id,i))&&!opened.some(i=>place(bag,id,i))){TOOLS.pop();return false}
+ if(!opened.some(i=>place(bag,id,i))&&!safeCells.some(i=>place(bag,id,i))){TOOLS.pop();return false}
  return true
 }
-function resetPack(){TOOLS=[];hands=[null,null];wear=Array(5).fill(null);bag=Array(25).fill(null);opened=initialSlots.slice();selected=null;if(gifts.safe.owned)protectSlots()}
+function resetPack(){TOOLS=[];hands=[null,null];wear=Array(5).fill(null);petPos=[null,null];petSlots=initialPetSlots.slice();bag=Array(packSize).fill(null);opened=initialSlots.slice();selected=null}
 function accepts(s,id){return id==null||s.type>=2||(s.type===0?TOOLS[id].type===['工具','武器'][s.i]:TOOLS[id].type===equipment[s.i])}
+function petTarget(a,b){
+if(b?.cell==null)return b
+const moving=a.cell!=null
+const i=b.id!=null?b.i:moving?a.i:wear.findIndex((id,k)=>k>=3&&id==null)
+if(i<3)return null
+// 拖动已出战宠物时保留抓取点，避免横向越界后绕到下一行。
+const offset=moving?a.cell-petPos[a.i-3]:0
+if(b.cell%5<offset%5)return null
+return {...b,i,anchor:b.cell-offset,id:b.id===a.id?null:b.id}
+}
 function plan(a,b){
+b=petTarget(a,b)
  if(a.id==null||!b||a===b||b.type===3||!accepts(b,a.id))return
  let H=hands.slice(),W=wear.slice(),B=bag.slice(),M=opened.slice(),lists=[H,W,B],S=selected
  let old=b.id
- if(a.type===2)B.forEach((id,i)=>{if(id===a.id)B[i]=null})
+const P=petPos.slice()
+if(a.cell!=null&&old==null)P[a.i-3]=null
+if(a.type===2)B.forEach((id,i)=>{if(id===a.id)B[i]=null})
 
  else if(a.type!==3)lists[a.type][a.i]=null
  if(b.type===2){
  let dst=b.i-a.delta
- if(!place(B,a.id,dst,M))return
+ if((dst<25)!==(b.i<25)||!place(B,a.id,dst,M))return
  }else{
  lists[b.type][b.i]=a.id
  if(old!=null){
  if(!accepts(a,old))return
  if(a.type===2){
- if(!place(B,old,a.i-a.delta)&&!B.some((_,i)=>place(B,old,i)))return
+ if(!place(B,old,a.i-a.delta)&&!M.some(i=>place(B,old,i,M)))return
  }
  else if(a.type!==3)lists[a.type][a.i]=old
  }
  if(b.type===0)S=a.id
  }
+ if(b.type===1&&b.i>=3){
+const board=petBoard(W,P,b.i)
+if(!board)return
+P[b.i-3]=b.anchor??firstPetSpace(TOOLS[a.id],board)
+if(!petBoard(W,P))return
+}
+if(W[2]!==wear[2]&&petCapacity(W)<petCapacity(wear)&&hatLimitMessage(TOOLS[W[2]]))return
  if(capacity(W)!==capacity(wear)&&!resizeSlots(M,B,capacity(W)))return
  if(S==null||!H.includes(S))S=H.find(id=>id!=null)??null
- return {H,W,B,S,M}
+ return {H,W,B,S,M,P}
 }
 function swap(a,b){
  let p=plan(a,b)
  if(!p)return false
- hands=p.H;wear=p.W;bag=p.B;opened=p.M;selected=p.S
+ hands=p.H;wear=p.W;petPos=p.P;bag=p.B;opened=p.M;selected=p.S
  if(a.type===3){
  let t=tiles[a.i]
  if(b.type<2&&b.id!=null){t.drop=TOOLS[b.id];t.state='item'}
  else{delete t.drop;t.state='done'}
- loot++;paint(t,a.i);status();tone(1060)
- }
+ loot++;paint(t,a.i);status();sfx(TOOLS[a.id].rank>=2?'rare':'pickup')
+ }else sfx('equip')
  return true
 }
 
-function blaster(t){
- const sprites={
- 'M1911':'..k.........k/.kkkkkkkkkkkkkk/.kwsswssssssssk/.kdddsddddddddk/..kbbkkkkkkkkk/..kobkk.k/.kbokk kk/.kbok/.kbkk/.kkk',
- 'Glock 17':'..kkkkkkkkkkkkk/..kssdddddddddk/..kdddddddddddk/..kkkkkkkkkkkkk/...kddk..k/..kddkkkk/..ksdk/.kdddk/.kkkkk',
- 'MP5':'........k......k/.......kkkkkkkkkk/kkkkkkkssdddddddkdk/k....kdddddsdssskkk/kkkkkkkddkkkddkk/.....kddk..kddk/.....kkk....kddk/.............kkk',
- 'AK-47':'..........kk........k/.........kkkkkkkkkkkkkkk/kkkkkkkkkssddkooobbdssdk/kyoobbbkdddddkoobbbkkkkk/kbbkkkkkbkkkddkkk/kk....kbk..kddk/......kk....kddk/.............kddk/..............kkk',
- 'M4A1':'........kkkkkk.....k/........k....k....kk/kkkk..kkkkkkkkkkkkkkkkkk/ksdkkkssdddddsdsdsdsddsk/kddkkkdddddddkkkkkkkkkkk/kk.....kdk.kddk/......kdk..kddk/......kk....kkk',
- '沙漠之鹰':'...kk.........kk/..kkkkkkkkkkkkkkk/..kwwwsssswwwwwwsk/..kdssddsssssssssk/...kddkkkkkkkkkkk/..kddsk..k/..ksdkkkk/.ksddk/.kdddk/.kkkkk',
- 'P90':'.......kkkkkk/......kk....kk/..kkkkkkkkkkkkkkkkk/.kttttttttttttttttk/kssddddddddddddddsskk/kddkkkkkddkkkddddkkkk/kdk...kddk..kdddk/kddkkkddkkkkdddk/.kkkkkkkkkkkkkk',
- 'SCAR-L':'.........kkk.....k/.......kkkkkkkkkkkkk/kkkkkkkyyyyyyooooyokkkk/koobbyyooooboboboboddsk/kbbkkkkbooooookkkkkkkkk/kk.....kbkkddk/......kbk.kddk/......kk...kkk',
- 'AUG':'.........kkkkkk/.........ksssdk/........kk..kk/..kkkkkkkkkkkkkkkkkkkkkk/.kggggggggggggdddddsssdk/kggduuggkgggkkkkkkkkkkkk/kggkddkkgk.kgk.kdk/kk.kddkkggggk..kdk/...kkk.kkkkk...kkk',
- 'AWM':'.........kk....kk/........ktskkkkstk/.........kkddddkk/..........k...k/kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk/kgggggggggggggggggdddsdddddssk/kggkkkggkkkddkkkkkkkkkkkkkkkkk/kk...kgk..kddk/.....kk...kkkk'
+const wandHeads={
+ 501:['ob','.....gggk/....gwwgk/gggkgggk/kgwgkgk/.kgggk/...kgk/..gygk/..kok/...k'],
+ 503:['su','....w/...wtw/..wtttu/.kwtttuk/tkwtttukt/utkttkutu/.utkkutu/..ussuu/...kuk'],
+ 504:['ob','.....r/....rr/...ror.r/.r.roorr/.rrooyorr/rrroywyor/.roywwyo/..royyo/...rrr'],
+ 510:['yo','y...y...y/.y.owo.y/..oyyyo/.oywwwyo/ywywwwywy/.oywwwyo/..oyyyo/.y.owo.y/y...y...y']
+}
+function wandArt(t){
+ const [shaft,head]=wandHeads[+t.key]||wandHeads[501]
+ const grid=Array.from({length:22},()=>Array(22).fill('.'))
+ function dot(x,y,c){
+  grid[y][x]=c
+  for(const [a,b] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]])if(grid[b][a]==='.')grid[b][a]='k'
  }
- const rows=sprites[t.name]||Object.values(sprites)[Number(t.key)-501]||sprites.M1911
- const h=rows.split('/'),w=Math.max(...h.map(r=>r.length)),n=w+2
- return svg(pixel(rows,1,Math.floor((n-h.length)/2)),n)
+ for(let x=2;x<=14;x++){
+  let band=[2,6,11,12].includes(x)
+  dot(x,20-x,band?'y':shaft[0])
+  dot(x,21-x,band?'o':shaft[1])
+ }
+ head.split('/').forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')dot(x+11,y+2,c)}))
+ dot(8,4,'w');dot(18,13,'y')
+ return svg(pixel(grid.map(r=>r.join('')).join('/')),22)
 }
 
 const storage=Array(40).fill(null)
+let pendingGems=[]
 let storePage=0
 function storeId(t){
  let id=TOOLS.indexOf(t)
@@ -1543,7 +2033,7 @@ function storedIds(){return [...new Set(storage.filter(Boolean))].map(storeId)}
 function removeStored(t){storage.forEach((x,i)=>{if(x===t)storage[i]=null})}
 function samePage(cells){return cells&&cells.every(i=>Math.floor(i/20)===Math.floor(cells[0]/20))}
 function organize(store){
- const list=store?storage:bag,locked=gifts.safe.owned?opened.slice(0,4):[]
+ const list=store?storage:bag,locked=safeCells
  const ids=store?storedIds():[...new Set(bag.filter(id=>id!=null))]
  const fixed=store?[]:ids.filter(id=>locked.some(i=>bag[i]===id))
  const out=list.map(x=>fixed.includes(x)?x:null)
@@ -1641,10 +2131,11 @@ function withdraw(t){
  return ''
 }
 function renderStorage(message){
+ returnGems()
  let grid=$('#storageGrid')
  $('#prevStore').disabled=!storePage;$('#nextStore').disabled=!!storePage
  $('#storePage').textContent=' '+(storePage+1)+'/2 '
- $('#stored').textContent=storage.filter(Boolean).length+' / 40 格'
+ $('#stored').textContent=storage.filter(Boolean).length+' / 40 格'+(pendingGems.length?' · 待退宝石 '+pendingGems.length:'')
  $('#storeTip').textContent=message||'拖动整理 · 拖到翻页键移页 · 长按存取或合成'
  grid.innerHTML=''
  storage.forEach((t,i)=>{if(Math.floor(i/20)!==storePage)return
@@ -1669,11 +2160,14 @@ function inspect(id,floor=-1,preview=null){
  $('#itemName').textContent=t.name
  for(let s of ['#portrait','#layout','#itemName'])$(s).style.color=t.color
  $('#portrait').innerHTML=picture(t)
- $('#layout').style.gridTemplateColumns='repeat('+t.grid[0].length+',14px)'
- $('#layout').innerHTML=[...t.grid.join('')].map(v=>'<i class="'+(v==='0'?'gap':'')+'"></i>').join('')
- let stats=[['类型',t.type==='武器'?'枪械':t.type],['占用',t.cells.length+' 格']]
- if(t.hz)stats.push(['作用范围',t.area==='竖2'?'向上 2 格':t.area==='方4'?'左上 2×2':'单格'])
- if(t.hz){let v=activeStats(t);stats.push(t.type==='武器'?['秒伤',+(v.attack*v.hz).toFixed(2)]:['每秒挖掘',+(v.power*v.hz).toFixed(2)]);stats.push(['攻击',v.attack],['挖掘',v.power],['每秒次数',v.hz],['暴击率',v.crit+'%'],['暴击伤害',Math.round(v.mult*100)+'%'])}
+ const layout=t.type==='宠物'?petShape(t):t.grid
+$('#layout').style.gridTemplateColumns='repeat('+layout[0].length+',14px)'
+ $('#layout').innerHTML=[...layout.join('')].map(v=>'<i class="'+(v==='0'?'gap':'')+'"></i>').join('')
+ let stats=[['类型',t.type==='武器'?'魔杖':t.type],[t.type==='宠物'?'背包 / 仓库':'占用','1 格']]
+if(t.type==='宠物')stats.push(['宠物栏',petOffsets(t).length+' 格'])
+ if(t.type==='帽子')stats.push(['宠物栏','+'+hatSpaces(t)+' 格'])
+
+ if(t.hz){let v=activeStats(t);if(v.radius)stats.push(['散射半径',+v.radius.toFixed(3)+' 格宽'],['每次弹数',v.shots]);if(t.type==='武器')stats.push(['子弹速度',v.bulletSpeed+' 格/秒'],['子弹直径',v.bulletSize+' 格宽']);stats.push(t.type==='武器'?['秒伤',+(v.attack*v.hz*v.shots).toFixed(2)]:['每秒挖掘',+(v.power*v.hz*v.shots).toFixed(2)]);stats.push(t.type==='武器'?['攻击',v.attack]:['挖掘',v.power],['每秒次数',v.hz],['暴击率',v.crit+'%'],['暴击伤害',Math.round(v.mult*100)+'%'])}
  if(t.type==='宝石')stats.push(['效果',gemText(t)]);if(t.skill)stats.push(['特长',t.skill]);if(t.slots)stats.push(['扩容','+'+t.slots+' 格'])
  if(['护甲','帽子','背包'].includes(t.type))stats.push([mainStat(t),'+'+total([t],mainStat(t))])
  if(t.type==='药品')stats.push(['立即回血',t.instant],['每秒回血',t.rate],['持续',t.duration+' 秒'],['价格',t.price+' 钻'])
@@ -1684,9 +2178,8 @@ function inspect(id,floor=-1,preview=null){
  $('#affixes').innerHTML=t.affixes.length?t.affixes.map(a=>'<div><b>'+a.name+'</b> '+a.effect+' +'+a.value+a.unit+'</div>').join(''):'无附加词条'
  $('#affixes').style.color=t.color
  let rule=smithRules[t.type],slots=t.sockets||[]
- $('#socketList').textContent=rule?('强化 +'+(t.plus||0)+' · 孔位 '+slots.length+'/'+rule.holes+(t.plus?' · '+effectText(rule.effect,boostTotal(rule,t.plus)):'')+' '+slots.map(g=>g?g.name+' '+gemText(g):'◇空孔').join(' / ')):t.type==='宝石'?'适用：'+t.allowed.join('、'):''
+ $('#socketList').textContent=rule?'强化 +'+(t.plus||0)+(canSocket(t)?' · 孔位 '+slots.length:''):t.type==='宝石'?'适用：'+t.allowed.join('、'):''
  if(rule&&slots.length){
- $('#socketList').textContent='强化 +'+(t.plus||0)+' · 孔位 '+slots.length+'/'+rule.holes
  for(let g of slots)$('#socketList').insertAdjacentHTML('beforeend','<span class="gemChip">'+(g?gemArt(g)+gemText(g):'◇ 空孔')+'</span>')
  }
  if(t.type==='宝石')$('#affixes').innerHTML=gemTiers.map((s,i)=>'<span class="gemChip" style="opacity:'+(i===t.tier?1:.42)+'">'+gemArt(t)+s.slice(0,-1)+'</span>').join('')
@@ -1715,6 +2208,9 @@ function inspect(id,floor=-1,preview=null){
  $('#inspect').showModal()
 }
 function discardReason(id){
+ const type=TOOLS[id]?.type
+ if(type==='帽子'&&wear[2]===id){const reason=hatLimitMessage(null);if(reason)return reason}
+ if(!camp&&['工具','武器'].includes(type)&&![...hands,...bag].some(i=>i!==id&&TOOLS[i]?.type===type))return '关卡中需保留至少一件'+type
  let limit=capacity(wear.map(x=>x===id?null:x));if(!fitsCapacity(bag,opened,limit))return '请先将物品占用减少至 '+limit+' 格以内'
  return ''
 }
@@ -1801,13 +2297,15 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&drag)finishDrag({type:'blur'})
 })
 function beginDrag(ev,floor=-1){
- if(drag||ev.button!==0||!ev.isPrimary)return
+ if(drag||held!=null||ev.button!==0||!ev.isPrimary)return
  stop()
  let e=ev.currentTarget
  $('#info').textContent=e.title
  e.setPointerCapture(ev.pointerId)
  let d=drag={e,p:ev.pointerId,x:ev.clientX,y:ev.clientY,floor}
- if(floor<0&&e.gameSlot.type===2&&e.gameSlot.id==null){d.cell=true;return}
+ const source=e.gameSlot
+ if(floor<0&&source.cell!=null&&source.id==null){d.petSpace=true;return}
+ if(floor<0&&!camp&&!descending&&player.hp&&(source.type===0||source.type===2)&&['工具','武器'].includes(TOOLS[source.id]?.type))d.useId=source.id
  if(floor>=0)e.gameSlot={type:3,i:floor,delta:0,id:TOOLS.push(tiles[floor].drop)-1}
  showHoldRing(d,ev)
  d.hold=setTimeout(()=>{
@@ -1820,35 +2318,109 @@ function beginDrag(ev,floor=-1){
  }else inspect(e.gameSlot.id)
  },detailDelay)
 }
-function destination(ev){return document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.slot')}
+const bagPopup=$('#bagPopup'),bagShade=$('#bagShade')
+function togglePack(show){
+ if(drag&&!(show&&drag.e.id==='bagBtn'))return
+ if(show)stop()
+ bagShade.hidden=bagPopup.hidden=!show
+ $('#bagBtn').setAttribute('aria-expanded',String(show))
+ $(show?'#closeBag':'#bagBtn').focus({preventScroll:true})
+}
+$('#closeBag').onclick=bagShade.onclick=()=>togglePack(false)
+addEventListener('keydown',ev=>{
+ if(drag||bagPopup.hidden||document.querySelector('dialog[open]'))return
+ if(ev.key==='Escape')togglePack(false)
+ if(ev.key==='Tab'){
+  const buttons=[...bagPopup.querySelectorAll('button:not(:disabled)')]
+  const i=buttons.indexOf(document.activeElement)
+  ev.preventDefault()
+  buttons[(i+(ev.shiftKey?-1:1)+buttons.length)%buttons.length].focus({preventScroll:true})
+ }
+})
+function destination(ev,d=drag){
+const el=document.elementFromPoint(ev.clientX,ev.clientY)
+if(el?.closest('#bagBtn')&&d&&d.e!==el.closest('#bagBtn')&&TOOLS[d.e.gameSlot.id]?.type!=='背包'){
+const i=opened.find(i=>bag[i]==null)
+return i==null?null:packCell(i)
+}
+return el?.closest('.slot')
+}
+function petSpaceTarget(ev){
+ const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.slot')
+ const n=target?.gameSlot?.cell
+ return n!=null&&!petSlots.includes(n)?target:null
+}
+function movePetSpace(d,ev){
+ if(!d.ghost){
+  if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<6)return
+  d.ghost=d.e.cloneNode(true)
+  d.ghost.className='slot ghost petSpace'
+  d.ghost.tabIndex=-1
+  document.body.append(d.ghost)
+  d.e.classList.add('source')
+  $('#petGrid').classList.add('moving')
+  $('#petCount').textContent='拖到虚线格调整布局'
+ }
+ d.ghost.style.left=ev.clientX+'px'
+ d.ghost.style.top=ev.clientY+'px'
+ d.over?.classList.remove('over')
+ d.over=petSpaceTarget(ev)
+ d.over?.classList.add('over')
+}
 function moveDrag(ev){
  let d=drag
  if(!d||d.p!==ev.pointerId)return
+ if(d.petSpace)return movePetSpace(d,ev)
  if(!d.ghost){
  if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)<6)return
  hideHoldRing(d)
  clearTimeout(d.hold)
- d.ghost=(d.e.gameSlot.delta?$('#bag').children[d.e.gameSlot.i-d.e.gameSlot.delta]:d.e).cloneNode(true);d.ghost.className='slot ghost';d.ghost.tabIndex=-1
+ d.ghost=(d.e.gameSlot.delta?packCell(d.e.gameSlot.i-d.e.gameSlot.delta):d.e).cloneNode(true);d.ghost.removeAttribute('id');d.ghost.querySelector('#capacity')?.remove();d.ghost.className='slot ghost';d.ghost.tabIndex=-1
  if(d.floor>=0){
  let t=tiles[d.floor].drop
  d.ghost.innerHTML=picture(t)+t.name+badge(t)
  d.ghost.style.borderColor=t.color;d.ghost.style.setProperty('--q',t.color)
  d.e.classList.add('source')
  }
- document.body.append(d.ghost)
- if(d.cell){
- d.e.classList.add('source')
- document.querySelectorAll('#bag .closed').forEach(el=>el.classList.add('target'))
- $('#info').textContent='拖到虚线格，移动一个可用空格'
- }else{
+ if(d.e.gameSlot.cell!=null){
+const t=TOOLS[d.e.gameSlot.id]
+d.ghost.innerHTML=picture(t)+t.name
+}
+document.body.append(d.ghost)
+if(d.e.id==='bagBtn')togglePack(true)
+const draggedPet=TOOLS[d.e.gameSlot.id]
+if(draggedPet?.type==='宠物'){
+if(!bagPopup.hidden)bagPopup.classList.add('revealPets')
+$('#petCount').textContent=draggedPet.name+' · 占 '+petOffsets(draggedPet).length+' 格'
+}
  document.querySelectorAll('main .slot').forEach(el=>{if(el.gameSlot.id===d.e.gameSlot.id)el.classList.add('source')})
- document.querySelectorAll('main .slot').forEach(el=>{if(el.gameSlot.type<2&&plan(d.e.gameSlot,el.gameSlot))el.classList.add('target')})
- $('#info').textContent=d.floor>=0?'拖至装备槽替换，旧装备留在原地':d.e.gameSlot.type===1&&d.e.gameSlot.i===0?'卸下后需有足够的物品栏空间':'绿色可放置 · 红色不可放置'
- }
+ document.querySelectorAll('main .slot').forEach(el=>{if(el.gameSlot.type<2&&el.gameSlot.cell==null&&plan(d.e.gameSlot,el.gameSlot))el.classList.add('target')})
+ $('#info').textContent=d.floor>=0?'拖至装备槽替换，旧装备留在原地':d.e.gameSlot.type===1&&d.e.gameSlot.i===0?'卸下后需有足够的物品栏空间':d.useId!=null?aimHint(TOOLS[d.useId]):'绿色可放置\n红色不可放置'
  }
  d.ghost.style.left=ev.clientX+'px';d.ghost.style.top=ev.clientY+'px'
  document.querySelectorAll('.over,.bad').forEach(el=>el.classList.remove('over','bad'))
- if(camp?.npc==='keeper'&&!d.cell){
+ if(d.useId!=null){
+  const inside=mapCursor(d,ev)
+  const index=inside?aimTile(TOOLS[d.useId]):-1
+  if(canAim(index,TOOLS[d.useId])){
+   if(!d.aiming){
+    d.used=d.aiming=true
+    held=d.p
+    const t=activeStats(TOOLS[d.useId])
+    $('#info').textContent=t.name+'\n'+t.hz+' 次/秒\n滑动转移目标\n松手停止'
+   }
+   slideAim(ev,index)
+   return
+  }
+  if(d.aiming)pauseAim()
+  if(inside&&TOOLS[d.useId].type==='武器'){
+   const zone=scatterZone(index,activeStats(TOOLS[d.useId]),aimPoint)
+   if(aimPoint.y>=zone.top&&aimPoint.y<zone.top+zone.pitch*zone.n)drawCircle(zone)
+   else clearRange()
+  }
+  if(inside||d.used)return
+ }
+ if(camp?.npc==='keeper'){
  let cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.storeCell')
  if(cell){
  let a=d.e.gameSlot,cells=freeStorage(a.id,+cell.dataset.pos-a.delta)
@@ -1858,46 +2430,72 @@ function moveDrag(ev){
  }
  }
  d.over=destination(ev)
- 
- if(!d.over)return
- if(d.cell){d.over.classList.add(cellTarget(d.over)?'over':'bad');return}
- let a=d.e.gameSlot,b=d.over.gameSlot,ok=plan(a,b)
- if(b.type===2){
- let cells=footprint(a.id,b.i-a.delta,bag.length)||[b.i]
- cells.forEach(i=>$('#bag').children[i].classList.add(ok?'over':'bad'))
- }else if(ok)d.over.classList.add('over')
+
+ if(document.elementFromPoint(ev.clientX,ev.clientY)?.closest('#bagBtn')){
+$('#bagBtn').classList.add(d.over&&plan(d.e.gameSlot,d.over.gameSlot)?'over':'bad')
+return
 }
-function cellTarget(e){return e?.gameSlot?.type===2&&!opened.includes(e.gameSlot.i)}
+if(!d.over)return
+ let a=d.e.gameSlot,b=d.over.gameSlot,ok=plan(a,b)
+ if(b.cell!=null){
+const t=TOOLS[a.id],dst=petTarget(a,b)
+const cells=t?.type==='宠物'?petCells(t,dst?.anchor):null
+for(const i of cells||[b.cell])$('#petGrid').children[i].classList.add(ok?'over':'bad')
+}else if(b.type===2){
+let cells=(ok&&footprint(a.id,b.i-a.delta,bag.length))||[b.i]
+ cells.forEach(i=>packCell(i).classList.add(ok?'over':'bad'))
+ }else d.over.classList.add(ok?'over':'bad')
+}
+function hatDragError(a,b){
+ if(b?.type===1&&b.i===2&&TOOLS[a.id]?.type==='帽子')return hatLimitMessage(TOOLS[a.id])
+ if(a.type===1&&a.i===2&&b?.type===2)return hatLimitMessage(null)
+ return ''
+}
+function showHatError(message){
+ $('#info').textContent=message
+ $('#petCount').textContent=message
+ if(!bagPopup.hidden)$('.bagTip').textContent=message
+}
 function finishDrag(ev){
  let d=drag
  if(!d||ev.pointerId!=null&&ev.pointerId!==d.p)return
  hideHoldRing(d)
  clearTimeout(d.hold);drag=null
- if(d.cell){
- let target=ev.type==='pointerup'&&d.ghost?destination(ev):null
- let i=d.e.gameSlot.i,k=opened.indexOf(i)
- if(k>=0&&bag[i]==null&&cellTarget(target))opened[k]=target.gameSlot.i
- d.ghost?.remove();drawPack();return
+ if(d.petSpace){
+  const target=ev.type==='pointerup'&&d.ghost?petSpaceTarget(ev):null
+  const from=d.e.gameSlot.cell,k=petSlots.indexOf(from)
+  if(target&&k>=0&&petBoard(wear,petPos)[from]==null)petSlots[k]=target.gameSlot.cell
+  d.ghost?.remove()
+  $('#petGrid').classList.remove('moving')
+  drawPack()
+  return
+ }
+ if(bagPopup.classList.contains('revealPets')){
+bagPopup.classList.remove('revealPets')
+togglePack(false)
+}
+$('#bagBtn').classList.remove('over','bad')
+ if(d.onMap)leaveMap(d)
+ if(d.used){
+  d.ghost.remove()
+  drawPack()
+  return
  }
  if(d.floor>=0){
- let target=ev.type==='pointerup'&&d.ghost?destination(ev):null
+ let target=ev.type==='pointerup'&&d.ghost?destination(ev,d):null
  let ok=target&&swap(d.e.gameSlot,target.gameSlot)
+ const hatError=!ok&&hatDragError(d.e.gameSlot,target?.gameSlot)
  if(!ok)TOOLS.pop()
  delete d.e.gameSlot
  d.e.classList.remove('source')
  d.ghost?.remove();drawPack()
  if(ev.type==='pointerup'&&!d.ghost)hit(d.floor,false)
+ else if(hatError)showHatError(hatError)
  else if(target&&!ok)$('#info').textContent='类型不匹配或空间不足，物品保留在原地'
  else if(ok&&tiles[d.floor].state==='item')$('#hint').textContent='已换装，原装备留在掉落位置'
  return
  }
  if(ev.type==='pointerup'){
- if(d.ghost&&camp?.npc==='smith'&&smithPage===2&&document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.smithItem')){
- const id=d.e.gameSlot.id
- if(ownedGear().includes(id)){smithId=id;chosenHole=0;forgeRender()}
- else forgeRender('请拖入可开孔装备')
- d.ghost.remove();drawPack();return
- }
  if(d.ghost&&camp?.npc==='keeper'){
  let cell=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.storeCell')
  if(cell){
@@ -1907,15 +2505,16 @@ function finishDrag(ev){
  return
  }
  }
- let target=destination(ev)
- if(d.ghost){if(target&&!swap(d.e.gameSlot,target.gameSlot))d.fail=true}
+ let target=destination(ev,d)
+ if(d.ghost){if(target&&!swap(d.e.gameSlot,target.gameSlot)){d.fail=true;d.hatError=hatDragError(d.e.gameSlot,target.gameSlot)}}
  else if(target===d.e){
  let {type,id}=d.e.gameSlot
- if(type===0)selected=id
+ if(d.e.id==='bagBtn'){drawPack();togglePack(true);return}
+  if(type===0)selected=id
  else if(TOOLS[id].type==='药品')showDrug(id)
  }
  }
- d.ghost?.remove();drawPack();if(!d.ghost&&d.e.gameSlot.type!==0)$('#info').textContent=d.e.title;if(d.fail)$('#info').textContent='无法放置，请检查物品类型和可用空间'
+ d.ghost?.remove();drawPack();if(!d.ghost&&d.e.gameSlot.type!==0)$('#info').textContent=d.e.title;if(d.hatError)showHatError(d.hatError);else if(d.fail)$('#info').textContent='无法放置，请检查物品类型和可用空间'
 }
 addEventListener('pointermove',moveDrag)
 for(let event of ['pointerup','pointercancel','lostpointercapture','blur'])addEventListener(event,finishDrag)
@@ -1925,10 +2524,19 @@ function picture(t){
  const art=rawPicture(t)
  return rank>=0?art.replace('<svg ','<svg data-glow="'+rank+'" '):art
 }
-function rawPicture(t){if(t.type==='工具'&&/动力钻|地心钻/.test(t.name)){
+const hatArt=[
+ '.....kkkkkk/....kwwwwwsk/...kwwwwssssk/..kwwwwsssssdk/..kssssssssddk/..kddddddddddk/.kksssssssssskk/kwwwwwwwwwwsssdk/kssssssssssssddk/.kkkkkkkkkkkkkk',
+ '..........kk/.........kgk/.......kkwgk/.....kkgggk/....kgggggkk/...kggwwggggk/..kggggggggggk/..kbbbyyybbbbk/.kkgggywyggggkk/kggggggggggggggk/.kkkkkkkkkkkkkk',
+ '.......kk/......kttk/....kktwwtkk/...kwwttttssk/..kwsttuuttssk/..kssuutwuussk/.kssuuttwtuussk/.kuuuuutttuuuuk/.kskkkkttkkkksk/.ksk..kuuk..ksk/.kuk...kk...kuk/..kk........kk',
+ '........kkkk/.......kpwwpk/......kppkkk/.....kpppk/.....kpypk/....kppppvk/...kpppppvvk/...kvvvyyvvvk/..kkvvvywvvvkk/.kpppppvvpppppk/kppppvvvvvvpppvk/.kkkkkkkkkkkkkk',
+ '...........kk/.........kkwk/..kk...kkwyk/..kykkkwyyk.kk/..koyyyyok.kyk/..koyywyykkyok/..koyyoyyyyook/..kooorrooobok/..kyyrwwryyyyk/..kooorroooook/...kkkkkkkkkk',
+ '.kk..........kk/.krk...kk...krk/.kork.krrk.krok/..krkkryyrkkrk/..korkryyrkrok/...krrryyrrrk/..kkoyyyyyyokk/..krryywwyyrrk/..kyyrwwwwryyk/..krryywwyyrrk/...kkrryyrrkk/.....kkkkkk'
+].map(rows=>svg(pixel(rows.replaceAll(' ',''),0,2),16))
+function rawPicture(t){if(t.type==='帽子')return hatArt[t.rank]||gearIcons[2]
+if(t.type==='工具'&&/动力钻|地心钻/.test(t.name)){
  const core=t.name==='地心钻'
  return svg(pixel('........kkkkkk/.......kwwttttk/......kwttttvtk/.....kkkkkkkkkk/....ksskyyokddk/...kwwwskookddk/..kssddwskkkkk/.kwwssddskkoo k/.kssddsk..kbok/kwwssk....kbbk/ksdk......kkkk/kk'.replace('oo k','ook'),0,2).replaceAll('4eeded',core?'ff4436':'52dfff').replaceAll('713da5',core?'ffac38':'3175bf'),16)
- }if(t.type==="宝石")return gemArt(t);if(t.type==="宠物")return petImage(t.face);if(t.pic===8)return svg(pixel('.....kkkkkk/.....kooyyk/.....kkkkkk/.....kwssk/.....kwssk/....kwwsssk/...kwwsssssk/..kwwsssssssk/..kwrrrrrrrrk/..kwrrrwwrrrk/..krrrwwwwrrk/..krrrrwwrrrk/...krrrrrrrk/....kkkkkkk'),16);return t.pic===7?blaster(t):t.pic===6?icon(3):t.pic<3?icon(t.pic):gearIcons[t.pic-3]}
+ }if(t.type==="宝石")return gemArt(t);if(t.type==="宠物")return petImage(t.face);if(t.pic===8)return svg(pixel('.....kkkkkk/.....kooyyk/.....kkkkkk/.....kwssk/.....kwssk/....kwwsssk/...kwwsssssk/..kwwsssssssk/..kwrrrrrrrrk/..kwrrrwwrrrk/..krrrwwwwrrk/..krrrrwwrrrk/...krrrrrrrk/....kkkkkkk'),16);return t.pic===7?wandArt(t):t.pic===6?icon(3):t.pic<3?icon(t.pic):gearIcons[t.pic-3]}
 function badge(t){
  return ''
 }
@@ -1947,7 +2555,36 @@ function frameCell(e,list,i,t){
  e.style.setProperty('--rim',sides.map(s=>s?'0':'2px').join(' '))
  e.style.setProperty('--corners',corners.length?corners.join(',')+',':'none,')
 }
+function drawPetGrid(){
+const grid=$('#petGrid'),board=petBoard(wear,petPos)
+ resizeSlots(petSlots,board,Math.max(petCapacity(wear),board.filter(id=>id!=null).length))
+grid.innerHTML=''
+board.forEach((id,cell)=>{
+const e=document.createElement('button'),i=id==null?-1:wear.indexOf(id,3)
+e.className='slot'
+e.gameSlot={type:1,i,id,cell,delta:0}
+if(id==null){
+const active=petSlots.includes(cell)
+ e.classList.add('empty',active?'vacant':'closed')
+ e.textContent=active?'＋':'·'
+ e.title=active?'拖动 ＋ 到虚线格，或拖入宠物出战':'将宠物栏的 ＋ 拖到这里'
+ if(active)e.onpointerdown=beginDrag
+}else{
+const t=TOOLS[id],offset=cell-petPos[i-3]
+frameCell(e,board,cell,t)
+if(offset===0)e.innerHTML=picture(t)
+if(offset===1)e.innerHTML='<span class="petName">'+t.name+'</span>'
+e.title=t.name+' · '+tradeInfo(t)
+e.onpointerdown=beginDrag
+}
+e.setAttribute('aria-label',e.title)
+e.oncontextmenu=ev=>ev.preventDefault()
+grid.append(e)
+})
+$('#petCount').textContent=board.filter(id=>id!=null).length+'/'+petSlots.length+' 格 · 出战 '+wear.slice(3).filter(id=>id!=null).length+'/2'
+}
 function drawPack(){
+ if(opened.length>capacity(wear))resizeSlots(opened,bag,Math.max(capacity(wear),bagUsed()))
  syncPet(performance.now())
  if(player)showStats()
  const name=id=>TOOLS[id].name
@@ -1960,10 +2597,10 @@ function drawPack(){
  let e=document.createElement('button'),empty=id==null
  e.className='slot'+(empty?' empty':'')
  if(type===0&&!empty&&id===selected)e.classList.add('on')
- e.innerHTML=empty?(type===1?(i>=3?petImage('狐'):gearIcons[i])+equipment[i]:type===0?(i===0?icon(1):blaster({key:502}))+['工具','武器'][i]:'＋'):art(id)+name(id)+badge(TOOLS[id])
+ e.innerHTML=empty?(type===1?gearIcons[i]+equipment[i]:type===0?(i===0?icon(1):wandArt({key:501}))+['工具','武器'][i]:'＋'):art(id)+name(id)+badge(TOOLS[id])
  e.setAttribute('aria-label',empty?(type===1?equipment[i]+'空位':type===0?['工具','武器'][i]+'空位':'空格'):name(id))
 
- 
+
  let delta=0
  if(!empty){
  let t=TOOLS[id]
@@ -1977,36 +2614,54 @@ function drawPack(){
 
 
  if(delta)e.innerHTML=''
- }else e.innerHTML+='<span class="shape" style="grid-template-columns:repeat('+t.grid[0].length+',1fr)">'+[...t.grid.join('')].map(c=>'<i class="'+(c==='0'?'hole':'')+'"></i>').join('')+'</span>'
+ }
+ }
+ if(type===1&&i===0){
+  e.id='bagBtn'
+  e.setAttribute('aria-haspopup','dialog')
+  e.setAttribute('aria-controls','bagPopup')
+  e.setAttribute('aria-expanded',String(!bagPopup.hidden))
+  e.setAttribute('aria-label','打开背包，'+(empty?'未装备':name(id))+'，已用 '+bagUsed()+' / '+opened.length)
+  e.title='点击打开背包'+(empty?'':' · 长按查看 '+name(id))
+  e.innerHTML+='<span id="capacity"></span>'
+  e.onclick=ev=>{if(empty||ev.detail===0)togglePack(true)}
  }
  e.gameSlot={id,i,type,delta}
- if(type===2&&gifts.safe.owned&&opened.slice(0,4).includes(i))e.classList.add('safe')
- if(type===2&&empty){
+ if(type===2&&i>=25&&empty){
+  e.title=gifts.safe.owned?'拖入物品，死亡保留':'保险箱未解锁'
+  e.setAttribute('aria-label',e.title)
+  e.textContent=gifts.safe.owned?'＋':'·'
+  if(!gifts.safe.owned)e.onclick=()=>$('#giftBtn').click()
+ }else if(type===2&&empty){
  let active=opened.includes(i)
  e.classList.add(active?'vacant':'closed')
  e.innerHTML=active?'＋':'·'
- e.title=active?'按住拖动空格':'可将空格移到这里'
+ e.title=active?'背包空位':'未解锁，扩容后可用'
  e.setAttribute('aria-label',e.title)
- if(active)e.onpointerdown=beginDrag
  }else if(!empty)e.onpointerdown=beginDrag
  e.oncontextmenu=ev=>ev.preventDefault()
  if(type===0&&!empty)e.onclick=ev=>{if(ev.detail===0){selected=id;drawPack()}}
  parent.append(e)
  })
  }
- row('.tools',hands,0);row('.tools',wear,1,[0],true);row('.gear',wear,1,[1,2,3,4]);row('#bag',bag,2)
+ row('.tools',hands,0);row('.tools',wear,1,[0],true);row('.gear',wear,1,[1,2]);drawPetGrid();row('#bag',bag,2,bagCells)
+ row('#safeGrid',bag,2,safeCells)
+ $('#safeBox').classList.toggle('locked',!gifts.safe.owned)
+ $('#safeState').textContent=gifts.safe.owned?'死亡保留':'未解锁'
  pets.forEach(p=>p.mark())
  if(camp)renderStation()
- $('.bagTip').textContent=gifts.safe.owned?'金格为保险箱 · 完全放入才可保留':'拖动 ＋ 到虚线格，调整布局'
- $('#capacity').textContent=bag.filter(x=>x!=null).length+' / '+opened.length
- let t=activeStats(TOOLS[selected]??bareHands)
+ $('.bagTip').textContent=opened.length>capacity(wear)?'旧存档超出容量，请移出多余物品':'拖动物品调整位置，长按查看详情'
+
+$('#bagCount').textContent=$('#capacity').textContent=bagUsed()+' / '+opened.length
+ let t=TOOLS[selected]?activeStats(TOOLS[selected]):null
  if(tiles.length&&!camp&&player.hp)status()
- $('#info').textContent=t.name+' · 挖 '+t.power+' · 攻 '+t.attack+' · '+t.hz+'次/秒 · 暴击 '+t.crit+'%'
+ if(!t){$('#info').textContent='从背包拖出工具或武器';return}
+ $('#info').textContent=t.name+'\n'+actionStat(t)+'\n'+t.hz+'次/秒'+(t.shots>1?' ×'+t.shots:'')+'\n暴击 '+t.crit+'%'
 }
 
 
 const defaults={...DEFAULTS,csv:DEFAULT_CSV}
-try{let saved=localStorage.getItem('earthTables2');if(saved){let c=JSON.parse(saved);if(c.武器表?.[1]?.[8]==='剑'){c.武器表=c.武器表.map((r,i)=>i&&DEFAULTS.武器表[i]?[r[0],DEFAULTS.武器表[i][1],...r.slice(2,8),'枪械']:r);saved=JSON.stringify(c)}}build(saved?{...defaults,...JSON.parse(saved)}:{...defaults,csv:localStorage.getItem('earthCSV')||DEFAULT_CSV});if(saved)$('#notice').textContent='已读取本机配置'}catch{build(defaults)}
+try{let saved=localStorage.getItem('earthTables2');build(saved?{...defaults,...JSON.parse(saved)}:{...defaults,csv:localStorage.getItem('earthCSV')||DEFAULT_CSV});if(saved)$('#notice').textContent='已读取本机配置'}catch{build(defaults)}
 resetPack();drawPack()
 async function importSheets(files){
  try{
@@ -2014,7 +2669,8 @@ async function importSheets(files){
  for(let f of files||[]){
  if(f.name.toLowerCase().endsWith('.csv')){c.csv=await f.text();names.push('物品表');continue}
  let rows=(await readMobs(f)).filter(r=>r.some(x=>String(x).trim()))
- let k=rows[0]?.[0]==='章节编号'&&[15,16,18].includes(rows[0].length)?'关卡表':rows[0]?.[1]==='关卡名'&&rows[0].length===13?'关卡表':rows[0]?.[1]==='武器名称'&&rows[0].length===9?'武器表':rows[0]?.[0]==='品质'&&rows[0].length===9?'稀有度表':rows[0]?.[1]==='名称'&&rows[0]?.[8]==='图标'&&rows[0].length===9?'挖掘工具表':Object.keys(DEFAULTS).find(k=>DEFAULTS[k][0].join('|')===rows[0]?.join('|'))
+ let k=rows[0]?.[0]==='章节编号'&&[15,16,18].includes(rows[0].length)?'关卡表':rows[0]?.[1]==='关卡名'&&rows[0].length===13?'关卡表':rows[0]?.[1]==='武器名称'&&[9,10,11,12,13].includes(rows[0].length)?'武器表':rows[0]?.[0]==='品质'&&rows[0].length===9?'稀有度表':rows[0]?.[1]==='名称'&&rows[0]?.[8]==='图标'&&[9,10].includes(rows[0].length)?'挖掘工具表':Object.keys(DEFAULTS).find(k=>DEFAULTS[k][0].join('|')===rows[0]?.join('|'))
+ if(!k&&rows[0]?.length===9&&DEFAULTS.铁匠表[0].every((v,i)=>v===rows[0][i])){k='铁匠表';rows=rows.map(r=>r.slice(0,6))}
  if(!k)throw Error(f.name+' 表头不匹配')
  c[k]=rows;names.push(k)
  }
@@ -2039,7 +2695,7 @@ function consume(id,now){
  if(!t.rate&&player.hp>=player.max)return false
  player.hp=Math.min(player.max,player.hp+t.instant+player.max*(t.extra||0)/100)
  if(t.rate)player.effects.push({next:now+1000,left:t.duration,rate:t.rate})
- bag=bag.map(x=>x===id?null:x);drawPack();tone(980);return true
+ bag=bag.map(x=>x===id?null:x);drawPack();sfx('heal');return true
 }
 $('#drink').onclick=()=>{
  let now=performance.now();tick(now)
@@ -2047,7 +2703,7 @@ $('#drink').onclick=()=>{
  else $('#effect').textContent='当前生命值已满，未消耗药品'
 }
 function stock(){
- return [['502','武器',40],['201','背包',30],['601','药品',0]].map(([key,type,price])=>{
+ return [['501','武器',40],['201','背包',30],['601','药品',0]].map(([key,type,price])=>{
  let t=catalog.find(x=>String(x.key)===key&&x.type===type)||catalog.find(x=>x.type===type)
  if(!t)return null;let item=instance(t);return {item,price:item.price}
  }).filter(Boolean)
@@ -2057,18 +2713,18 @@ function purchase(product){
  if(diamonds<product.price)return '钻石不足'
  if(!receive({...product.item}))return '物品栏空间不足，未扣钻石'
  if(product.item.type==='药品')player.fieldMed=true
- diamonds-=product.price;drawPack();status();tone(1020)
+ diamonds-=product.price;drawPack();status();sfx('buy')
  return '已购买'+product.item.name
 }
 function showShop(pets=false){
  stop();$('#goods').innerHTML='';$('#balance').textContent='钻石 '+diamonds
  $('#feedback').textContent='应急药每关限购1份 · 战斗仍在继续'
  $('#animals').classList.toggle('chosen',pets);$('#usual').classList.toggle('chosen',!pets)
- if(pets)$('#feedback').textContent='购买后拖到左侧宠物槽 · 最多同时出战两只'
+ if(pets)$('#feedback').textContent='购买后从背包拖到宠物栏 · 最多同时出战两只'
  let goods=pets?catalog.filter(t=>t.skill).map(t=>({item:instance(t),price:t.price})):stock()
  for(let p of goods){
  let t=p.item,e=document.createElement('div');e.className='product'
- let detail=t.skill?petText(t):t.pic===8?describe(t):t.slots?'扩容 '+t.slots+' 格':['帽子','护甲'].includes(t.type)?mainStat(t)+' +'+total([t],mainStat(t)):'攻击 '+t.attack+' · 挖掘 '+t.power
+ let detail=t.type==='帽子'?tradeInfo(t):t.skill?petText(t):t.pic===8?describe(t):t.slots?'扩容 '+t.slots+' 格':['帽子','护甲'].includes(t.type)?mainStat(t)+' +'+total([t],mainStat(t)):actionStat(t)
  e.innerHTML='<div class="shopIcon" style="border-color:'+t.color+';--q:'+t.color+'">'+picture(t)+badge(t)+'</div><div>'+t.name+'<small>'+detail+'</small></div><button class="buy">'+p.price+' 钻</button>'
  bindPreview(e.querySelector('.shopIcon'),t)
  e.querySelector('button').onclick=()=>{if(!player.hp)return;$('#feedback').textContent=purchase(p);$('#balance').textContent='钻石 '+diamonds}
@@ -2081,7 +2737,7 @@ $('#animals').onclick=()=>showShop(true)
 $('#shopBtn').onclick=()=>{if(!drag&&player.hp)showShop()}
 $('#leave').onclick=()=>$('#shop').close()
 function paint(t,i){
- if(hoverIndex>=0&&held==null){const aim=hoverIndex;hoverIndex=-1;previewRange(aim)}
+
  let e=board.children[i],soil=t.state==='soil',item=t.state==='item',mob=t.state==='mob'
  e.style.boxShadow=mob||item?'inset 0 0 0 2px '+(mob?t.mob:t.drop).color:''
  e.classList.toggle('enemy',mob);e.title=mob?t.mob.name+' · 护甲 '+t.mob.armor+' · 伤害 '+t.mob.damage+' · '+t.mob.hz+' 次/秒':item?t.drop.name:soil?t.blockName+' · 挖掘度 '+t.hp+'/'+t.max:'';e.disabled=false;e.classList.toggle('cleared',t.state==='done')
@@ -2096,8 +2752,9 @@ function status(){
  $('#region').textContent=cfg.name+' · '+cfg.difficulty+'　'+cfg.size+'×'+cfg.size
  $('#progress').textContent='清理 '+(count('done')+items)+'/'+tiles.length
  $('#loot').innerHTML=icon(3)+diamonds
+ if(next.disabled&&!left&&!mobs&&tiles.length)sfx('clear')
  next.disabled=!!(left+mobs)
- $('#hint').textContent=items?'还有 '+items+' 件物品 · 点击拾取 · 长按查看 · 拖动装备':mobs||left?(canRepeat()?'按住滑动可连续挖掘或攻击':gifts.auto.owned?'装备武器或工具后可长按':'单击挖掘或攻击 · 氪点金可解锁连点'):'本层已清空'
+ $('#hint').textContent=items?'剩余物品\n'+items+' 件\n点击拾取\n长按查看':mobs||left?'工具挖地\n武器打怪\n松手停止':'本层已清空'
  next.textContent=next.disabled?'↓  清空本层后继续':cfg.depth===cfg.count?'通关 · 前往补给站':'↓  进入下一层'
 }
 
@@ -2201,19 +2858,38 @@ function pop(e,msg){
  document.body.append(p);setTimeout(()=>p.remove(),650)
 }
 
-function playAction(tool,e,air=false){
+// Sprite coordinates: tip, grip, angle at contact and SVG viewBox width.
+function swingGeometry(tool){
+ const wand=tool.type==='武器'
+ let spec
+ if(wand){
+  const x=({501:18,503:15.5,504:16.5,510:19.5})[tool.key]??16
+  spec=[x,2.5,3.5,17.5,0,22]
+ }else if(/动力钻|地心钻/.test(tool.name))spec=[1,13,12,11.5,78,16]
+ else if(tool.pic===0)spec=[1.5,14.5,12,2.5,90,16]
+ else if(tool.pic===1)spec=[14,12.5,2,12.5,-125,16]
+ else spec=[12.5,8,2,12.5,-110,16]
+ const [tx,ty,gx,gy,base,n]=spec
+ const a=base*Math.PI/180,dx=(tx-gx)*(wand?-1:1)/n,dy=(ty-gy)/n
+ // Place the grip so the rotated tip lands exactly on the cursor at impact.
+ const x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a)
+ return {base,left:-x-gx/n,top:-y-gy/n,pivot:gx/n*100+'% '+gy/n*100+'%',x,y}
+}
+function playAction(tool,e,preview=false){
  if(!fx.animate)return
  const bounds=e.getBoundingClientRect()
  const pt=aimPoint||{x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2}
- const gun=tool.type==='武器',shovel=tool.pic===0
+ const gun=tool.type==='武器'
  const size=Math.max(30,Math.min(112,Math.min(innerWidth/420,innerHeight/840)*76,bounds.width*1.22))
  const duration=Math.min(gun?245:tool.pic===2?420:320,960/tool.hz)
  const flip=pt.x>innerWidth-size*1.35?-1:1
  let ongoing=!!actionArt&&!actionArt.released
  actionArt?.remove()
  let root=actionArt=document.createElement('div')
+ root.mapCursor=!!drag?.onMap
+ root.flipAt=innerWidth-size*1.35
  root.className='action'
- root.style.cssText='left:'+pt.x+'px;top:'+pt.y+'px;transform:scaleX('+flip+') translateY('+(pt.touch?-size*.5:0)+'px)'
+ root.style.cssText='left:'+pt.x+'px;top:'+(pt.tipY??pt.y)+'px;transform:scaleX('+flip+') translateY('+(pt.touch&&!root.mapCursor?-size*.5:0)+'px)'
  fx.append(root)
  function layer(cls,markup,x,y,w,origin,frames,time){
  let el=document.createElement('div')
@@ -2223,164 +2899,164 @@ function playAction(tool,e,air=false){
  if(cls==='heldArt'){
  frames[0].opacity=ongoing?1:.72
  frames[frames.length-1].opacity=1
- for(let i=0;i<frames.length-1;i++)frames[i].easing=i===1&&!gun?'cubic-bezier(.45,0,.75,.45)':'cubic-bezier(.22,.65,.36,1)'
  }
- return el.animate(frames,{duration:time,fill:'both',easing:'linear'})
+ const loop=root.mapCursor&&cls!=='sparkArt'&&!reduced
+ return el.animate(frames,{duration:loop?Math.max(time,1000/tool.hz):time,
+  iterations:loop?Infinity:1,fill:'both',easing:'linear'})
  }
- let kick=reduced?0:1
- let anim
- if(tool.type==='空手'){
- let fist=svg(pixel('....kkkkkk/..kkwwowook/.kwwowowook/.kwoooobbbkk/.koobbbboook/.kbbowwwobok/..kbowwoook/...kboooobk/....kbbbbb k/....kkkkkkk'.replaceAll(' ',''),1,3),16)
- let jab=(offset,v,opacity)=>({offset,opacity,transform:'translate('+(v*size*kick)+'px,'+(v*size*kick)+'px) rotate(-25deg)'})
- anim=layer('heldArt',fist,-.31,-.31,.8,'50% 50%',[jab(0,.37,.4),jab(.3,0,1),jab(.48,.09,1),jab(1,.37,1)],duration)
- }else if(gun){
- let short=[1,2].includes(Math.abs(Number(tool.key)||501)%10)
- let frame=(offset,shift,angle,opacity)=>({offset,transform:'translateX('+size*shift*kick+'px) rotate('+angle*kick+'deg) scaleX(-1)',opacity})
- anim=layer('heldArt',picture(tool),short?-.18:-.04,-.45,1,'50% 50%',[
- frame(0,0,0,.95),frame(.15,.105,11,1),frame(.44,.038,3,1),frame(.75,-.008,-1,1),frame(1,0,0,1)],duration)
- }else{
- const pivot=shovel?'79% 21%':'17% 80%'
- const base=shovel?90:-90
- const swing=(offset,degrees,opacity)=>({offset,transform:'rotate('+(base+degrees*(reduced?.25:1))+'deg)',opacity})
- if(!reduced)layer('arcArt','<svg viewBox="0 0 60 60"><path fill="#ffdc7399" d="M4 48Q-2 12 51 5Q12 14 10 46Z"/><path fill="#fffbdc" d="M8 45Q6 21 32 13Q11 23 12 43Z"/></svg>',-.18,-.56,.94,'82% 84%',[{opacity:0,transform:'rotate(56deg)'},{opacity:.95,transform:'rotate(0deg)',offset:.32},{opacity:0,transform:'rotate(-12deg)'}],duration*.73)
- anim=layer('heldArt',picture(tool),shovel?-.22:.39,shovel?.28:-.31,1,pivot,[
- swing(0,48,1),swing(.13,69,1),swing(.36,-5,1),swing(.51,6,1),swing(.78,39,1),swing(1,48,1)],duration)
+ const {base,left,top,pivot,x,y}=swingGeometry(tool)
+ const lift=(gun?24:52)*(reduced?.15:1)
+ const pose=(offset,angle,easing='ease-out')=>({
+  offset,easing,transform:'rotate('+(base+angle)+'deg)'+(gun?' scaleX(-1)':'')
+ })
+ // Each shot starts at contact. Recover, raise the head, then accelerate into the next hit.
+ const frames=gun?[pose(0,0),pose(.32,lift,'ease-in-out'),pose(.72,lift*.65,'ease-in'),pose(1,0)]:
+  [pose(0,0),pose(.12,0,'ease-in-out'),pose(.68,lift,'cubic-bezier(.45,0,.8,.44)'),pose(1,0)]
+ if(!gun&&!reduced){
+  const r=Math.hypot(x,y),angle=Math.atan2(y,x),span=lift*Math.PI/180
+  const endX=r*Math.cos(angle+span),endY=r*Math.sin(angle+span)
+  const arc='<svg viewBox="-1 -1 2 2"><path d="M'+x+' '+y+' A'+r+' '+r+' 0 0 1 '+endX+' '+endY+'" fill="none" stroke="#fff3a7" stroke-width=".042" stroke-linecap="round"/></svg>'
+  layer('arcArt',arc,-x-1,-y-1,2,'50% 50%',[{opacity:0},{opacity:0,offset:.72},{opacity:.65,offset:.94},{opacity:0}],duration)
  }
+ const anim=layer('heldArt',picture(tool),left,top,1,pivot,frames,duration)
  const star='<svg viewBox="0 0 32 32"><path fill="#ff8425" d="M1 16L11 12L6 3L17 10L23 1L22 12L31 16L22 20L25 30L16 23L5 29L10 20Z"/><path fill="#ffea73" d="M4 16L13 14L11 9L17 13L21 7L19 15L26 16L19 18L21 24L16 20L10 23L13 18Z"/><path fill="#fffde2" d="M9 16L16 14L18 11L18 15L23 16L17 19L15 21L15 18Z"/></svg>'
  let w=(gun?.64:.39)*(reduced?.55:1)
- if(gun||!air)layer('sparkArt',star,-w/2,-w/2,w,'50% 50%',[
- {opacity:0,transform:'scale(.1)'},{opacity:0,offset:gun?.01:.28,transform:'scale(.25)'},{opacity:1,offset:gun?.13:.36,transform:'scale(1)'},{opacity:0,transform:'scale(.46) rotate(32deg)',offset:gun?.57:.72},{opacity:0}],duration)
+ if(!preview)layer('sparkArt',star,-w/2,-w/2,w,'50% 50%',[
+ {opacity:1,transform:'scale(.8)'},{opacity:.9,offset:.14,transform:'scale(1)'},{opacity:0,transform:'scale(.46) rotate(32deg)',offset:.55},{opacity:0}],duration)
+ if(root.mapCursor)return
  anim.onfinish=()=>{root.settled=true;if(root.released||held==null||root!==actionArt)releaseArt(root)}
 }
-function bestHand(i){
- if(selected==null||hands.some(id=>id==null))return selected
- function score(id){
- const tool=activeStats(TOOLS[id])
- let direct=0,extra=0
- for(let k of digArea(i,tool.area)){
- const t=tiles[k]
- if(t.state!=='soil'&&t.state!=='mob')continue
- const damage=t.state==='soil'?tool.power:tool.attack/(1+.06*t.mob.armor*(1-tool.pierce))
- const expected=t.state==='soil'?Math.min(t.hp,damage):Math.min(t.hp,damage)*(1-tool.crit/100)+Math.min(t.hp,damage*tool.mult)*tool.crit/100
- if(k===i)direct=expected*tool.hz
- else extra+=expected*tool.hz
+// Use viewport coordinates for both pointer input and projectile impacts.
+const circle=document.createElement('div')
+circle.className='aimCircle'
+function boardGrid(box=board.getBoundingClientRect()){
+ const n=LEVELS[level].size
+ const style=getComputedStyle(board)
+ const inset=(parseFloat(style.paddingLeft)-parseFloat(style.columnGap)/2)*box.width/board.offsetWidth
+ const left=box.left+inset,top=box.top+inset,pitch=(box.width-2*inset)/n
+ return {left,top,pitch,n}
+}
+function scatterZone(i,tool,point){
+ const {left,top,pitch,n}=boardGrid()
+ const x=point?.x??left+(i%n+.5)*pitch,y=point?.y??top+(Math.floor(i/n)+.5)*pitch
+ const tint=({501:'#91fb79',503:'#69ebff',504:'#ff754c',510:'#ffdc55'})[tool.key]||'#ffe67b'
+ return {x,y,tipY:point?.tipY??y,left,top,pitch,n,r:tool.radius*pitch,tint}
+}
+function drawCircle(z){
+ circle.style.cssText='left:'+z.x+'px;top:'+z.y+'px;width:'+2*z.r+'px;height:'+2*z.r+'px;--tint:'+z.tint
+ if(!circle.isConnected)fx.append(circle)
+}
+function gridIndex(z,x,y){
+ const col=Math.floor((x-z.left)/z.pitch),row=Math.floor((y-z.top)/z.pitch)
+ return col>=0&&row>=0&&col<z.n&&row<z.n?row*z.n+col:-1
+}
+function scatterShot(z){
+ const angle=Math.random()*Math.PI*2,d=z.r*Math.sqrt(Math.random())
+ const x=z.x+d*Math.cos(angle),y=z.y+d*Math.sin(angle)
+ const index=gridIndex(z,x,y)
+ return {x,y,index}
+}
+// Local X follows the sampled shot, even after the cursor moves away.
+function showMagicShot(z,x,y,hit,tool){
+ const dx=x-z.x,dy=y-z.tipY,reach=Math.hypot(dx,dy)
+ const size=z.pitch*tool.bulletSize
+ const shot=document.createElement('div')
+ shot.className='magicShot'
+ shot.style.cssText='left:'+z.x+'px;top:'+z.tipY+'px;transform:rotate('+Math.atan2(dy,dx)+'rad);font-size:'+size+'px;--reach:'+reach+'px;--tint:'+z.tint
+ fx.append(shot)
+ const flight=reduced?0:1000*reach/(z.pitch*tool.bulletSpeed)
+ const total=flight+130,arrival=flight/total
+ function part(cls,frames){
+  const el=document.createElement('i')
+  el.className=cls
+  shot.append(el)
+  return el.animate(frames,{duration:total,fill:'both'})
  }
- return [direct,extra]
+ if(reach>1)part('trail',reduced?[{opacity:.8},{opacity:0}]:[
+  {transform:'scaleX(0)',opacity:.94},
+  {transform:'scaleX(1)',opacity:.92,offset:arrival},
+  {transform:'scaleX(1)',opacity:0}
+ ])
+ if(hit&&!reduced)part('impact',[
+  {opacity:0,transform:'scale(.7)',offset:arrival},
+  {opacity:1,transform:'scale(1.3)',offset:(flight+32)/total},
+  {opacity:0,transform:'scale(2.3)'}
+ ])
+ const end='translateX('+reach+'px)'
+ const orb=part('orb',[
+  {transform:reduced?end:'translateX(0px)',opacity:1},
+  {transform:end,opacity:1,offset:reduced?.55:arrival},
+  {transform:end+' scale('+(hit?1.25:.55)+')',opacity:0}
+ ])
+ orb.onfinish=()=>shot.remove()
+}
+function scatterImpact(z,tool){
+ const {x,y,index}=scatterShot(z)
+ const hit=canAim(index,tool)
+ if(tool.type==='武器'){
+  showMagicShot(z,x,y,hit,tool)
+  return hit?[index]:[]
  }
- const other=hands.find(id=>id!==selected)
- if(other==null)return selected
- const [a,b]=score(selected),[c,d]=score(other)
- return c>a||c===a&&d>b?other:selected
+ const bolt=document.createElement('div')
+ bolt.className='bolt'
+ bolt.style.cssText='left:'+(x-4.5)+'px;top:'+(y-4.5)+'px;--tint:'+(hit?z.tint:'#b8b0b8')
+ fx.append(bolt)
+ const start=reduced?'none':'translate('+(z.x-x)+'px,'+(z.y-y)+'px)'
+ bolt.animate([{transform:start},{transform:'none',offset:.32},{opacity:0,transform:'scale(1.6)'}],210).onfinish=()=>bolt.remove()
+ return hit?[index]:[]
 }
-function affectedTiles(i,tool){
- return digArea(i,tool.area).filter(k=>tiles[k]?.state==='soil'||tiles[k]?.state==='mob')
-}
-let rangeTimer,hoverIndex=-1,lastImpact=null
-const markedTiles=new Set()
-function clearRange(){
- clearTimeout(rangeTimer)
- for(const e of markedTiles){delete e.dataset.range;delete e.dataset.center}
- markedTiles.clear();hoverIndex=-1
-}
-function showRange(i,tool,targets){
- clearRange()
- if(!targets.length||tool.type==='空手')return
- for(const k of targets){
- const e=board.children[k]
- e.dataset.range=tool.type==='武器'?'weapon':'tool'
- markedTiles.add(e)
- }
- board.children[i].dataset.center='1'
- markedTiles.add(board.children[i])
-}
-function previewRange(i){
- if(hoverIndex===i&&i>=0)return
- if(camp||!player.hp||drag||!tiles[i]||tiles[i].state==='item')return clearRange()
- const tool=TOOLS[bestHand(i)]??bareHands
- showRange(i,tool,affectedTiles(i,tool))
- hoverIndex=i
-}
-board.addEventListener('pointermove',ev=>{
- if(held!=null||ev.pointerType==='touch'||ev.buttons)return
- const tile=ev.target.closest('.tile')
- previewRange(tile?+tile.dataset.index:-1)
-})
-board.addEventListener('pointerleave',()=>{if(held==null)clearRange()})
-board.addEventListener('focusin',ev=>{if(held==null&&ev.target.matches('.tile:focus-visible'))previewRange(+ev.target.dataset.index)})
-board.addEventListener('focusout',()=>{if(held==null)clearRange()})
+function clearRange(){circle.remove()}
 function finishAim(ev){
- if(ev.pointerId!==held)return
- const i=heldIndex
- stop()
- if(ev.type!=='pointerup')return
- if(ev.pointerType==='mouse'){
- const tile=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.tile')
- if(tile)previewRange(+tile.dataset.index)
- }
- else if(lastImpact?.i===i&&performance.now()-lastImpact.at<300){
- showRange(i,lastImpact.tool,lastImpact.targets)
- rangeTimer=setTimeout(clearRange,240)
- }
-
+ if(ev.pointerId===held)stop()
 }
 function hit(i,repeat){
- let previous=tiles[i].state
- tick(performance.now());if(camp||!player.hp||document.hidden)return stop()
- if(repeat&&(tiles[i].state==='item'||previous==='soil'&&tiles[i].state==='mob'))return clearRange()
- if(tiles[i].state!=='item'){
- const hand=bestHand(i)
- if(hand!==selected){selected=hand;drawPack()}
- }
- const t=tiles[i],e=board.children[i],tool=activeStats(TOOLS[selected]??bareHands),cfg=LEVELS[level]
- const targets=affectedTiles(i,tool)
- if(t.state!=='item'){
- showRange(i,tool,targets)
- if(held==null)rangeTimer=setTimeout(clearRange,320)
- else{lastImpact={i,tool,targets,at:performance.now()};rangeTimer=setTimeout(clearRange,420)}
- }
- if(t.state==='done'&&!targets.length){
- let now=performance.now()
- if(now>=airReady){
- airReady=now+1000/tool.hz
- playAction(tool,e,true)
- tone(tool.type==='武器'?155:tool.type==='空手'?275:330)
- }
- if(repeat&&held!=null)repeatAt(airReady)
- return
- }
- if(t.state==='item'){stop();if(!pickupDrop(t.drop)){$('#hint').textContent='空间不足，物品留在原地 · 可放弃并进入下一层';return}drawPack();loot++;t.state='done';tone(1200);pop(e,'+1');stop()}
+ tick(performance.now());if(camp||descending||!player.hp||document.hidden)return stop()
+ if(repeat&&held==null)return
+ const t=tiles[i],e=board.children[i],cfg=LEVELS[level]
+ if(repeat&&!canAim(i))return pauseAim()
+ if(t.state!=='item'&&(!repeat||!canAim(i)))return
+ if(t.state==='item'){stop();if(!pickupDrop(t.drop)){sfx('full');$('#hint').textContent='空间不足，物品留在原地\n可放弃并进入下一层';return}drawPack();loot++;t.state='done';sfx(t.drop.rank>=2?'rare':'pickup');pop(e,'+1');stop()}
  else{
+ const tool=activeStats(TOOLS[drag.useId])
+ if(tool.radius)drawCircle(scatterZone(i,tool,aimPoint))
  let now=performance.now()
  if(now<ready){if(repeat)repeatAt(ready);return}
  ready=now+1000/tool.hz
+ const targets=[]
+ if(tool.radius){
+  const zone=scatterZone(i,tool,aimPoint)
+  for(let shot=0;shot<tool.shots;shot++)targets.push(...scatterImpact(zone,tool))
+ }else targets.push(i)
  playAction(tool,e)
+ if(!targets.length){
+  sfx('miss')
+  if(repeat&&held!=null)repeatAt(ready)
+  return
+ }
  shake(targets.some(k=>tiles[k].state==='mob')?2:1)
- let revealed=false,broken=false
+ // 范围攻击只播放一组音效，优先表现怪物和破碎的地块。
+ const impact={kind:tiles[targets[0]]?.kind??t.kind}
+ const brokenTiles=new Set()
  for(let k of targets){
+ if(brokenTiles.has(k))continue
  let prior=tiles[k].state
- strike(k,tool,cfg,now)
+ const crit=strike(k,tool,cfg,now)
+ if(crit)impact.critical=true
+ if(prior==='mob')impact.enemy=true
  if(tiles[k].state!==prior){
- broken=true
- if(tiles[k].state!=='done')revealed=true
+ brokenTiles.add(k)
+ if(!impact.broken||tiles[k].kind==='晶')impact.kind=tiles[k].kind
+ impact.broken=true
+ if(tiles[k].state==='mob')impact.spawned=true
+ if(tiles[k].state==='item')impact.found=true
  }
  }
- tone(broken?430:210-selected%3*45)
- if(revealed){clearTimeout(timer);if(actionArt)actionArt.released=true}
- else if(repeat&&held!=null){
- if(t.state==='done')airReady=ready
- repeatAt(ready)
- }
+ sfx('strike',impact)
+ if(repeat&&held!=null&&canAim(i))repeatAt(ready)
+ else if(!canAim(i))pauseAim()
  status();return
  }
  paint(t,i);status()
-}
-function digArea(i,area){
- let n=LEVELS[level].size
- if(area==='单格'||!area)return [i]
- let y=Math.max(0,Math.floor(i/n)-1),x=i%n
- if(area==='竖2')return [y*n+x,(y+1)*n+x]
- let a=y*n+Math.max(0,x-1)
- return [a,a+1,a+n,a+n+1]
 }
 let fixedDrops=[],encounters=[]
 // 分层洗牌，固定奖励不占随机格。首关取最近整数，其余关随机取整。
@@ -2397,25 +3073,17 @@ function layerRewards(){
  let med=catalog.find(t=>+t.key===599+2*cfg.stage&&t.type==='药品')
  if(med)ordered.push(med)
  }
- if(level!==0){
- if(cfg.depth===1)for(let type of ['武器','工具'])if(![...hands,...bag].some(id=>TOOLS[id]?.type===type)){
- let options=catalog.filter(t=>t.type===type&&t.rank<cfg.stage)
- ordered.unshift(options.sort((a,b)=>b.rank-a.rank)[0])
+ if(level===0){
+  const initial=[starter('武器'),starter('工具')]
+  return ordered.filter(t=>!initial.includes(t))
  }
  return ordered
- }
- let first=['武器','工具'].map(type=>{
- let match=ordered.findIndex(t=>t.type===type&&t.rank===0)
- if(match>=0)return ordered.splice(match,1)[0]
- let pool=catalog.filter(t=>t.type===type&&t.rank===0)
- return weightedPick(pool,t=>t.weight)||pool[0]
- })
- return first.concat(ordered)
 }
 function strike(i,tool,cfg,now){
+ if(!canAim(i,tool))return false
  const t=tiles[i],e=board.children[i]
- let enemy=t.state==='mob',critical=enemy&&Math.random()*100<tool.crit
- let n=Math.min(t.hp,enemy?tool.attack*(critical?tool.mult:1)/(1+.06*t.mob.armor*(1-tool.pierce)):tool.power)
+ let enemy=t.state==='mob',critical=(enemy||tool.type==='工具')&&Math.random()*100<tool.crit
+ let n=Math.min(t.hp,enemy?tool.attack*(critical?tool.mult:1)/(1+.06*t.mob.armor*(1-tool.pierce)):tool.power*(critical?tool.mult:1))
  t.hp=Math.max(0,t.hp-n);if(t.hp<1e-8)t.hp=0
  if(enemy&&tool.leech){let gain=Math.min(player.max-player.hp,n*tool.leech,player.recovery);player.hp+=gain;player.recovery-=gain;showStats()}
  pop(e,(tool.pet?tool.pet+' −':critical?'暴击 −':'−')+Number(n.toFixed(2)))
@@ -2427,8 +3095,11 @@ function strike(i,tool,cfg,now){
  if(t.state==='mob')spawn(t,now);else if(t.state==='item')t.drop=enemy?monsterDrop(t.mob.rank):fixed?instance(fixed):randomDrop()
  }
  paint(t,i)
+ if(tool.pet)sfx('strike',{pet:true,kind:t.kind,enemy,broken:t.state!==(enemy?'mob':'soil'),spawned:!enemy&&t.state==='mob',found:t.state==='item'})
+ return critical
 }
 function start(retry=false){
+ const supplied=LEVELS[level].depth===1&&equipMissingStarters()
  fixedDrops=layerRewards();encounters=deal(LEVELS[level],Math.max(0,LEVELS[level].size**2-fixedDrops.length))
  homePet();clearFX()
  if(!level&&!retry)resetPlayer()
@@ -2438,16 +3109,17 @@ function start(retry=false){
  showStats();player.hp=player.max;showStats();saveEntry()
  }
  board.dataset.size=LEVELS[level].size
- stop();ready=airReady=0;const cfg=LEVELS[level];board.innerHTML='';board.style.gridTemplateColumns='repeat('+cfg.map[0].length+',1fr)'
+ stop();ready=0;const cfg=LEVELS[level];board.innerHTML='';board.style.gridTemplateColumns='repeat('+cfg.map[0].length+',1fr)'
  tiles=cfg.map.join('').split('').map((kind,i)=>{
  const e=document.createElement('button');e.className='tile';e.dataset.index=i;board.append(e)
  e.onpointerdown=ev=>{if(drag||ev.button!==0||held!=null)return;ev.preventDefault()
  if(tiles[i].state==='item'){clearRange();return beginDrag(ev,i)}
- lastImpact=null;heldIndex=i;held=ev.pointerId;e.setPointerCapture(held);trackAim(ev);hit(i,true)}
- e.onclick=ev=>{if(ev.detail===0)hit(i,false)}
+ }
+ e.onclick=ev=>{if(ev.detail===0&&tiles[i].state==='item')hit(i,false)}
  const block=rollTerrain(cfg,kind)
  return {blockId:block.id,blockName:block.name,kind:block.kind,state:'soil',hp:block.hp,max:block.hp}
  });tiles.forEach(paint);status()
+ if(supplied)drawPack()
 }
 for(let event of ['pointerup','pointercancel','lostpointercapture'])addEventListener(event,finishAim)
 addEventListener('blur',stop);document.addEventListener('visibilitychange',stop)
@@ -2456,9 +3128,8 @@ board.oncontextmenu=e=>e.preventDefault()
 
 function ownedGear(){return [...new Set([...hands,...wear,...bag,...storedIds()])].filter(id=>id!=null&&gearTypes.includes(TOOLS[id].type))}
 function usableGems(t){return [...new Set([...bag,...storedIds()])].filter(id=>id!=null&&TOOLS[id].type==='宝石'&&TOOLS[id].allowed.includes(t.type))}
-function quote(t,kind){
- let r=smithRules[t.type],n=t.plus||0,k=t.sockets?.length||0
- if(kind==='drill')return k>=r.holes?null:r.base+k*r.extra
+function quote(t){
+ let r=smithRules[t.type],n=t.plus||0
  return n>=r.cap?null:r.cost+n*r.step
 }
 function boostTotal(r,n){
@@ -2470,16 +3141,16 @@ function forgeDo(op,id,arg,slot=0){
 
  if(!ownedGear().includes(id))return '请选择一件装备'
  let t=TOOLS[id],holes=t.sockets||[]
- if(op==='drill'||op==='boost'){
- let cost=quote(t,op)
+ if((op==='insert'||op==='out')&&!canSocket(t))return '仅武器和工具可镶嵌'
+ if(op==='boost'){
+ let cost=quote(t)
  if(cost==null)return '已达上限'
  if(diamonds<cost)return '钻石不足，还差 '+(cost-diamonds)+' 钻'
- if(op==='boost'){
  let reason=discardReason(id)
  if(reason)return reason
  if(Math.random()*100<breakRisk(t.plus||0)){
  if(!discardItem({id,floor:-1}))return discardReason(id)
- diamonds-=cost;smithId=null;chosenHole=0;tone(125)
+ diamonds-=cost;smithId=null;chosenHole=0;sfx('shatter')
  let packed=0,stored=0,lost=0
  for(let gem of holes){
  if(!gem)continue
@@ -2493,12 +3164,10 @@ function forgeDo(op,id,arg,slot=0){
  let result=[packed&&'背包 '+packed,stored&&'仓库 '+stored,lost&&'消失 '+lost].filter(Boolean).join('，')
  return t.name+' 已碎裂 · 消耗 '+cost+' 钻'+(result?' · 宝石：'+result:'')
  }
- }
  diamonds-=cost
- if(op==='drill'){t.sockets=[...holes,null];chosenHole=holes.length}
- else{t.baseName??=t.name;t.plus=(t.plus||0)+1;t.name=t.baseName+' +'+t.plus}
+ t.baseName??=t.name;t.plus=(t.plus||0)+1;t.name=t.baseName+' +'+t.plus
  }else if(op==='insert'||op==='out'){
- if(!Number.isInteger(slot)||slot<0||slot>=holes.length)return '请先开孔'
+ if(!Number.isInteger(slot)||slot<0||slot>=holes.length)return '请选择有效孔位'
  if(op==='insert'){
  if(holes[slot])return '请先拆下原宝石'
  if(!usableGems(t).includes(arg))return '请选择可用宝石'
@@ -2510,8 +3179,8 @@ function forgeDo(op,id,arg,slot=0){
  holes[slot]=null
  }
  }else return '操作无效'
- drawPack();tone(op==='boost'?680:410)
- return ({drill:'开孔成功，切换到镶嵌即可使用',boost:'强化成功 · '+t.name,insert:'宝石已镶嵌，装备时生效',out:'宝石已取下'})[op]
+ drawPack();sfx(op)
+ return ({boost:'强化成功 · '+t.name,insert:'宝石已镶嵌，装备时生效',out:'宝石已取下'})[op]
 }
 function gemGroups(stored){
  const groups=new Map()
@@ -2537,47 +3206,36 @@ function mergeGem(id,stored){
  TOOLS[a]=group.next
 
 
- drawPack();tone(1000)
+ drawPack();sfx('merge')
  return '合成成功 · '+group.next.name+' · '+gemText(group.next)
 }
-let trayPage=0
 function forgeRender(message=''){
  let parent=$('#smithBody')
  $('#smithWallet').textContent='◆ '+diamonds+' 钻'
  Array.from($('#smithTabs').children).forEach((b,i)=>b.classList.toggle('chosen',i+1===smithPage))
- $('#smithNote').textContent=message||['','点选孔位，可使用背包和仓库宝石','从下方拖入上方装备框，点击开孔','碎裂后宝石优先退回背包，其次仓库。'][smithPage]
+ $('#smithNote').textContent=message||['','仅武器和工具可镶嵌 · 可使用仓库宝石','碎裂后宝石优先退回背包，其次仓库。'][smithPage]
 
- let ids=ownedGear()
+ let ids=ownedGear().filter(id=>smithPage!==1||canSocket(TOOLS[id]))
  if(!ids.includes(smithId)){smithId=ids[0];chosenHole=0}
- if(!ids.length){parent.innerHTML='<div class="emptyForge">还没有可加工的装备。<br>可以先到旅行商人处选购。</div>';return}
+ if(!ids.length){parent.innerHTML='<div class="emptyForge">'+(smithPage===1?'还没有武器或工具。':'还没有可加工的装备。')+'<br>可以先到旅行商人处选购。</div>';return}
  let t=TOOLS[smithId],r=smithRules[t.type],holes=t.sockets||[],plus=t.plus||0
  let label=id=>hands.includes(id)?'手持':wear.includes(id)?'穿戴':storage.includes(TOOLS[id])?'仓库':'背包'
  let content='<select id="forgeSelect" aria-label="选择装备">'+ids.map(id=>'<option value="'+id+'" '+(id===smithId?'selected':'')+'>'+label(id)+' · '+TOOLS[id].name+'</option>').join('')+'</select>'
- content+='<div class="smithItem">'+picture(t)+'<div><b style="color:'+t.color+'">'+t.name+'</b><small>强化 '+plus+'/'+r.cap+'　孔位 '+holes.length+'/'+r.holes+'</small><small>'+effectText(r.effect,upgradeValue(t,r.effect))+'（锻造总加成）</small></div></div>'
+ content+='<div class="smithItem">'+picture(t)+'<div><b style="color:'+t.color+'">'+t.name+'</b><small>强化 '+plus+'/'+r.cap+(canSocket(t)?'　孔位 '+holes.length:'')+'</small><small>'+effectText(r.effect,upgradeValue(t,r.effect))+'（锻造总加成）</small></div></div>'
  if(chosenHole>=holes.length)chosenHole=0
- content+='<div class="holes">'+(holes.length?holes.map((g,i)=>'<button data-hole="'+i+'" class="'+(chosenHole===i?'chosen ':'')+(g?'filled':'')+'" aria-label="第'+(i+1)+'孔">'+(g?gemArt(g):'＋')+'</button>').join(''):'尚未开孔')+'</div>'
+ if(canSocket(t))content+='<div class="holes">'+(holes.length?holes.map((g,i)=>'<button data-hole="'+i+'" class="'+(chosenHole===i?'chosen ':'')+(g?'filled':'')+'" aria-label="第'+(i+1)+'孔">'+(g?gemArt(g):'＋')+'</button>').join(''):'白色、绿色装备无孔位')+'</div>'
  let gem=holes[chosenHole]
- if(smithPage===1){
+ if(smithPage===1&&holes.length){
  let pool=usableGems(t)
- if(!holes.length)content+='<button class="act" data-page="2">前往开孔</button>'
- else if(gem)content+='<div class="stoneLine">'+gemArt(gem)+'<div>'+gem.name+'<br>'+gemText(gem)+'</div><button class="act" data-op="out">拆下</button></div>'
+ if(gem)content+='<div class="stoneLine">'+gemArt(gem)+'<div>'+gem.name+'<br>'+gemText(gem)+'</div><button class="act" data-op="out">拆下</button></div>'
  else if(!pool.length)content+='<p>背包和仓库暂无适用宝石</p>'
  else content+='<div class="stoneLine"><select id="gemSelect" aria-label="选择宝石">'+pool.map(id=>'<option value="'+id+'">'+(storage.includes(TOOLS[id])?'仓库 · ':'背包 · ')+TOOLS[id].name+' · '+gemText(TOOLS[id])+'</option>').join('')+'</select><button class="act" data-op="insert">镶嵌</button></div>'
- }else{
- let drill=smithPage===2,op=drill?'drill':'boost',cost=quote(t,op)
- let detail=drill?'打造第 '+(holes.length+1)+' 个孔位':'+'+(plus+1)+' '+effectText(r.effect,boostTotal(r,plus+1)-boostTotal(r,plus))+'<br><span style="color:#ff8878">碎裂 '+breakRisk(plus)+'% · 宝石先回背包，再入仓库，满则消失</span>'
- content+='<div class="forgeRow"><strong>'+(cost==null?'已达上限':detail)+'</strong><button class="act" data-op="'+op+'" '+(cost==null?'disabled':'')+'>'+(cost==null?'已满':(drill?'开孔':'强化')+' · '+cost+' 钻')+'</button></div>'
- }
- if(smithPage===2){
- trayPage=Math.min(trayPage,Math.floor((ids.length-1)/3))
- const arrows=step=>'<button data-step="'+step+'" '+((step<0?trayPage===0:(trayPage+1)*3>=ids.length)?'disabled':'')+'>'+(step<0?'‹':'›')+'</button>'
- content=content.slice(content.indexOf('<div class="smithItem"')).replace('<div class="holes">','<div hidden>')+'<div class="gearTray">'+arrows(-1)+ids.slice(trayPage*3,trayPage*3+3).map(id=>'<button data-gear="'+id+'" style="color:'+TOOLS[id].color+'">'+picture(TOOLS[id])+label(id)+'<br>'+TOOLS[id].name+'</button>').join('')+arrows(1)+'</div>'
+ }else if(smithPage===2){
+ let cost=quote(t)
+ let detail='+'+(plus+1)+' '+effectText(r.effect,boostTotal(r,plus+1)-boostTotal(r,plus))+'<br><span style="color:#ff8878">碎裂 '+breakRisk(plus)+'% · 宝石先回背包，再入仓库，满则消失</span>'
+ content+='<div class="forgeRow"><strong>'+(cost==null?'已达上限':detail)+'</strong><button class="act" data-op="boost" '+(cost==null?'disabled':'')+'>'+(cost==null?'已满':'强化'+' · '+cost+' 钻')+'</button></div>'
  }
  parent.innerHTML=content
- parent.querySelectorAll('[data-gear]').forEach(e=>dragCard(e,(target,moved)=>{
- if(moved&&!target?.closest('.smithItem'))return
- smithId=Number(e.dataset.gear);chosenHole=0;forgeRender()
- }))
  bindPreview(parent.querySelector?.('.smithItem'),t)
  holes.forEach((g,i)=>bindPreview(parent.querySelector?.('[data-hole="'+i+'"]'),g))
  if($('#forgeSelect'))$('#forgeSelect').onchange=e=>{smithId=Number(e.target.value);chosenHole=0;forgeRender()}
@@ -2590,10 +3248,8 @@ $('#smithBody').onclick=e=>{
  let b=e.target.closest('button')
  if(!b||b.disabled||b.suppressClick&&e.detail!==0)return
 
- if(b.dataset.step){trayPage+=Number(b.dataset.step);return forgeRender()}
- let {hole,page,op}=b.dataset
+ let {hole,op}=b.dataset
 
- if(page!=null){smithPage=+page;return forgeRender()}
  if(hole!=null){chosenHole=+hole;smithPage=1;return forgeRender()}
  if(op)forgeRender(forgeDo(op,smithId,op==='insert'?Number($('#gemSelect').value):null,chosenHole))
 }
@@ -2628,7 +3284,7 @@ $('#offer').onclick=()=>{
   diamonds+=cost;faith[i]--;return altarView(result)
  }
  showStats();drawPack();status();altarView(blessings[i][0]+'赐福升至 '+faith[i]+' 级 · '+result)
- tone(960)
+ sfx('blessing')
  if(!reduced)$('#shrineArt').animate([{filter:'brightness(3)'},{filter:'brightness(1)'}],650)
 }
 function renderStation(message){
@@ -2646,7 +3302,7 @@ function renderStation(message){
 for(let name of ['shrine','smith','merchant','keeper','leader'])$('#'+name).onclick=()=>{
  if(!camp||drag)return
  camp.npc=name
- if(name==='smith'){trayPage=0;smithPage=1;smithId=selected;chosenHole=0}
+ if(name==='smith'){smithPage=1;smithId=selected;chosenHole=0}
  if(name==='merchant'){camp.page=0;camp.tab='buy'}
  renderStation()
 }
@@ -2669,12 +3325,13 @@ function tradeRows(){
  if(camp.tab==='buy')return camp.stock
  return [...new Set(bag)].filter(id=>id!=null).map(id=>({id,item:TOOLS[id],price:resale(TOOLS[id])}))
 }
-function perSecond(t){const v=activeStats(t);return t.type==='武器'?'秒伤 '+ +(v.attack*v.hz).toFixed(2):'每秒挖掘 '+ +(v.power*v.hz).toFixed(2)}
+function perSecond(t){const v=activeStats(t);return t.type==='武器'?'秒伤 '+ +(v.attack*v.hz*v.shots).toFixed(2):'每秒挖掘 '+ +(v.power*v.hz*v.shots).toFixed(2)}
 function tradeInfo(t){
+ if(t.type==='帽子')return '宠物栏 +'+hatSpaces(t)+' 格 · 生命上限 +'+total([t],'生命上限')
  let count=t.sockets?.filter(Boolean).length
  if(count)return (t.hz?perSecond(t)+' · ':'')+'含 '+count+' 颗宝石，随装备出售'
  if(t.type==='宝石')return gemText(t)
- if(t.skill)return petText(t)
+ if(t.skill)return '出战占 '+petOffsets(t).length+' 格 · '+petText(t)
  if(t.hz)return perSecond(t)
  if(t.type==='药品')return describe(t)
  return (t.slots?'扩容 '+t.slots+' 格 · ':'')+mainStat(t)+' +'+total([t],mainStat(t))
@@ -2682,7 +3339,7 @@ function tradeInfo(t){
 function tradeView(message=''){
  let buying=camp.tab==='buy'
  $('#wallet').textContent='◆ '+diamonds+' 钻石'
- $('#space').textContent='物品栏 '+bag.filter(x=>x!=null).length+' / '+opened.length
+ $('#space').textContent='物品栏 '+bagUsed()+' / '+opened.length
  $('#buyTab').classList.toggle('active',buying);$('#sellTab').classList.toggle('active',!buying)
  $('#tradeMsg').textContent=message||(buying?'长按图标查看详情 · 每件限购一次':'仅回收背包物品 · 原价的 15%（最低 1 钻）')
  let parent=$('#wares');parent.innerHTML=''
@@ -2718,15 +3375,15 @@ function tradeView(message=''){
 function buyOffer(p){
  if(!camp||!camp.stock.includes(p)||p.sold)return '已售罄'
  if(diamonds<p.price)return '钻石不足'
- if(!receive(p.item))return '没有合适的空格，请先整理物品栏'
- p.sold=true;diamonds-=p.price;drawPack();tone(890)
+ if(!receive(p.item))return '背包已满，请先腾出空格'
+ p.sold=true;diamonds-=p.price;drawPack();sfx('buy')
  return '已购买 '+p.item.name+'，花费 '+p.price+' 钻石'
 }
 function sellOwned(id){
  if(camp?.npc!=='merchant'||camp.tab!=='sell'||id==null||!bag.includes(id))return '只能出售背包中的物品'
  let t=TOOLS[id]
  if(!discardItem({id,floor:-1}))return discardReason(id)
- diamonds+=resale(t);tone(1040)
+ diamonds+=resale(t);sfx('sell')
  return '已售出 '+t.name+'，获得 '+resale(t)+' 钻石'
 }
 function routes(){return LEVELS.filter(l=>l.depth===1)}
@@ -2774,14 +3431,36 @@ function renderRoutes(){
  }
 }
 const saveKey='panshifu.dig.camp.v1'
+$('#clearSave').onclick=()=>{
+ $('#eraseError').textContent=''
+ $('#eraseDialog').showModal()
+}
+$('#cancelErase').onclick=()=>$('#eraseDialog').close()
+$('#confirmErase').onclick=()=>{
+ try{
+  localStorage.removeItem(saveKey)
+ }catch{
+  $('#eraseError').textContent='清除失败，进度未重置。请检查浏览器存储权限。'
+  return
+ }
+ $('#eraseDialog').close()
+ $('#settings').close()
+ silence()
+ faith.fill(0)
+ for(const gift of Object.values(gifts))gift.owned=false
+ cash=0;cashAt=performance.now();updateCash()
+ // 普通重开会写回赐福，清档时保留空存档状态。
+ restartGame(false)
+ $('#hint').textContent='存档已清除\n已从第 1 关重新开始'
+}
 function saveCamp(){
  try{
  const items=[...new Set([...hands,...wear,...bag].filter(i=>i!=null))]
  const remap=i=>i==null?null:items.indexOf(i)
  const stored=[...new Set(storage.filter(Boolean))]
- const data={key:LEVELS[level].key,cleared:[...cleared],loot,diamonds,cash,safe:gifts.safe.owned,auto:gifts.auto.owned,
- tools:items.map(i=>TOOLS[i]),hands:hands.map(remap),wear:wear.map(remap),bag:bag.map(remap),opened,selected:remap(selected),
- stored,grid:storage.map(t=>stored.indexOf(t)),stock:camp.stock,hp:player.hp,faith}
+ const data={key:LEVELS[level].key,cleared:[...cleared],loot,diamonds,cash,safe:gifts.safe.owned,
+ tools:items.map(i=>TOOLS[i]),hands:hands.map(remap),wear:wear.map(remap),petPos,petSlots,bag:bag.slice(0,25).map(remap),safeSlots:safeCells.map(i=>remap(bag[i])),opened,selected:remap(selected),
+ pendingGems,stored,grid:storage.map(t=>stored.indexOf(t)),stock:camp.stock,hp:player.hp,faith}
  localStorage.setItem(saveKey,JSON.stringify(data))
  return '已自动存档'
  }catch{return '存档失败，请检查浏览器存储权限或空间'}
@@ -2796,17 +3475,58 @@ function resumeCamp(){
  if(last<0||!d.cleared.includes(d.key)||!Array.isArray(d.stock)||d.grid.length!==40||
  d.hands.length!==2||d.wear.length!==5||d.bag.length!==25||!Array.isArray(d.opened)||
  ![d.hp,d.cash,d.diamonds,d.loot].every(Number.isFinite)||
- [...d.hands,...d.wear,...d.bag].some(i=>i!=null&&!d.tools[i]))throw Error()
+ (d.safeSlots&&d.safeSlots.length!==4)||[...d.hands,...d.wear,...d.bag,...(d.safeSlots||[])].some(i=>i!=null&&!d.tools[i]))throw Error()
  level=last;loot=d.loot;diamonds=d.diamonds;cash=d.cash;cashAt=performance.now()
- gifts.safe.owned=d.safe;gifts.auto.owned=d.auto
- TOOLS=d.tools;hands=d.hands;wear=d.wear;bag=d.bag;opened=d.opened;selected=d.selected
- d.grid.forEach((n,i)=>storage[i]=d.stored[n]??null)
+ pendingGems=d.pendingGems||[]
+ pendingGems.forEach(restoreGem)
+ gifts.safe.owned=d.safe
+ // 旧存档用相同编号重复标记多格物品，仅保留首格。同名独立实例各自保留。
+for(const t of [...d.tools,...d.stored,...d.stock.map(p=>p.item)].filter(Boolean)){
+Object.assign(t,{grid:['1'],cells:[0],offset:0})
+}
+function compactSlots(list,seen=new Set()){
+return list.map(id=>{
+if(id==null||id<0||seen.has(id))return null
+seen.add(id);return id
+})
+}
+const seen=new Set()
+if(d.safeSlots)d.safeSlots=compactSlots(d.safeSlots,seen)
+d.bag=compactSlots(d.bag,seen)
+d.grid=compactSlots(d.grid)
+TOOLS=d.tools;hands=d.hands;wear=d.wear;opened=d.opened;selected=d.selected;restorePack(d)
+ d.grid.forEach((n,i)=>storage[i]=n==null?null:d.stored[n]??null)
+ d.stock=d.stock.filter(p=>!retiredWands[+p.item?.key])
  for(const item of [...TOOLS,...d.stored,...d.stock.map(p=>p.item).filter(Boolean)]){
+ if(item.type==='武器'){
+  const base=item.baseName||item.name.replace(/ \+\d+$/,'')
+  const replacement=retiredWands[+item.key]
+  if(replacement)item.key=String(replacement)
+  const label=replacement?DEFAULTS.武器表.find(r=>r[0]===replacement)[1]:wandName(item.key,base)
+  if(label!==base){
+   item.name=item.name.replace(base,label)
+   if(item.baseName)item.baseName=label
+  }
+ }
+ if(item.type==='工具'||item.type==='武器'){
+  const base=catalog.find(t=>t.key==item.key)
+  item.radius=base?.radius??attackRadius(item.type,item.key)
+  item.aimLift=item.type==='武器'?base?.aimLift??0.5:0
+  if(item.type==='武器')Object.assign(item,projectileStats(item.key,item.name,base?.bulletSpeed,base?.bulletSize))
+  delete item.area
+ }
+ if(item.type==='帽子'&&+item.key===401){
+ item.name=item.name.replace(/^帽子(?= |$)/,hatNames[1])
+ if(item.baseName==='帽子')item.baseName=hatNames[1]
+ }
  if(item.skill==='自动拾取')Object.assign(item,{key:'702',name:'钻地鼹',skill:'自动挖掘',face:'鼹',value:5,interval:1000,price:65})
  for(const g of [item,...(item.sockets||[])]){
- if(g?.type==='宝石'&&g.tier==null){g.tier=0;g.grade='渣粉';g.name='渣粉的'+g.name}
+ restoreGem(g)
  }
+ restoreSockets(item)
  }
+ restorePetPositions(d.petPos,d.petSlots)
+returnGems()
  if(storage.some((t,i)=>t&&Math.floor(storage.indexOf(t)/20)!==Math.floor(i/20)))organize(true)
  for(const k of d.cleared)if(routes().some(t=>t.key===k))cleared.add(k)
  player.hp=d.hp;updateCash();drawPack();status();enterCamp(d)
@@ -2825,7 +3545,7 @@ function enterCamp(saved=null){
 }
 function closeCamp(){
  camp=null;document.body.classList.toggle('camping',false);scene()
- 
+
 }
 $('#prevPage').onclick=()=>{camp.page--;tradeView()}
 $('#nextPage').onclick=()=>{camp.page++;tradeView()}
@@ -2834,10 +3554,10 @@ $('#sellTab').onclick=()=>{camp.page=0;camp.tab='sell';tradeView()}
 
 $('#depart').onclick=()=>{
  if(!camp||drag)return
- if(!camp.target){if(cleared.size===routes().length)$('#victory').showModal();return}
+ if(!camp.target){if(cleared.size===routes().length){sfx('victory');$('#victory').showModal()};return}
  if(!canChallenge(camp.target)){camp.target=nextRoute();updateDeparture();return}
  level=camp.target.first
- closeCamp();drawPack();start(true)
+ closeCamp();drawPack();start(true);sfx('depart')
 }
 function caveIn(reward){
  const r=board.getBoundingClientRect(),target=$('#loot svg').getBoundingClientRect()
@@ -2882,7 +3602,7 @@ async function advance(){
  stop();homePet();clearFX()
  try{
   if(animate){
-   tone(95);fall=caveIn(reward)
+   sfx('fall');fall=caveIn(reward)
    await new Promise(resolve=>setTimeout(resolve,910))
   }
  }catch(err){console.warn(err)}
@@ -2890,7 +3610,7 @@ async function advance(){
   descending=false;main.inert=false
   fall?.cancel()
  }
- diamonds+=reward;tone(880)
+ diamonds+=reward;sfx(LEVELS[level].depth===LEVELS[level].count?'camp':'reward')
  if(LEVELS[level].depth===LEVELS[level].count)return enterCamp()
  level++;drawPack();start()
  if(animate){
