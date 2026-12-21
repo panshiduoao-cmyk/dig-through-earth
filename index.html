@@ -20,17 +20,23 @@ module.exports = async function run(host, debug) {
   const g=createGame(host)
   const images={}
   const ui=createUI(g,ctx,images,host,debug)
-  let hidden=false, last=null, viewport
-  function resize() {
-    const {width,height,top,bottom,dpr}=host.size()
+  let hidden=false, last=null, viewport, screen
+  function layout() {
+    const {width,height,top,bottom,left=0,right=0,dpr}=screen
+    const usable=Math.max(1,width-left-right)
     const available=Math.max(1,height-top-bottom)
-    const scale=Math.min(width/ui.W,available/ui.H)
+    const fit=ui.fitHeight()
+    const scale=Math.min(usable/ui.W,available/fit)
     const ratio=Math.min(3,dpr||1)
-    canvas.width=Math.round(width*ratio)
-    canvas.height=Math.round(height*ratio)
-    viewport={scale,ratio,x:(width-ui.W*scale)/2,y:top+(available-ui.H*scale)/2}
-    ui.layout(width,available,scale,top,bottom)
+    viewport={scale,ratio,fit,x:left+(usable-ui.W*scale)/2,y:top+(available-ui.H*scale)/2}
+    ui.layout(usable,available,scale,top,bottom,left,right)
     ui.input.cancel()
+  }
+  function resize() {
+    screen=host.size()
+    layout()
+    canvas.width=Math.round(screen.width*viewport.ratio)
+    canvas.height=Math.round(screen.height*viewport.ratio)
   }
   let scene, musicLevel
   function syncMusic(gesture=false) {
@@ -41,6 +47,8 @@ module.exports = async function run(host, debug) {
     host.music?.(scene,musicLevel/100)
   }
   function draw() {
+    // 进出矿洞时只重排控件，不重置画布或重新读取设备信息。
+    if (viewport.fit!==ui.fitHeight()) layout()
     syncMusic()
     const {ratio,scale,x,y}=viewport
     ctx.setTransform(1,0,0,1,0,0)
@@ -52,11 +60,14 @@ module.exports = async function run(host, debug) {
     ctx.restore()
   }
   resize()
-  ui.rect(0,0,canvas.width,canvas.height,'#191526')
-  ui.text('正在进入矿洞…',canvas.width/2,canvas.height/2,16*viewport.ratio,'#ffd384')
-  await Promise.all(names.map(async key=>{
-    images[key]=await host.image(assetPath(key))
-  }))
+  async function loadImage(key) {
+    images[key]=await host.image(assetPath(key,host.backgroundFormat))
+  }
+  if (!host.progressiveImages) {
+    ui.rect(0,0,canvas.width,canvas.height,'#191526')
+    ui.text('正在进入矿洞…',canvas.width/2,canvas.height/2,16*viewport.ratio,'#ffd384')
+    await Promise.all(names.map(loadImage))
+  }
   function frame(timestamp) {
     if (!hidden) {
       const now=Number.isFinite(timestamp) ? timestamp : Date.now()
@@ -81,7 +92,8 @@ module.exports = async function run(host, debug) {
     if (type==='up' || type==='wheel' || type==='move' && !dragging && g.drag) draw()
   }
   host.listen({
-    pointer,resize,
+    pointer,
+    resize() { resize(); if (!hidden) draw() },
     back() {
       if (hidden || g.drag || g.dialog==='death' || g.dialog==='victory') return
       ui.input.cancel()
@@ -104,10 +116,14 @@ module.exports = async function run(host, debug) {
       host.silence()
       host.pauseMusic?.()
     },
-    show() { last=null; hidden=false; resize(); syncMusic(true) }
+    show() { last=null; hidden=false; resize(); syncMusic(true); draw() }
   })
   draw()
   host.frame(frame)
+  // 微信图片解码可能没有回调。先完成首帧和触控注册，后续帧自然补齐贴图。
+  if (host.progressiveImages) {
+    for (const key of names) loadImage(key).catch(error=>console.warn('图片加载失败',key,error))
+  }
   return {g,ui}
 }
 
@@ -5267,11 +5283,32 @@ const {equipment,pets} = load("gear.js")
 const {heading,wrap} = load("modal.js")
 const feedback = load("feedback-ui.js")
 
-const basePitch=54, gridScale=.9, footerY=795.5
+const basePitch=54, gridScale=.9, pitch=basePitch*gridScale, size=pitch*5
+const mapHeight=size+(61+14)*gridScale, petsHeight=size+(37+14)*gridScale
 const dragIconSize=43, dragIconY=-9.5, dragAngle=-Math.PI/45
+
+// 棋盘和宠物栏始终用相同的正方形格距。先分配横幅、边框和提示的高度，
+// 其余空间分给三段间隔。短屏复用标题和中间提示位，操作中的格子不移动。
+function mineLayout(mobile,height) {
+  const top=mobile?420-height/2:0
+  const headerY=mobile?top+29:36, headerBottom=mobile?top+52:60
+  const footerH=mobile?47:41, footerY=mobile?840-top-54:795.5
+  const space=footerY-headerBottom-mapHeight-petsHeight
+  const between=mobile?Math.max(46,space/3):space/3
+  const gap=(space-between)/2
+  const mapTop=headerBottom+gap, mapEnd=mapTop+mapHeight
+  const petsTop=mapEnd+between
+  const midY=mapEnd+between/2
+  return {headerY,footerY,footerH,midY,petCenter:petsTop+petsHeight/2,
+    gridY:mapTop+61*gridScale,petsY:petsTop+37*gridScale,
+    warningY:mobile && gap<40?headerY:headerBottom+gap/2,
+    summaryY:mobile && gap<46?midY:footerY-gap/2}
+}
+const original=mineLayout(false,840)
 
 module.exports = function createUI(g,ctx,images,platform,debug) {
   const ui=theme(ctx,platform)
+  ui.fitHeight=()=>ui.wechat && !g.camp ? 764 : ui.H
   ui.gearTargets={}
   ui.game=g
   ui.gridScale=gridScale
@@ -5279,7 +5316,7 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
   ui.input=installInput(g,ui)
   // 悬浮卡片靠近顶边时改到手指下方，松手飞入背包也从同一位置开始。
   ui.dragPosition=(d,icon=false)=>{
-    const [left,top,width]=ui.bounds(1)
+    const [left,top,width]=ui.wechat?ui.safeBounds:ui.bounds(1)
     const x=Math.max(left+38/ui.scale,Math.min(left+width-38/ui.scale,d.x))
     const y=d.y+(((d.y-top)*ui.scale<96?110:0)-(d.space?30:51))/ui.scale
     if (!icon) return {x,y}
@@ -5291,31 +5328,31 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
     ui.round(x-1,y,w+2,23,'#190b08',5)
     ui.round(x,y+2,w,21,'#29130f',4)
   }
-  ui.layout=(width=420,height=840,scale=1,top=0,bottom=0)=>{
+  ui.layout=(width=420,height=840,scale=1,top=0,bottom=0,left=0,right=0)=>{
     // HTML dialogs were centered in the viewport, separately from the game.
     const pop=Math.min(1.45,(width-12)/380,(height-14)/550,Math.max(1,height/970))
     ui.popScale=pop>0?pop/scale:1
     ui.dialogHeight=Math.min(834,height/(ui.popScale*scale)-6)
     ui.safeHeight=height/scale
+    ui.safeTop=420-ui.safeHeight/2
+    ui.safeBounds=[210-width/(2*scale),ui.safeTop,width/scale,ui.safeHeight]
     ui.barY=420+ui.safeHeight/2-78
     ui.scale=scale
-    ui.bounds=ratio=>[210-width/(2*scale*ratio),420-(height/2+top)/(scale*ratio),
-      width/(scale*ratio),(height+top+bottom)/(scale*ratio)]
+    ui.bounds=ratio=>[210-(width/2+left)/(scale*ratio),420-(height/2+top)/(scale*ratio),
+      (width+left+right)/(scale*ratio),(height+top+bottom)/(scale*ratio)]
     ui.inputScale=1
-    // 把标题横幅和底框也计入高度，三段留白相等。坐标以第一个格子的左上角为准。
-    const pitch=basePitch*gridScale, size=pitch*5, x=(ui.W-size)/2
-    const headerBottom=60, mapHeight=size+(61+14)*gridScale, petsHeight=size+(37+14)*gridScale
-    const gap=(footerY-headerBottom-mapHeight-petsHeight)/3
-    const mapTop=headerBottom+gap, petsTop=mapTop+mapHeight+gap
-    ui.grid={x,y:mapTop+61*gridScale,pitch}
-    ui.pets={x,y:petsTop+37*gridScale,pitch}
+    const x=(ui.W-size)/2
+    ui.mine=ui.wechat?mineLayout(true,ui.safeHeight):original
+    ui.grid={x,y:ui.mine.gridY,pitch}
+    ui.pets={x,y:ui.mine.petsY,pitch}
+    ui.mapOffset=ui.grid.y-original.gridY
     // 营地的宠物和两侧装备共用底线，上方留给当前功能面板。
-    ui.campBottom=Math.min(ui.barY,ui.H)-18
+    ui.campBottom=(ui.wechat?ui.barY:Math.min(ui.barY,ui.H))-18
     const campTop=ui.campBottom-petsHeight
     ui.campPanelBottom=campTop-12
     ui.campPets={x,y:campTop+37*gridScale,pitch}
     const world=(x,y)=>({x:(x-ui.grid.x)/pitch,y:(y-ui.grid.y)/pitch})
-    g.heroPoint=world(389,191)
+    g.heroPoint=world(389,191+ui.mapOffset)
     g.heroPitch=pitch
     g.petPoint=pet=>{
       const k=g.wear.indexOf(g.TOOLS.indexOf(pet),3)
@@ -5340,8 +5377,15 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
       grad?.addColorStop(.95,'#181626')
       ui.rect(0,0,1,1,grad||'#242039')
     } else {
+      const bg=backgrounds[g.LEVELS[g.level].stage-1]
       ctx.imageSmoothingEnabled=true
-      ui.sprite(backgrounds[g.LEVELS[g.level].stage-1].blur,0,0,w,h)
+      // 必须先覆盖上一帧。微信解码期间若连续叠加火把暗幕，背景会变黑，文字也会残留。
+      if (ui.wechat && images[bg.scene]) {
+        const width=Math.max(w,h/2)
+        ui.sprite(bg.scene,(w-width)/2,h/2-width,width,width*2)
+      } else if (ui.wechat && !images[bg.blur]) {
+        ui.gradient(0,0,w,h,['#132337','#235053','#272340','#181526'])
+      } else ui.sprite(bg.blur,0,0,w,h)
     }
     ctx.restore()
   }
@@ -5362,11 +5406,12 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
     }
     if (!full) {
       ctx.beginPath()
-      ctx.rect(0,0,ui.W,ui.H)
+      if (ui.wechat) ctx.rect(0,ui.safeTop,ui.W,ui.safeHeight)
+      else ctx.rect(0,0,ui.W,ui.H)
       ctx.clip()
     }
     if (g.camp) {
-      const top=full?420-ui.safeHeight/2:0
+      const top=full||ui.wechat?ui.safeTop:0
       const npc=service(g)
       if (hub) campScene(g,ui)
       else {
@@ -5376,9 +5421,9 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
         } else if (!map) {
           const title=!g.camp.defeated && !g.cleared.size ? '主界面 · 备战' :
             cfg.name+' · 第 '+cfg.stage+' 章 · 第 '+cfg.depth+(g.camp.defeated?' 层 · 战败撤离':' 层已完成')
-          heading(ui.text,title,210,28.5,15,'center',320)
+          heading(ui.text,title,210,top+28.5,15,'center',320)
         }
-        const panelTop=g.camp.npc==='merchant'?51:top+57
+        const panelTop=top+(g.camp.npc==='merchant'?51:57)
         drawCamp(g,ui,6,panelTop,408,(full?ui.barY-10:ui.campPanelBottom)-panelTop)
       }
       menuIcon(ui, map||npc ? ui.W-88 : 6, top+8, 38, 40, 'audio', g.openAudio)
@@ -5386,14 +5431,16 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
     } else {
       header(g,ui,debug)
       mapFrame(g,ui,cfg)
+      const {footerY,footerH}=ui.mine
       const done=g.clear()
       const final=g.level===g.LEVELS.length-1
       if (g.duel) {
-        ui.well(43,footerY,334,41)
-        ui.text(g.hands[1]!=null?'按住目标瞄准 · 松手自动对射':'请装备魔杖以自动攻击',210,footerY+20,14,'#ffdd90')
+        ui.well(43,footerY,334,footerH)
+        ui.text(g.hands[1]!=null?'按住目标瞄准 · 松手自动对射':'请装备魔杖以自动攻击',210,footerY+footerH/2,14,'#ffdd90')
       } else {
-        ui.button(done?'撤离 · 回主界面':'清空本层后撤离',42.75,footerY,163,41,()=>g.advance(false,true),done?'green':'off',15)
-        ui.button(final?'已达最深层':'深入 · 下一层',214.25,footerY,163,41,()=>g.advance(),done&&!final?'gold':'off',15)
+        const w=ui.wechat?188:163
+        ui.button(done?'撤离 · 回主界面':'清空本层后撤离',205.75-w,footerY,w,footerH,()=>g.advance(false,true),done?'green':'off',15)
+        ui.button(final?'已达最深层':'深入 · 下一层',214.25,footerY,w,footerH,()=>g.advance(),done&&!final?'gold':'off',15)
       }
     }
     if (!full) {
@@ -5433,8 +5480,9 @@ module.exports = function createUI(g,ctx,images,platform,debug) {
       torchToast(g,ui)
     } else if (overlay && g.notice?.until>g.clock && !g.drag) {
       const w=Math.min(350,32+String(g.notice.text).length*14)
-      ui.round(210-w/2,805,w,30,'rgba(26,14,31,.94)')
-      ui.text(g.notice.text,210,820,14,'#ffda72','center',w-12)
+      const y=ui.wechat?(g.camp?ui.barY-22:ui.mine.footerY-22):820
+      ui.round(210-w/2,y-15,w,30,'rgba(26,14,31,.94)')
+      ui.text(g.notice.text,210,y,14,'#ffda72','center',w-12)
     }
     feedback.starShow(g,ui)
   }
@@ -5504,7 +5552,7 @@ function torchLighting(g,ui) {
 }
 
 function torchToast(g,ui) {
-  const y=(ui.grid.y+5*ui.grid.pitch+ui.pets.y-23*gridScale)/2
+  const y=ui.mine.midY
   const w=Math.min(320,54+g.notice.text.length*14), x=(ui.W-w)/2
   ui.ctx.save()
   if (!g.reduced) ui.ctx.globalAlpha=Math.min(1,(g.notice.until-g.clock)/300)
@@ -5518,6 +5566,8 @@ function torchToast(g,ui) {
 
 // Fade the artwork into the same blurred backdrop beyond the 1:2 play area.
 function mine(ui,background) {
+  // 微信端已按原比例铺满屏幕，只做着色，避免依赖擦除与反向叠图。
+  if (ui.wechat) return ui.gradient(...ui.bounds(1),['rgba(4,8,33,.2)','rgba(6,8,32,.08)','rgba(6,8,32,.2)'])
   const {ctx}=ui
   ctx.save()
   ctx.imageSmoothingEnabled=true
@@ -5542,12 +5592,12 @@ function mine(ui,background) {
   ctx.restore()
 }
 
-function header(g,ui,debug) {
-  const {ctx,button,text}=ui
+function gameTitle(ui,debug) {
+  const {ctx}=ui, x=ui.wechat?210:183, y=ui.mine.headerY
   ctx.save()
-  ctx.translate(183,38)
+  ctx.translate(x,y+(ui.wechat?-1:2))
   ctx.rotate(-Math.PI/60)
-  ctx.font='1000 30px system-ui,"Microsoft YaHei",sans-serif'
+  ctx.font='bold 30px sans-serif'
   ctx.textAlign='center'
   ctx.textBaseline='middle'
   ctx.lineJoin='round'
@@ -5561,19 +5611,27 @@ function header(g,ui,debug) {
     for (let i=0;i<4;i++) ctx.fillText('挖穿地球'[i],i*32-48,dy)
   }
   ctx.restore()
-  if (debug) ui.hit(183,15,34,40,()=>debug.tap(g))
-  menuIcon(ui,9,19,34,34,'settings',()=>{g.dialog='settings'})
-  button('',49,19,34,34,g.openAudio)
+  if (debug) ui.hit(x,y-21,34,40,()=>debug.tap(ui.game))
+}
+
+function header(g,ui,debug) {
+  const {button,wechat,mine}=ui
+  if (mine.warningY!==mine.headerY || !feedback.showWarning(g)) gameTitle(ui,debug)
+  const side=wechat?42:34, y=mine.headerY-side/2, audioX=wechat?53:49
+  menuIcon(ui,wechat?6:9,y,side,side,'settings',()=>{g.dialog='settings'})
+  button('',audioX,y,side,side,g.openAudio)
+  const unit=side/16
   const paint=(rows,dx,dy)=>{
     rows.split('/').forEach((row,j)=>[...row].forEach((c,i)=>{
-      if (c!=='.') ui.rect(49+(i+dx)*2.125,19+(j+dy)*2.125,2.125,2.125,{k:'#281b2a',w:'#fff4cd',y:'#ffda54'}[c])
+      if (c!=='.') ui.rect(audioX+(i+dx)*unit,y+(j+dy)*unit,unit,unit,{k:'#281b2a',w:'#fff4cd',y:'#ffda54'}[c])
     }))
   }
   paint('......k/.....kwk/....kwwk/.kkkwwwk/.kwwwwwk/.kwwwwwk/.kkkwwwk/....kwwk/.....kwk/......k',0,3)
   const audible=g.sound || g.musicVolume>0
   paint(audible?'..y/...y/y..y/.y..y/.y..y/y..y/...y/..y':'y...y/.y.y/..y/.y.y/y...y',9,audible?4:6)
   const torch=g.torchStatus()
-  button('小卖部',353,19.6,58,32.8,()=>g.open('shop'),!torch.seconds?'red':torch.low?'gold':'green',14)
+  button('小卖部',wechat?338:353,wechat?y:19.6,wechat?76:58,wechat?side:32.8,
+    ()=>g.open('shop'),!torch.seconds?'red':torch.low?'gold':'green',wechat?16:14)
 }
 
 // 像素图标避免小游戏系统字体缺少音符或齿轮字形。
@@ -5592,11 +5650,12 @@ function menuIcon(ui,x,y,w,h,key,action) {
 }
 
 function heroHealth(ui,p,cx,enemy=false) {
+  const y=114+ui.mapOffset
   const ratio=Math.max(0,Math.min(1,p.hp/p.max))
-  ui.round(cx-29,114,58,22,'#191327',4)
+  ui.round(cx-29,y,58,22,'#191327',4)
   const colors=enemy || ratio<=.25 ? ['#ff8264','#ce3048'] : ['#59db9a','#188358']
-  if (ratio>0) ui.gradient(cx-27,116,54*ratio,18,colors,2)
-  ui.text(Math.ceil(p.hp)+'/'+p.max,cx,124,11,'#fff','center',57,'#201429')
+  if (ratio>0) ui.gradient(cx-27,y+2,54*ratio,18,colors,2)
+  ui.text(Math.ceil(p.hp)+'/'+p.max,cx,y+10,11,'#fff','center',56,'#201429')
 }
 
 function mapFrame(g,ui,cfg) {
@@ -5611,13 +5670,16 @@ function mapFrame(g,ui,cfg) {
   ctx.shadowColor='#030415'
   text(region,size/2,-47,13,'#fff5dd','center',195,'#211524')
   ctx.restore()
-  heading(text,'第 '+cfg.stage+' 章 · '+cfg.depth+'/'+cfg.count+' 层',6,-17,14,'left')
+  const chapter=ui.wechat?'第'+cfg.stage+'章 '+cfg.depth+'/'+cfg.count+'层':
+    '第 '+cfg.stage+' 章 · '+cfg.depth+'/'+cfg.count+' 层'
+  heading(text,chapter,6,-17,ui.wechat?13:14,'left',ui.wechat?111:undefined)
   const war=g.tiles.findIndex(t=>t.warEntrance)
   const total=g.tiles.length-(war<0?0:1)
   const n=total-g.tiles.filter(t=>t.state==='soil'||t.state==='mob').length
-  text(g.duel?'玩家对战':'清理 '+n+'/'+total,size/2+30,-17,13,g.duel?'#ff9982':'#ffe8ba')
-  ui.sprite('item-diamond',size-46,-27,19,19)
-  text(g.diamonds,size-5,-17,13,'#ffe8ba','right',33)
+  text(g.duel?'玩家对战':'清理 '+n+'/'+total,ui.wechat?161:size/2+30,-17,13,g.duel?'#ff9982':'#ffe8ba','center',ui.wechat?76:undefined)
+  const diamondOffset=ui.wechat?Math.min(64,27+String(g.diamonds).length*9):46
+  ui.sprite('item-diamond',size-diamondOffset,-27,19,19)
+  text(g.diamonds,size-5,-17,13,'#ffe8ba','right',ui.wechat?40:33)
   ui.rect(-3,-1,size+6,size+5,'#945735')
   ui.rect(-3,-3,size+6,size+6,'#160b07')
   ctx.restore()
@@ -5638,8 +5700,9 @@ function mapFrame(g,ui,cfg) {
     else if (!placing) continue
     ui.drag({type:3,i,dropOnly:placing},x+i%5*pitch,y+Math.floor(i/5)*pitch,pitch,pitch)
   }
+  const dy=ui.mapOffset
   ctx.save()
-  ctx.translate(389,191)
+  ctx.translate(389,191+dy)
   ctx.scale(29,47.5)
   const halo=ctx.createRadialGradient?.(0,0,0,0,0,1)
   if (halo) {
@@ -5648,22 +5711,22 @@ function mapFrame(g,ui,cfg) {
     ui.rect(-1,-1,2,2,halo)
   }
   ctx.restore()
-  ui.miner(g,360,143.5,58,95)
-  heroHealth(ui,g.player,389)
-  ui.button('属性',361,244,57,38,()=>{g.dialog='stats'},'green',12)
+  ui.miner(g,360,143.5+dy,58,95)
+  heroHealth(ui,g.player,ui.wechat?386:389)
+  ui.button('属性',ui.wechat?358:361,244+dy,57,38,()=>{g.dialog='stats'},'green',ui.wechat?14:12)
   if (g.duel) {
     const {enemy,rival}=g.duel
     ctx.save()
     ctx.translate(420,0)
     ctx.scale(-1,1)
-    ui.miner(g,360,143.5,58,95,g.duel)
+    ui.miner(g,360,143.5+dy,58,95,g.duel)
     ctx.restore()
-    heroHealth(ui,enemy,31,true)
-    ui.round(2,244,56,42,'#271827e8',5)
-    text(rival.name,30,255,12,'#ffb29a','center',55)
-    text(rival.weapon.name,30,273,11,'#ffce78','center',54)
-    text('对手副本',31,101,12,'#ff9686','center',60,'#1c0c1d')
-    text('我方',389,101,12,'#81ffd6','center',60,'#1c0c1d')
+    heroHealth(ui,enemy,ui.wechat?34:31,true)
+    ui.round(2,244+dy,56,42,'#271827e8',5)
+    text(rival.name,30,255+dy,12,'#ffb29a','center',55)
+    text(rival.weapon.name,30,273+dy,11,'#ffce78','center',54)
+    text('对手副本',ui.wechat?34:31,(ui.wechat?104:101)+dy,12,'#ff9686','center',60,'#1c0c1d')
+    text('我方',ui.wechat?386:389,(ui.wechat?104:101)+dy,12,'#81ffd6','center',60,'#1c0c1d')
     return
   }
   const canDuel=g.tiles[war]?.state==='war' && g.clear()
@@ -5671,15 +5734,22 @@ function mapFrame(g,ui,cfg) {
     drops ? ['剩余物品',drops+' 件','点击拾取','长按查看'] :
     g.clear() ? ['本层已清空'] : ['按地挖掘','空地开火','按怪攻击','松手停止']
   ctx.save()
+  ctx.translate(0,dy)
+  if (ui.wechat) ui.round(4,270-tips.length*9.5-5,60,tips.length*19+10,'rgba(15,12,30,.82)',6)
   ctx.shadowBlur=3
   ctx.shadowColor='#030415'
-  tips.forEach((s,i)=>text(s,31,270+(i-(tips.length-1)/2)*19,12,'#fff5dd','center',54,'#020315'))
+  tips.forEach((s,i)=>text(s,ui.wechat?34:31,270+(i-(tips.length-1)/2)*19,12,'#fff5dd','center',54,'#020315'))
   const d=g.drag
   let info=g.notice?.until>g.clock && g.notice!==g.torchLight?.notice?g.notice.text:canDuel?'战败损失\n随身物品\n随身钻石':''
-  if (g.aim && g.zone) info=g.zone.tool.name+'\n'+g.zone.tool.hz+' 次/秒\n滑动换目标\n松手停止'
-  if (d?.t) info=placing?'拖到空地\n松手放下\n离层前记得拾取':
-    d.slot.type===3?'拖给宠物或装备栏\n旧装备留在原地':'绿色可放置\n红色不可放置'
-  if (info) wrap(ctx,info,12,55).slice(0,7).forEach((s,i)=>text(s,389,297+i*17,12,'#fff5dd','center',55,'#020315'))
+  if (g.aim && g.zone) info=g.zone.tool.name+'\n'+g.zone.tool.hz+' 次/秒\n滑动切换\n松手停止'
+  if (d?.t) info=placing?'拖到空地\n松手放下\n离层前\n记得拾取':
+    d.slot.type===3?'拖给宠物\n或装备栏\n旧装备\n留在原地':'绿色可放\n红色禁放'
+  if (info) {
+    const lines=wrap(ui,info,12,55).slice(0,7)
+    const cx=ui.wechat?386:389
+    ui.round(cx-29,287,58,lines.length*17+4,'rgba(15,12,30,.82)',5)
+    lines.forEach((s,i)=>text(s,cx,297+i*17,12,'#fff5dd','center',55,'#020315'))
+  }
   ctx.restore()
 }
 
@@ -5746,7 +5816,7 @@ const backgrounds = [
   {scene:'seal', blur:'seal-blur'}
 ]
 const names = [...atlases, 'camp', ...backgrounds.flatMap(b=>[b.scene,b.blur])]
-const assetPath = key => 'assets/'+key+(atlases.includes(key) ? '.png' : '.webp')
+const assetPath = (key,format='webp') => 'assets/'+key+(atlases.includes(key) ? '.png' : '.'+format)
 const parts = {
   depart: [0, 0, 16, 16], leave: [17, 0, 16, 16], hole: [34, 0, 32, 32],
   banner: [67, 0, 160, 30], paw: [228, 0, 14, 13], lock: [243, 0, 12, 14],
@@ -6136,7 +6206,7 @@ module.exports = function installInput(g,ui) {
     if (g.camp || g.panel || g.dialog || g.inspect || !g.player.hp) return null
     const m=ui.grid, n=g.LEVELS[g.level].size
     const p={x:(x-m.x)/m.pitch,y:(y-m.y)/m.pitch}
-    if (g.duel && x>=0 && x<m.x && y>=124 && y<=255)
+    if (g.duel && x>=0 && x<m.x && y>=124+ui.mapOffset && y<=255+ui.mapOffset)
       return {id:g.hands[1],...g.duel.enemy.point,rival:true}
     if (p.x<0 || p.x>=n || p.y<0 || p.y>=n) return null
     if (g.duel) return {id:g.hands[1],...p}
@@ -6173,7 +6243,8 @@ module.exports = function installInput(g,ui) {
     if (!holding()) return
     const {ctx}=ui, fraction=Math.min(1,(g.clock-press.at)/delay)
     const x=Math.max(25,Math.min(ui.W-25,press.x))
-    const y=Math.max(25,Math.min(ui.H-25,press.y+(press.touch?(press.y<76?48:-48):0)))
+    const top=ui.wechat?420-ui.safeHeight/(2*ui.inputScale):0
+    const y=Math.max(top+25,Math.min(ui.H-top-25,press.y+(press.touch?(press.y<top+76?48:-48):0)))
     ctx.save()
     ui.round(x-23,y-23,46,46,'rgba(33,19,34,.74)',23)
     ctx.lineCap='round'
@@ -6297,7 +6368,7 @@ module.exports = function installInput(g,ui) {
 
 // Measurements use the same 420 × 840 design coordinates as the portrait layout.
 module.exports = function theme(ctx, platform) {
-  const ui = {ctx, hits:[], W:420, H:840, rect, round, gradient, slab, well, text, button,
+  const ui = {ctx, hits:[], W:420, H:840, wechat:!!platform?.wechat, rect, round, gradient, slab, well, font, text, button,
     hit(x,y,w,h,action) { ui.hits.push({x,y,w,h,action}) },
     block() { ui.hits.length = 0 },
     drag(slot,x,y,w,h) { ui.hits.push({x,y,w,h,slot}) },
@@ -6375,20 +6446,33 @@ module.exports = function theme(ctx, platform) {
     round(x,y+2,w-1,h-3,'#28223e',r)
     round(x+2,y+2,w-3,h-3,color,Math.max(0,r-1))
   }
-  function font(size,weight=700) {ctx.font=weight+' '+size+'px system-ui,"Microsoft YaHei",sans-serif'}
+  function font(size,weight=700) {
+    ctx.font=ui.wechat?'bold '+Math.round(size)+'px sans-serif':weight+' '+size+'px system-ui,"Microsoft YaHei",sans-serif'
+  }
   function text(str,x,y,size=14,color='#f6f0ff',align='center',width,shadow,weight=700) {
     if (str==null || str==='') return
     font(size,weight)
     y+=1
     ctx.textAlign=align
     ctx.textBaseline='middle'
+    const value=String(str)
+    // 部分微信画布忽略 fillText 第四个参数。按锚点压缩超宽文字，短标签免测量。
+    const length=ui.wechat && width>0 && value.length*Math.round(size)>width ? ctx.measureText?.(value)?.width : 0
+    const fit=width>0 && length>width
+    if (fit) {
+      ctx.save()
+      ctx.translate(x,0)
+      ctx.scale(width/length,1)
+      x=0
+    }
     const write=(color,dy)=>{
       ctx.fillStyle=color
-      if (width) ctx.fillText(String(str),x,y+dy,width)
-      else ctx.fillText(String(str),x,y+dy)
+      if (width && !ui.wechat) ctx.fillText(value,x,y+dy,width)
+      else ctx.fillText(value,x,y+dy)
     }
     if (shadow) write(shadow,1)
     write(color,0)
+    if (fit) ctx.restore()
   }
   function button(label,x,y,w,h,action,style='green',size=14,icon) {
     const p=ui.input.pressed()?.target
@@ -7683,7 +7767,7 @@ module.exports = function drawCamp(g, ui, x, y, w, h) {
   const L = x+14, R = x+w-14, W = R-L, mid = x+w/2
 
   function measure(s, size) {
-    ctx.font = 'bold '+size+'px system-ui, "Microsoft YaHei", sans-serif'
+    ui.font(size)
     return ctx.measureText?.(s)?.width ?? s.length*size
   }
 
@@ -7824,7 +7908,7 @@ module.exports = function drawCamp(g, ui, x, y, w, h) {
 
   function twoLines(s, cx, cy, size, line, width, color) {
     if (measure(s,size)<=width) return text(s,cx,cy,size,color,'center',width)
-    const [first,...rest] = wrap(ctx,s,size,width)
+    const [first,...rest] = wrap(ui,s,size,width)
     text(first,cx,cy-line/2,size,color,'center',width)
     text(rest.join(''),cx,cy+line/2,size,color,'center',width)
   }
@@ -8262,9 +8346,10 @@ function scrollList(ui,x,y,w,h,state,contentHeight,draw) {
 }
 
 // Break Chinese descriptions by character, keeping runs of digits together.
-function wrap(ctx,source,size,width) {
+function wrap(ui,source,size,width) {
+  const {ctx}=ui
   ctx.save()
-  ctx.font = 'bold '+size+'px system-ui,"Microsoft YaHei",sans-serif'
+  ui.font(size)
   const lines = []
   for (const paragraph of source.split('\n')) {
     let line = ''
@@ -8544,7 +8629,7 @@ function grid(g, ui, x, y, w, h, stored) {
 function drawBag(g, ui) {
   const x = g.camp ? 74 : 86
   const w = g.camp ? 272 : 248, h = w+59, cx = x+w/2
-  const y = g.camp ? ui.campBottom-h : 501.5
+  const y = g.camp ? ui.campBottom-h : ui.wechat ? ui.mine.petCenter-h/2 : 501.5
   const close = () => g.open(null)
   if (!g.drag) {
     ui.block()
@@ -8563,7 +8648,9 @@ function drawBag(g, ui) {
     if (ok) g.changed()
     g.bagSorted = {text:ok ? '已整理' : '保留原位', until:g.clock+1100}
   }, 'green', 12)
-  ui.button('×', g.camp ? 290 : 298, y+7.5, 24, 24, close, 'green', 18)
+  const closeSize = ui.wechat ? 32 : 24
+  const closeX = (g.camp ? 302 : 310)-closeSize/2
+  ui.button('×', closeX, y+(39-closeSize)/2, closeSize, closeSize, close, 'green', 18)
   grid(g, ui, x+10, y+35, w-20, w-20, false)
   ui.text(g.fragmentText()+' · 每种上限 '+g.fragmentLimit, cx, y+h-34, 11, '#ffd998', 'center', w-18)
   const hint = g.opened.length > g.capacity() ? '旧存档超出容量，请移出多余物品' : g.camp ? '长按查看详情 · 拖出物品使用' : '长按查看详情 · 拖到空地放下物品'
@@ -8698,7 +8785,7 @@ function socketRows(g, ui, item) {
   const caption = item.type === '宠物' ? item.description :
     rule ? '强化 +'+(item.plus || 0)+(g.canSocket(item) ? ' · 孔位 '+slots.length : '') :
     item.type === '宝石' ? '适用：'+item.allowed.join('、') : ''
-  const rows = (caption ? wrap(ui.ctx, caption, 11, bodyW) : []).map(label => [{label, w:Math.min(bodyW, textWidth(label, 11))}])
+  const rows = (caption ? wrap(ui, caption, 11, bodyW) : []).map(label => [{label, w:Math.min(bodyW, textWidth(label, 11))}])
   if (rule) {
     for (const gem of slots) {
       const label = gem ? g.gemText(gem) : '空孔'
@@ -8832,7 +8919,7 @@ function inspect(g, ui, slot) {
   if (editable && slot.starPlan?.pet === t) return starPreview(g, ui, slot, slot.starPlan)
   const stats = attributes(g, t)
   const shape = pet ? g.petShape(t) : t.grid
-  const note = pet ? wrap(ui.ctx, '装备工具后自动挖掘，装备武器后自动攻击。两件都装备时按宠物偏好行动。'+
+  const note = pet ? wrap(ui, '装备工具后自动挖掘，装备武器后自动攻击。两件都装备时按宠物偏好行动。'+
     (editable ? '拖装备到宠物身上安装，卸下后放回背包。' : ''), 10.83, bodyW) : []
   const sockets = socketRows(g, ui, t)
   const traitsY = 117+shape.length*17-3+8
@@ -8961,7 +9048,7 @@ module.exports = function drawDialog(g,ui,platform,debug) {
   if (g.dialog==='death') {
     const result = '第 '+cfg.stage+' 章 · 第 '+cfg.depth+' 层 · 被'+
       (g.defeatedBy || '怪物')+'击败 · 收集 '+g.deathLoot+' 件物品。随身钻石、装备、道具和宠物已丢失，仓库物品和存款保留。'
-    const lines = wrap(ui.ctx,result,15,348)
+    const lines = wrap(ui,result,15,348)
     const height = 141+lines.length*19
     const y = modal(ui,height,'体力耗尽',bounds=>deathBurst(g,ui,bounds))
     lines.forEach((line,i)=>text(line,210,y+75.5+i*19,15,'#f6f0ff','center',348))
@@ -9159,7 +9246,7 @@ function apply(g,s,platform) {
 }
 
 function confirmTables(g,ui,s,platform) {
-  const lines = wrap(ui.ctx,s.pending.name+'，应用并重新开局？',15,348)
+  const lines = wrap(ui,s.pending.name+'，应用并重新开局？',15,348)
   const height = 114+lines.length*20
   const y = modal(ui,height)
   lines.forEach((line,i)=>ui.text(line,210,y+45+i*20,15,'#f6f0ff','center',348))
@@ -9190,7 +9277,7 @@ module.exports = function settings(g,ui,platform) {
   if (s.expanded) {
     button('导入配置表',36,y+191.8,80,30,()=>choose(g,s,platform),'green',12)
     button('恢复默认',119.6,y+191,68,30,()=>{ s.pending=updateTables(g) },'green',12)
-    if (!s.lines) s.lines = wrap(ui.ctx,help,12,348)
+    if (!s.lines) s.lines = wrap(ui,help,12,348)
     const lines = s.notice ? [s.notice,...s.lines] : s.lines
     const top = y+222, available = height-288
     scrollList(ui,36,top,348,available,s,lines.length*18,origin=>{
@@ -9278,7 +9365,7 @@ function stock(g,ui,family) {
     const t = g.instance(base)
     const detail = t.type==='火把' ? '燃烧 '+t.duration+' 秒，火把栏为空时自动装备'
       : pets ? g.petText(t) : t.slots ? '扩容 '+t.slots+' 格' : '攻击 '+t.attack
-    const lines = wrap(ui.ctx,detail,11,227)
+    const lines = wrap(ui,detail,11,227)
     const h = Math.max(57,30+14*lines.length)
     const row = {t,price:pets ? base.price : t.price,lines,h,offset:height}
     height += h+5
@@ -9362,8 +9449,8 @@ function equipment(g,ui) {
   const camp=!!g.camp
   ui.gearTargets={}
   const warning=!camp && g.torchStatus()
-  const w=camp?56:54, h=camp?62:54, step=h+12
-  const leftX=camp?3:6, rightX=ui.W-leftX-w
+  const w=ui.wechat?58:camp?56:54, h=camp?62:w, step=h+12
+  const leftX=ui.wechat?5:camp?3:6, rightX=ui.W-leftX-w
   const grid=camp?ui.campPets:ui.pets
   const topY=grid.y-petFrameInset*ui.gridScale
   function slot(type,i,name,key,x,y) {
@@ -9376,7 +9463,7 @@ function equipment(g,ui) {
     if (bag && age<330 && !g.reduced)
       ui.ctx.translate(Math.sin(age*.058)*5*(1-age/330),0)
     ui.frame(x,y,w,h,item?.rank??-1)
-    const iw=camp?34:bag?23:30, ih=camp&&bag?28:iw
+    const iw=camp?34:bag?23:ui.wechat?34:30, ih=camp&&bag?28:iw
     const left=x+(w-iw)/2, top=y+(camp?6:bag?4:5)
     const center={x:left+iw/2,y:top+ih/2}
     ui.gearTargets[(type===0?'h':'w')+i]=center
@@ -9398,7 +9485,7 @@ function equipment(g,ui) {
       ui.ctx.restore()
     }
     const color=bag?(age<1250 || g.bagUsed()>=g.opened.length?'#ff8772':'#ffdf8f'):item?'#fff2cd':'#d7a687'
-    const ty=y+(camp?(bag?39:49):(bag?32:42))
+    const ty=y+(camp?(bag?39:49):h-(bag?22:12))
     if (torch) {
       const seconds=Math.ceil((item?.remainingMs||0)/1000)
       const time=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
@@ -9406,8 +9493,8 @@ function equipment(g,ui) {
       if (!item && !camp) ui.text('−'+g.darkDamagePct+'%/秒',x+w/2,y+16,11,'#ff9982','center',w-10,'#301923')
       ui.round(x+5,ty-8,w-10,16,urgent?'#701e28':'#301923',4)
       ui.text(!item && camp?name:time,x+w/2,ty,12,urgent?'#ffb2a3':'#ffdf8f','center',w-12)
-    } else ui.text(item?.name||name,x+w/2,ty,10,color,'center',w-8,'#322343')
-    if (bag) ui.text(g.bagUsed()+' / '+g.opened.length,x+w/2,y+(camp?52:44),camp?11:10,color,'center',w-8,'#322343')
+    } else ui.text(item?.name||name,x+w/2,ty,ui.wechat?11:10,color,'center',w-8,'#322343')
+    if (bag) ui.text(g.bagUsed()+' / '+g.opened.length,x+w/2,y+h-10,camp||ui.wechat?11:10,color,'center',w-8,'#322343')
     ui.ctx.restore()
     const target={type,i,id,delta:0}
     ui.drag(target,x,y,w,h)
@@ -9584,13 +9671,19 @@ function ribbon(ui,cx,cy,w,h,color) {
   ui.round(cx-w/2+1.5,cy-h/2+1.5,w-3,h-3,'#271b30',7)
 }
 
+function showWarning(g,status=g.torchStatus()) {
+  return status.low && !g.dialog && (!g.panel || g.drag?.reveal) && !g.inspect
+}
+
 function field(g,ui) {
   const {ctx,text}=ui, status=g.torchStatus()
-  if (status.low && !g.dialog && (!g.panel || g.drag?.reveal) && !g.inspect) {
+  const {warningY,headerY,midY,summaryY}=ui.mine
+  if (showWarning(g,status)) {
     const color=status.seconds>5?'#ffb960':red
-    ribbon(ui,210,81,242,28,color)
-    text(status.label+'  ·  小卖部补给 ›',210,80,14,color,'center',230)
-    ui.hit(89,62,242,39,()=>g.open('shop'))
+    const compact=warningY===headerY, w=compact?218:242
+    ribbon(ui,210,warningY,w,compact?38:28,color)
+    text(status.label+(compact?' · 补给 ›':'  ·  小卖部补给 ›'),210,warningY-1,14,color,'center',w-12)
+    ui.hit(210-w/2,warningY-19,w,39,()=>g.open('shop'))
   }
   const combo=g.combo,kill=g.lastKill
   const hasCombo=combo && g.now-combo.at<820
@@ -9600,24 +9693,26 @@ function field(g,ui) {
     if (hasCombo) {
       const p=(g.now-combo.at)/820
       const bump=g.reduced?0:3*Math.sin(Math.min(1,p*4)*Math.PI)
-      ribbon(ui,x,436,102,28,gold)
-      text('连破 ×'+combo.count,x,435,16+bump,gold,'center',93)
+      ribbon(ui,x,midY,102,28,gold)
+      text('连破 ×'+combo.count,x,midY-1,16+bump,gold,'center',93)
     }
     if (hasKill) {
       const cx=hasCombo?270:210
-      ribbon(ui,cx,436,126,28,mint)
-      text(kill.text,cx,435,14,mint,'center',116)
+      ribbon(ui,cx,midY,126,28,mint)
+      text(kill.text,cx,midY-1,14,mint,'center',116)
     }
+    if (summaryY===midY) return
   }
   if (!g.clear() || g.drag || g.clearAt==null || g.now-g.clearAt>5300) return
+  if (summaryY===midY && g.notice && g.notice===g.torchLight?.notice && g.notice.until>g.clock) return
   const {count,rare}=g.groundSummary()
   const age=g.now-g.clearAt
   ctx.save()
   if (!g.reduced) ctx.globalAlpha*=Math.min(1,(5300-age)/320)
-  ribbon(ui,210,772,346,40,gold)
-  text('本层已清空 · 离层奖励  '+g.floorReward()+' 钻  工具碎片 +1  武器碎片 +1',210,762,12,gold,'center',334)
+  ribbon(ui,210,summaryY,346,40,gold)
+  text('本层已清空 · 离层奖励  '+g.floorReward()+' 钻  工具碎片 +1  武器碎片 +1',210,summaryY-10,12,gold,'center',334)
   const goods=count?'待捡 '+count+' 件'+(rare?'（紫色及以上 '+rare+' 件）':''):'地面已清空'
-  text(goods+(status.seconds?'  ·  '+status.label:''),210,780,12,status.low?red:cream,'center',330)
+  text(goods+(status.seconds?'  ·  '+status.label:''),210,summaryY+8,12,status.low?red:cream,'center',330)
   ctx.restore()
 }
 
@@ -9694,7 +9789,7 @@ function starShow(g,ui) {
   ctx.restore()
 }
 
-module.exports={field,panelStatus,equipHint,starShow}
+module.exports={field,panelStatus,equipHint,starShow,showWarning}
 
 },
 "platform/web.js":function(module,load){
